@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BattlePowerDefinition" format=3 uid="uid://3wpe6mgaeb2x"]
+
+[ext_resource type="Script" uid="uid://i7roean2yofe" path="res://10_Content/Battle/Definitions/Power/BattleEventReaction.gd" id="1_bjmui"]
+[ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="Power"]
+
+[resource]
+script = ExtResource("Power")
+id = "test_poison_immunity"
+display_name = "Poison immunity"
+tags = null
+values = {
+"power_immunity_tags": ["poison"]
+}

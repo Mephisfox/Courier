@@ -1,0 +1,18 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+/saves/
+/STS2/
+/ref_boardgame/
+/ref_card_combat/
+/ref_Door of Abyss/
+/ref_pokemonshowdown/
+/ref_SoloStone-main/
+/ref_StarRailData/
+/ref_sysmic/
+/ref_Veritas/
+/ref_千年之旅/
+/ref_台球/
+
+# 项目快照压缩包不进库（7 MB 级二进制，且已有提交作为回滚点）
+*.7z

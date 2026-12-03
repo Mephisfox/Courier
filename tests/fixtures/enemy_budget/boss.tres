@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" format=3 uid="uid://cstuhqvle5a68"]
+
+[ext_resource type="Script" uid="uid://difag2rcebwc0" path="res://10_Content/Characters/CharacterDefinition.gd" id="Character"]
+
+[resource]
+script = ExtResource("Character")
+id = "boss"
+display_name = "瓦尔克"
+combat_path = "res://tests/fixtures/enemy_budget/combat.tres"

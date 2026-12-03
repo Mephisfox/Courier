@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="BattlePowerDefinition" format=3 uid="uid://t86kcr7w0i4d"]
+
+[ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Op"]
+[ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="Power"]
+[ext_resource type="Script" uid="uid://i7roean2yofe" path="res://10_Content/Battle/Definitions/Power/BattleEventReaction.gd" id="Reaction"]
+
+[sub_resource type="Resource" id="Recover"]
+script = ExtResource("Op")
+op = "change_energy"
+target = "power.holder"
+arguments = {
+"amount": 4
+}
+
+[sub_resource type="Resource" id="ReturnBreath"]
+script = ExtResource("Reaction")
+id = "return_breath"
+display_name = "回气"
+event = "health_lost"
+scope = "target"
+once_per = "action"
+conditions = Array[Dictionary]([{
+"compare": "ne",
+"left": "event.caster_side",
+"right": "power.holder_side"
+}])
+operations = Array[ExtResource("Op")]([SubResource("Recover")])
+
+[resource]
+script = ExtResource("Power")
+id = "return_charm"
+display_name = "回气符"
+tags = null
+reactions = Array[ExtResource("Reaction")]([SubResource("ReturnBreath")])

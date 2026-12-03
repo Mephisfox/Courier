@@ -1,0 +1,318 @@
+[gd_scene format=3 uid="uid://boibwm6rb4rcb"]
+
+[ext_resource type="Script" uid="uid://d6hq2lawvbhs" path="res://30_BattleRoom/View/BattleView.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://cej7m8m4sv7aw" path="res://30_BattleRoom/View/HUD/BattleStatus.tscn" id="2_status"]
+[ext_resource type="Script" uid="uid://bhw3xi80o3d47" path="res://30_BattleRoom/View/Playback/BattlePlayback.gd" id="3"]
+[ext_resource type="PackedScene" uid="uid://cf7hlaudeuaw5" path="res://30_BattleRoom/View/HUD/BattleUnitView.tscn" id="4_unit"]
+[ext_resource type="PackedScene" uid="uid://dce3g2b7v75ru" path="res://30_BattleRoom/View/HUD/BattleEnemyMeters.tscn" id="5_meters"]
+[ext_resource type="PackedScene" uid="uid://bvr7gmewuyx5i" path="res://30_BattleRoom/View/HUD/BattleCrewCard.tscn" id="6_card"]
+[ext_resource type="PackedScene" uid="uid://yebko2ctfvg3" path="res://30_BattleRoom/View/HUD/BattleActionButton.tscn" id="7_action"]
+[ext_resource type="Script" uid="uid://dmtl066dybdvg" path="res://30_BattleRoom/View/HUD/BattleHistory.gd" id="8_history"]
+
+[node name="BattleView" type="Control" unique_id=1972892628]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=249265647]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.96862745, 0.9647059, 0.9490196, 1)
+
+[node name="ReferenceFrame" type="Control" parent="." unique_id=156517347]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+scale = Vector2(2, 2)
+mouse_filter = 2
+
+[node name="Status" parent="ReferenceFrame" unique_id=2140634767 instance=ExtResource("2_status")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="FieldUnits" type="Control" parent="ReferenceFrame" unique_id=1674459242]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Ally4" parent="ReferenceFrame/FieldUnits" unique_id=1699262474 instance=ExtResource("4_unit")]
+layout_mode = 0
+offset_left = 131.0
+offset_top = 387.0
+offset_right = 177.0
+offset_bottom = 506.0
+
+[node name="Ally3" parent="ReferenceFrame/FieldUnits" unique_id=799924919 instance=ExtResource("4_unit")]
+layout_mode = 0
+offset_left = 210.0
+offset_top = 384.0
+offset_right = 258.0
+offset_bottom = 506.0
+
+[node name="Ally2" parent="ReferenceFrame/FieldUnits" unique_id=1074528617 instance=ExtResource("4_unit")]
+layout_mode = 0
+offset_left = 292.0
+offset_top = 386.0
+offset_right = 347.0
+offset_bottom = 506.0
+
+[node name="Ally1" parent="ReferenceFrame/FieldUnits" unique_id=1918137657 instance=ExtResource("4_unit")]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 385.0
+offset_right = 442.0
+offset_bottom = 506.0
+
+[node name="Enemy1" parent="ReferenceFrame/FieldUnits" unique_id=561416151 node_paths=PackedStringArray("meters") instance=ExtResource("4_unit")]
+layout_mode = 0
+offset_left = 671.0
+offset_top = 404.0
+offset_right = 732.0
+offset_bottom = 506.0
+meters = NodePath("EnemyMeters")
+
+[node name="EnemyMeters" parent="ReferenceFrame/FieldUnits/Enemy1" unique_id=752126349 instance=ExtResource("5_meters")]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -60.5
+offset_top = -39.0
+offset_right = 60.5
+offset_bottom = -14.0
+grow_horizontal = 2
+
+[node name="Enemy2" parent="ReferenceFrame/FieldUnits" unique_id=1706125150 node_paths=PackedStringArray("meters") instance=ExtResource("4_unit")]
+layout_mode = 0
+offset_left = 775.0
+offset_top = 261.0
+offset_right = 1011.0
+offset_bottom = 506.0
+meters = NodePath("EnemyMeters")
+
+[node name="EnemyMeters" parent="ReferenceFrame/FieldUnits/Enemy2" unique_id=161520065 instance=ExtResource("5_meters")]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -127.0
+offset_top = -47.0
+offset_right = 127.0
+offset_bottom = -7.0
+grow_horizontal = 2
+
+[node name="Enemy3" parent="ReferenceFrame/FieldUnits" unique_id=28607150 node_paths=PackedStringArray("meters") instance=ExtResource("4_unit")]
+layout_mode = 0
+offset_left = 1055.0
+offset_top = 396.0
+offset_right = 1123.0
+offset_bottom = 506.0
+meters = NodePath("EnemyMeters")
+
+[node name="EnemyMeters" parent="ReferenceFrame/FieldUnits/Enemy3" unique_id=1946465070 instance=ExtResource("5_meters")]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -60.0
+offset_top = -39.0
+offset_right = 61.0
+offset_bottom = -14.0
+grow_horizontal = 2
+
+[node name="CrewCards" type="Control" parent="ReferenceFrame" unique_id=1660287300]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Card4" parent="ReferenceFrame/CrewCards" unique_id=1723077562 instance=ExtResource("6_card")]
+layout_mode = 0
+offset_left = 33.0
+offset_top = 574.0
+offset_right = 235.0
+offset_bottom = 676.0
+
+[node name="SeatNumber" parent="ReferenceFrame/CrewCards/Card4/SeatBadge" parent_id_path=PackedInt32Array(1723077562, 1892423908) index="0" unique_id=350269642]
+text = "4"
+
+[node name="Card3" parent="ReferenceFrame/CrewCards" unique_id=361366048 instance=ExtResource("6_card")]
+layout_mode = 0
+offset_left = 238.0
+offset_top = 574.0
+offset_right = 440.0
+offset_bottom = 676.0
+
+[node name="SeatNumber" parent="ReferenceFrame/CrewCards/Card3/SeatBadge" parent_id_path=PackedInt32Array(361366048, 1892423908) index="0" unique_id=350269642]
+text = "3"
+
+[node name="Card2" parent="ReferenceFrame/CrewCards" unique_id=1676426979 instance=ExtResource("6_card")]
+layout_mode = 0
+offset_left = 443.0
+offset_top = 574.0
+offset_right = 645.0
+offset_bottom = 676.0
+
+[node name="SeatNumber" parent="ReferenceFrame/CrewCards/Card2/SeatBadge" parent_id_path=PackedInt32Array(1676426979, 1892423908) index="0" unique_id=350269642]
+text = "2"
+
+[node name="Card1" parent="ReferenceFrame/CrewCards" unique_id=646080048 instance=ExtResource("6_card")]
+layout_mode = 0
+offset_left = 648.0
+offset_top = 574.0
+offset_right = 850.0
+offset_bottom = 676.0
+
+[node name="ShotControls" type="Control" parent="ReferenceFrame" unique_id=1784520486]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Skill1" parent="ReferenceFrame/ShotControls" unique_id=234097671 instance=ExtResource("7_action")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1088.0
+offset_top = 584.0
+offset_right = 1172.0
+offset_bottom = 668.0
+
+[node name="Skill2" parent="ReferenceFrame/ShotControls" unique_id=2130290476 instance=ExtResource("7_action")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1186.0
+offset_top = 569.0
+offset_right = 1238.0
+offset_bottom = 621.0
+theme_override_font_sizes/font_size = 13
+text = "技能 2"
+
+[node name="Defend" parent="ReferenceFrame/ShotControls" unique_id=1800180986 instance=ExtResource("7_action")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1189.0
+offset_top = 632.0
+offset_right = 1235.0
+offset_bottom = 678.0
+theme_override_font_sizes/font_size = 13
+text = "防御"
+
+[node name="TableControls" type="Control" parent="ReferenceFrame" unique_id=1398627017]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Leave" type="Button" parent="ReferenceFrame/TableControls" unique_id=774310041]
+layout_mode = 0
+offset_left = 1101.0
+offset_top = 22.0
+offset_right = 1247.0
+offset_bottom = 58.0
+tooltip_text = "返回地图，本次战斗进度不会保存"
+text = "离开战斗"
+
+[node name="SkipPlayback" type="Button" parent="ReferenceFrame/TableControls" unique_id=1644913232]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 1101.0
+offset_top = 66.0
+offset_right = 1247.0
+offset_bottom = 102.0
+text = "跳过演出"
+
+[node name="ObserverWindow" type="Button" parent="ReferenceFrame/TableControls" unique_id=1339321345]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 948.0
+offset_top = 22.0
+offset_right = 1093.0
+offset_bottom = 58.0
+text = "战斗观察窗"
+
+[node name="BattleHistory" type="VBoxContainer" parent="ReferenceFrame" unique_id=194316955]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 34.0
+offset_top = 165.0
+offset_right = 279.0
+offset_bottom = 369.0
+theme_override_constants/separation = 4
+script = ExtResource("8_history")
+
+[node name="Scroll" type="ScrollContainer" parent="ReferenceFrame/BattleHistory" unique_id=941696306]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="ReferenceFrame/BattleHistory/Scroll" unique_id=1877389037]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="Detail" type="Label" parent="ReferenceFrame/BattleHistory" unique_id=732794013]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.27, 0.25, 0.29, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 2
+
+[node name="BattlePlayback" type="Node" parent="." unique_id=1886908900]
+unique_name_in_owner = true
+script = ExtResource("3")
+
+[connection signal="resized" from="." to="." method="_fit_reference_frame"]
+[connection signal="pressed" from="ReferenceFrame/FieldUnits/Ally4" to="." method="_aim_at_side" binds= ["allies", 3]]
+[connection signal="pressed" from="ReferenceFrame/FieldUnits/Ally3" to="." method="_aim_at_side" binds= ["allies", 2]]
+[connection signal="pressed" from="ReferenceFrame/FieldUnits/Ally2" to="." method="_aim_at_side" binds= ["allies", 1]]
+[connection signal="pressed" from="ReferenceFrame/FieldUnits/Ally1" to="." method="_aim_at_side" binds= ["allies", 0]]
+[connection signal="pressed" from="ReferenceFrame/FieldUnits/Enemy1" to="." method="_aim_at_side" binds= ["enemies", 0]]
+[connection signal="pressed" from="ReferenceFrame/FieldUnits/Enemy2" to="." method="_aim_at_side" binds= ["enemies", 1]]
+[connection signal="pressed" from="ReferenceFrame/FieldUnits/Enemy3" to="." method="_aim_at_side" binds= ["enemies", 2]]
+[connection signal="pressed" from="ReferenceFrame/CrewCards/Card4" to="." method="_card_pressed" binds= [3]]
+[connection signal="ultimate_pressed" from="ReferenceFrame/CrewCards/Card4" to="." method="_ultimate_pressed" binds= [3]]
+[connection signal="pressed" from="ReferenceFrame/CrewCards/Card3" to="." method="_card_pressed" binds= [2]]
+[connection signal="ultimate_pressed" from="ReferenceFrame/CrewCards/Card3" to="." method="_ultimate_pressed" binds= [2]]
+[connection signal="pressed" from="ReferenceFrame/CrewCards/Card2" to="." method="_card_pressed" binds= [1]]
+[connection signal="ultimate_pressed" from="ReferenceFrame/CrewCards/Card2" to="." method="_ultimate_pressed" binds= [1]]
+[connection signal="pressed" from="ReferenceFrame/CrewCards/Card1" to="." method="_card_pressed" binds= [0]]
+[connection signal="ultimate_pressed" from="ReferenceFrame/CrewCards/Card1" to="." method="_ultimate_pressed" binds= [0]]
+[connection signal="pressed" from="ReferenceFrame/ShotControls/Skill1" to="." method="_choose_action" binds= ["skill_1"]]
+[connection signal="pressed" from="ReferenceFrame/ShotControls/Skill2" to="." method="_choose_action" binds= ["skill_2"]]
+[connection signal="pressed" from="ReferenceFrame/ShotControls/Defend" to="." method="_defend_or_end_turn"]
+[connection signal="pressed" from="ReferenceFrame/TableControls/Leave" to="." method="_leave"]
+[connection signal="pressed" from="ReferenceFrame/TableControls/SkipPlayback" to="." method="_skip_playback"]
+[connection signal="pressed" from="ReferenceFrame/TableControls/ObserverWindow" to="." method="_open_observer_window"]
+[connection signal="completed" from="BattlePlayback" to="." method="_on_playback_completed"]
+[connection signal="fact_revealed" from="BattlePlayback" to="." method="_on_fact_revealed"]
+[connection signal="frame_changed" from="BattlePlayback" to="." method="_refresh"]
+
+[editable path="ReferenceFrame/CrewCards/Card4"]
+[editable path="ReferenceFrame/CrewCards/Card3"]
+[editable path="ReferenceFrame/CrewCards/Card2"]

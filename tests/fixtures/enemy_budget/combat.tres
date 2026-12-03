@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="BattleLoadout" format=3 uid="uid://hni2byioylg5"]
+
+[ext_resource type="Script" uid="uid://clqki25p5vspl" path="res://10_Content/Characters/BattleLoadout.gd" id="Loadout"]
+[ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Operation"]
+[ext_resource type="Script" uid="uid://uig7nf0efe04" path="res://10_Content/Battle/Definitions/BattleEnemyPolicy.gd" id="Policy"]
+[ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="Power"]
+[ext_resource type="Script" uid="uid://i7roean2yofe" path="res://10_Content/Battle/Definitions/Power/BattleEventReaction.gd" id="Reaction"]
+[ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="Skill"]
+
+[sub_resource type="Resource" id="AttackPattern"]
+script = ExtResource("Policy")
+skill_order = Array[String](["skill_2", "skill_1"])
+regular_energy_budget = 80
+
+[sub_resource type="Resource" id="NoDamage"]
+script = ExtResource("Operation")
+op = "deal_damage"
+target = "action.selected_target"
+arguments = {
+"power_percent": 0
+}
+
+[sub_resource type="Resource" id="Free"]
+script = ExtResource("Skill")
+id = "test_budget_free"
+display_name = "预算普攻"
+effects = Array[ExtResource("Operation")]([SubResource("NoDamage")])
+
+[sub_resource type="Resource" id="Forty"]
+script = ExtResource("Skill")
+id = "test_budget_forty"
+display_name = "四十耗精"
+skill_type = "skill_2"
+energy_cost = 40
+effects = Array[ExtResource("Operation")]([SubResource("NoDamage")])
+
+[sub_resource type="Resource" id="Grant"]
+script = ExtResource("Operation")
+op = "request_turn"
+target = "event.actor"
+
+[sub_resource type="Resource" id="AfterFirstTurn"]
+script = ExtResource("Reaction")
+id = "test_budget_grant_turn"
+display_name = "预算追加回合"
+event = "turn_ended"
+scope = "target"
+once_per = "round"
+conditions = Array[Dictionary]([{
+"compare": "eq",
+"left": "event.turn_kind",
+"right": "regular"
+}])
+operations = Array[ExtResource("Operation")]([SubResource("Grant")])
+
+[sub_resource type="Resource" id="ExtraTurn"]
+script = ExtResource("Power")
+id = "test_budget_extra_turn"
+display_name = "预算追加回合"
+tags = null
+reactions = Array[ExtResource("Reaction")]([SubResource("AfterFirstTurn")])
+
+[resource]
+script = ExtResource("Loadout")
+hp = 10000
+max_energy = 120
+energy_unit = 40
+skills = Array[ExtResource("Skill")]([SubResource("Free"), SubResource("Forty")])
+starting_powers = Array[ExtResource("Power")]([SubResource("ExtraTurn")])
+enemy_policy = SubResource("AttackPattern")

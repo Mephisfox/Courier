@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BattleEncounter" format=3 uid="uid://qvw248u3iav4"]
+
+[ext_resource type="Script" uid="uid://difag2rcebwc0" path="res://10_Content/Characters/CharacterDefinition.gd" id="Character"]
+[ext_resource type="Script" uid="uid://b7dk4x6ibcgcp" path="res://10_Content/Battle/Definitions/Encounter/BattleEncounter.gd" id="Encounter"]
+[ext_resource type="Resource" uid="uid://dpayjq5qptl2" path="res://10_Content/Battle/Encounters/Practice/enemy.tres" id="Trainer"]
+
+[resource]
+script = ExtResource("Encounter")
+id = "paired_wave_practice"
+display_name = "双重震波演武"
+enemy_seats = Array[ExtResource("Character")]([ExtResource("Trainer")])
+enemy_order = Array[String](["trainer"])

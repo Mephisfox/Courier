@@ -1,0 +1,56 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Magical"
+run/main_scene="res://20_World/10_Lobby/Lobby.tscn"
+config/features=PackedStringArray("4.7", "Mobile")
+
+[autoload]
+
+Profile="*res://20_World/100_Profile/Profile.tscn"
+_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
+
+[battle]
+
+content/exhaustion_power="res://10_Content/Battle/Powers/exhaustion.tres"
+
+[display]
+
+window/size/viewport_width=2560
+window/size/viewport_height=1440
+window/size/window_width_override=2560
+window/size/window_height_override=1440
+window/stretch/mode="canvas_items"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg", "res://addons/script-ide/plugin.cfg")
+
+[file_customization]
+
+folder_colors={
+"res://30_BattleRoom/": "teal",
+"res://30_BattleRoom/20_Combat/Resolution/": "pink",
+"res://addons/": "gray",
+"res://bin/": "gray",
+"res://saves/": "gray",
+"res://tests/": "gray"
+}
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+rendering_device/driver.windows="d3d12"
+renderer/rendering_method="mobile"

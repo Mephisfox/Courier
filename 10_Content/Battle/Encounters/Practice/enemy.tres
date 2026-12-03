@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" format=3 uid="uid://dpayjq5qptl2"]
+
+[ext_resource type="Script" uid="uid://difag2rcebwc0" path="res://10_Content/Characters/CharacterDefinition.gd" id="Character"]
+
+[resource]
+script = ExtResource("Character")
+id = "trainer"
+display_name = "演武教官"
+combat_path = "res://10_Content/Battle/Encounters/Practice/combat.tres"

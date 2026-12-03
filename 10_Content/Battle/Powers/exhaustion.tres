@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BattlePowerDefinition" format=3 uid="uid://badgp61qo7c8n"]
+
+[ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Op"]
+[ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="Power"]
+[ext_resource type="Script" uid="uid://i7roean2yofe" path="res://10_Content/Battle/Definitions/Power/BattleEventReaction.gd" id="Response"]
+
+[sub_resource type="Resource" id="Refill"]
+script = ExtResource("Op")
+op = "refill_energy"
+target = "power.holder"
+
+[sub_resource type="Resource" id="OnExpiry"]
+script = ExtResource("Response")
+id = "recover_on_expiry"
+display_name = "力竭到期回满精力"
+event = "power_expired"
+scope = "expired_instance"
+operations = Array[ExtResource("Op")]([SubResource("Refill")])
+
+[resource]
+script = ExtResource("Power")
+id = "exhaustion"
+display_name = "力竭"
+duration_clock = "round_prepare"
+duration = 2
+tags = null
+values = {
+"energy_recovery_blocked": true
+}
+reactions = Array[ExtResource("Response")]([SubResource("OnExpiry")])

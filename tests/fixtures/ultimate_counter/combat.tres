@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BattleLoadout" format=3]
+
+[ext_resource type="Resource" uid="uid://cqe3munr66nmr" path="res://10_Content/Characters/Enemies/瓦尔克/enemy_policy.tres" id="policy"]
+[ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillType"]
+[ext_resource type="Resource" uid="uid://c6n8ye6byflsr" path="res://10_Content/Battle/Skills/flurry.tres" id="skill_flurry"]
+[ext_resource type="Resource" uid="uid://btkgnnf5g4vel" path="res://10_Content/Battle/Skills/single.tres" id="skill_single"]
+[ext_resource type="Script" uid="uid://clqki25p5vspl" path="res://10_Content/Characters/BattleLoadout.gd" id="type"]
+
+[ext_resource type="Resource" path="res://tests/fixtures/ultimate_counter/health_ultimate.tres" id="Ultimate"]
+
+[resource]
+script = ExtResource("type")
+hp = 320
+base_attack = 73
+skills = Array[ExtResource("SkillType")]([ExtResource("skill_single"), ExtResource("skill_flurry"), ExtResource("Ultimate")])
+enemy_policy = ExtResource("policy")

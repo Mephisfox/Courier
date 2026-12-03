@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BattleEncounter" format=3 uid="uid://c6nbsswyn6o8g"]
+
+[ext_resource type="Resource" uid="uid://dbwbhfdgikdp4" path="res://10_Content/Characters/Enemies/瓦尔克/enemy.tres" id="Boss"]
+[ext_resource type="Script" uid="uid://difag2rcebwc0" path="res://10_Content/Characters/CharacterDefinition.gd" id="CharacterDef"]
+[ext_resource type="Script" uid="uid://b7dk4x6ibcgcp" path="res://10_Content/Battle/Definitions/Encounter/BattleEncounter.gd" id="EncounterDef"]
+[ext_resource type="Resource" uid="uid://dgb2fc8pq0bpd" path="res://10_Content/Characters/Enemies/格里姆/enemy.tres" id="Left"]
+[ext_resource type="Resource" uid="uid://m0stt1oao7n6" path="res://10_Content/Characters/Enemies/塔克/enemy.tres" id="Right"]
+
+[resource]
+script = ExtResource("EncounterDef")
+id = "regular"
+display_name = "普通战斗"
+enemy_seats = Array[ExtResource("CharacterDef")]([ExtResource("Left"), ExtResource("Boss"), ExtResource("Right")])
+enemy_order = Array[String](["boss", "left", "right"])

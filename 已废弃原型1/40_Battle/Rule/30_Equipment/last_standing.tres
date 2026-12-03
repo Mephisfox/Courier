@@ -1,0 +1,33 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://40_Battle/Rule/RuleDefinition.gd" id="RuleDefinition"]
+
+[resource]
+script = ExtResource("RuleDefinition")
+id = "last_standing"
+display_name = "装备 · 阵亡套装"
+max_count = 4
+entries = Array[Dictionary]([
+{
+"event": "unit_defeated",
+"scope": "field_and_reserve",
+"conditions": [
+	{"left": "rule.owner_side", "compare": "eq", "right": "event.target_side"},
+	{"left": "rule.owner", "compare": "ne", "right": "event.target"}
+],
+"operations": [
+	{"op": "change_count", "amount": 1, "record": "rule_stacks"}
+]
+},
+{
+"event": "unit_entered",
+"scope": "target",
+"conditions": [
+	{"left": "rule.count", "compare": "eq", "right": 4}
+],
+"operations": [
+	{"op": "ensure_charge", "target": "rule.owner", "amount": 100},
+	{"op": "change_count", "amount": -4, "record": "entry_charge"}
+]
+}
+])

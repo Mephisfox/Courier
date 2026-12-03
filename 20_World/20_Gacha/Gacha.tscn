@@ -1,0 +1,125 @@
+[gd_scene format=3 uid="uid://bvqiloopb3cav"]
+
+[ext_resource type="Script" uid="uid://curph8uvp64hx" path="res://20_World/20_Gacha/Gacha.gd" id="1"]
+[ext_resource type="Resource" uid="uid://c2byec6sg5gte" path="res://10_Content/Gacha/standard_pool.tres" id="2"]
+
+[node name="Gacha" type="Control" unique_id=76941758]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+lobby_scene = "res://20_World/10_Lobby/Lobby.tscn"
+pool = ExtResource("2")
+free_claim_amount = 10
+
+[node name="Background" type="ColorRect" parent="." unique_id=1392280016]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.067, 0.085, 0.118, 1)
+
+[node name="Layout" type="MarginContainer" parent="." unique_id=460984016]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 64
+theme_override_constants/margin_top = 56
+theme_override_constants/margin_right = 64
+theme_override_constants/margin_bottom = 56
+
+[node name="Rows" type="VBoxContainer" parent="Layout" unique_id=677081557]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Header" type="HBoxContainer" parent="Layout/Rows" unique_id=1458037454]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Back" type="Button" parent="Layout/Rows/Header" unique_id=640596363]
+custom_minimum_size = Vector2(208, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "返回大厅"
+
+[node name="PageTitle" type="Label" parent="Layout/Rows/Header" unique_id=1450657597]
+layout_mode = 2
+theme_override_font_sizes/font_size = 52
+text = "抽卡"
+
+[node name="Balance" type="Label" parent="Layout/Rows/Header" unique_id=859083186]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 32
+text = "抽卡币 0  ·  已拥有 0 人"
+horizontal_alignment = 2
+
+[node name="Claim" type="Button" parent="Layout/Rows/Header" unique_id=455279629]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "免费领取 10 抽卡币"
+
+[node name="Body" type="HBoxContainer" parent="Layout/Rows" unique_id=45945914]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 40
+
+[node name="PoolList" type="VBoxContainer" parent="Layout/Rows/Body" unique_id=951978385]
+custom_minimum_size = Vector2(368, 0)
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="CardArt" type="TextureRect" parent="Layout/Rows/Body" unique_id=843958415]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Footer" type="VBoxContainer" parent="Layout/Rows" unique_id=1989808505]
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_constants/separation = 16
+
+[node name="DrawStatus" type="Label" parent="Layout/Rows/Footer" unique_id=1392158008]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 2
+autowrap_mode = 3
+
+[node name="DrawButtons" type="HBoxContainer" parent="Layout/Rows/Footer" unique_id=2087643813]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Draw" type="Button" parent="Layout/Rows/Footer/DrawButtons" unique_id=298812081]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 108)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "抽取 1 次"
+
+[node name="DrawTen" type="Button" parent="Layout/Rows/Footer/DrawButtons" unique_id=246010211]
+custom_minimum_size = Vector2(400, 108)
+layout_mode = 2
+tooltip_text = "十连抽尚未开放"
+theme_override_font_sizes/font_size = 36
+disabled = true
+text = "抽取 10 次"
+
+[connection signal="pressed" from="Layout/Rows/Header/Back" to="." method="_back_to_lobby"]
+[connection signal="pressed" from="Layout/Rows/Header/Claim" to="." method="_claim"]
+[connection signal="pressed" from="Layout/Rows/Footer/DrawButtons/Draw" to="." method="_draw_character"]

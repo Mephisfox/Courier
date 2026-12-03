@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BattleSkill" format=3 uid="uid://buott878hltbr"]
+
+[ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Operation"]
+[ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="Skill"]
+
+[sub_resource type="Resource" id="RestoreGroup"]
+script = ExtResource("Operation")
+op = "restore_health"
+target = "action.selected_target"
+segments = 2
+distribution = 2
+arguments = {
+"power_percent": 25
+}
+
+[resource]
+script = ExtResource("Skill")
+id = "group_restore"
+display_name = "两段群疗"
+skill_type = "ultimate"
+charge_cost = 100
+target_rule = 1
+effects = Array[ExtResource("Operation")]([SubResource("RestoreGroup")])

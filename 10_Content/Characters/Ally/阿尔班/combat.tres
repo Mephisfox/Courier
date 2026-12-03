@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BattleLoadout" format=3 uid="uid://bkt787nofiqs8"]
+
+[ext_resource type="Resource" uid="uid://cg00x3munwla8" path="res://10_Content/Battle/Powers/guard_plate.tres" id="power_guard_plate"]
+[ext_resource type="Resource" uid="uid://cox4m5figw4c5" path="res://10_Content/Battle/Powers/shield.tres" id="power_shield"]
+[ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="power_type"]
+[ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillType"]
+[ext_resource type="Resource" uid="uid://bpx7menp7dltw" path="res://10_Content/Battle/Skills/guard.tres" id="skill_guard"]
+[ext_resource type="Resource" uid="uid://cwyvqa5mnaya0" path="res://10_Content/Battle/Skills/power_hit.tres" id="skill_power_hit"]
+[ext_resource type="Resource" uid="uid://cwy4vayset722" path="res://10_Content/Battle/Skills/power_ultimate.tres" id="skill_power_ultimate"]
+[ext_resource type="Resource" uid="uid://btkgnnf5g4vel" path="res://10_Content/Battle/Skills/single.tres" id="skill_single"]
+[ext_resource type="Script" uid="uid://clqki25p5vspl" path="res://10_Content/Characters/BattleLoadout.gd" id="type"]
+
+[resource]
+script = ExtResource("type")
+hp = 145
+base_attack = 35
+skills = Array[ExtResource("SkillType")]([ExtResource("skill_single"), ExtResource("skill_power_hit"), ExtResource("skill_guard"), ExtResource("skill_power_ultimate")])
+starting_powers = Array[ExtResource("power_type")]([ExtResource("power_shield"), ExtResource("power_guard_plate")])

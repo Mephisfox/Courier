@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" format=3 uid="uid://dgb2fc8pq0bpd"]
+
+[ext_resource type="Script" uid="uid://difag2rcebwc0" path="res://10_Content/Characters/CharacterDefinition.gd" id="type"]
+
+[resource]
+script = ExtResource("type")
+id = "left"
+display_name = "格里姆"
+combat_path = "res://10_Content/Characters/Enemies/格里姆/combat.tres"

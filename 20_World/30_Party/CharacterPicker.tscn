@@ -1,0 +1,72 @@
+[gd_scene format=3 uid="uid://ve8nx7qn0706"]
+
+[ext_resource type="Script" uid="uid://dxhni2iqcmgga" path="res://20_World/30_Party/CharacterPicker.gd" id="1"]
+
+[sub_resource type="Theme" id="Theme_picker"]
+default_font_size = 32
+
+[node name="CharacterPicker" type="PopupPanel" unique_id=1316196444]
+oversampling_override = 1.0
+title = "选择角色"
+size = Vector2i(1104, 544)
+visible = true
+wrap_controls = false
+exclusive = true
+min_size = Vector2i(1104, 544)
+theme = SubResource("Theme_picker")
+script = ExtResource("1")
+
+[node name="Layout" type="MarginContainer" parent="." unique_id=1271472513]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 1100.0
+offset_bottom = 540.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 40
+
+[node name="Rows" type="VBoxContainer" parent="Layout" unique_id=1294836482]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Header" type="HBoxContainer" parent="Layout/Rows" unique_id=1086963836]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Layout/Rows/Header" unique_id=445879354]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 48
+text = "选择角色"
+
+[node name="Close" type="Button" parent="Layout/Rows/Header" unique_id=403672818]
+custom_minimum_size = Vector2(144, 72)
+layout_mode = 2
+text = "关闭"
+
+[node name="Instructions" type="Label" parent="Layout/Rows" unique_id=1077135103]
+layout_mode = 2
+text = "选择已在队伍中的角色会交换站位。"
+
+[node name="RosterScroll" type="ScrollContainer" parent="Layout/Rows" unique_id=17475023]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="OwnedRoster" type="GridContainer" parent="Layout/Rows/RosterScroll" unique_id=1487673638]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+columns = 3
+
+[connection signal="close_requested" from="." to="." method="hide"]
+[connection signal="pressed" from="Layout/Rows/Header/Close" to="." method="hide"]

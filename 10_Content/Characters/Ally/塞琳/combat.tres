@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BattleLoadout" format=3 uid="uid://dm01eis62v646"]
+
+[ext_resource type="Resource" uid="uid://t86kcr7w0i4d" path="res://10_Content/Battle/Powers/return_breath.tres" id="Charm"]
+[ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="Power"]
+[ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillType"]
+[ext_resource type="Resource" uid="uid://c6n8ye6byflsr" path="res://10_Content/Battle/Skills/flurry.tres" id="skill_flurry"]
+[ext_resource type="Resource" uid="uid://cwy4vayset722" path="res://10_Content/Battle/Skills/power_ultimate.tres" id="skill_power_ultimate"]
+[ext_resource type="Resource" uid="uid://4s2pjc20ms8k" path="res://10_Content/Battle/Skills/recover.tres" id="skill_recover"]
+[ext_resource type="Resource" uid="uid://btkgnnf5g4vel" path="res://10_Content/Battle/Skills/single.tres" id="skill_single"]
+[ext_resource type="Script" uid="uid://clqki25p5vspl" path="res://10_Content/Characters/BattleLoadout.gd" id="type"]
+
+[resource]
+script = ExtResource("type")
+hp = 158
+base_attack = 81
+skills = Array[ExtResource("SkillType")]([ExtResource("skill_single"), ExtResource("skill_flurry"), ExtResource("skill_recover"), ExtResource("skill_power_ultimate")])
+starting_powers = Array[ExtResource("Power")]([ExtResource("Charm")])

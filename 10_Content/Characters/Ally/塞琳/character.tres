@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" format=3 uid="uid://d4hfcnlmkdvul"]
+
+[ext_resource type="Script" uid="uid://difag2rcebwc0" path="res://10_Content/Characters/CharacterDefinition.gd" id="type"]
+
+[resource]
+script = ExtResource("type")
+id = "duelist"
+display_name = "塞琳"
+combat_path = "res://10_Content/Characters/Ally/塞琳/combat.tres"

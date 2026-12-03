@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BattleSkill" format=3 uid="uid://btyddy4mj10xj"]
+
+[ext_resource type="Resource" uid="uid://g8ptdr1g5l7q" path="res://tests/fixtures/combat_rewrite/vulnerability.tres" id="Power"]
+[ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="Skill"]
+[ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Spec"]
+
+[sub_resource type="Resource" id="Damage"]
+script = ExtResource("Spec")
+op = "deal_damage"
+target = "action.selected_target"
+segments = 2
+arguments = {
+"power_percent": 30
+}
+
+[sub_resource type="Resource" id="Mount"]
+script = ExtResource("Spec")
+op = "apply_power"
+target = "action.selected_target"
+referenced_resource = ExtResource("Power")
+
+[resource]
+script = ExtResource("Skill")
+id = "test_two_hits_then_apply"
+display_name = "两击后易伤"
+effects = Array[ExtResource("Spec")]([SubResource("Damage"), SubResource("Mount")])

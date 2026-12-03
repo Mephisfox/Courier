@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BattleSkill" format=3 uid="uid://4hto5rmiv0yw"]
+
+[ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="OpSpec"]
+[ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillDef"]
+
+[sub_resource type="Resource" id="Op_1"]
+script = ExtResource("OpSpec")
+op = "deal_damage"
+target = "action.selected_target"
+arguments = {
+"pose_damage": 24,
+"power_percent": 160
+}
+
+[resource]
+script = ExtResource("SkillDef")
+id = "breaker_hit"
+display_name = "技能 2"
+skill_type = "skill_2"
+energy_cost = 20
+effects = Array[ExtResource("OpSpec")]([SubResource("Op_1")])

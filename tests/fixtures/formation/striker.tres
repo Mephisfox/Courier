@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BattleLoadout" format=3 uid="uid://bxhwuol3ft0hw"]
+
+[ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="5_qvksx"]
+[ext_resource type="Resource" uid="uid://c6n8ye6byflsr" path="res://10_Content/Battle/Skills/flurry.tres" id="Flurry"]
+[ext_resource type="Script" uid="uid://clqki25p5vspl" path="res://10_Content/Characters/BattleLoadout.gd" id="Loadout"]
+[ext_resource type="Resource" uid="uid://4s2pjc20ms8k" path="res://10_Content/Battle/Skills/recover.tres" id="Recover"]
+[ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillType"]
+[ext_resource type="Resource" uid="uid://qxe0sav2mh4i" path="res://tests/fixtures/formation/splash.tres" id="Splash"]
+[ext_resource type="Resource" uid="uid://cwy4vayset722" path="res://10_Content/Battle/Skills/power_ultimate.tres" id="Ultimate"]
+
+[resource]
+script = ExtResource("Loadout")
+hp = 170
+base_attack = 86
+skills = Array[ExtResource("SkillType")]([ExtResource("Splash"), ExtResource("Flurry"), ExtResource("Recover"), ExtResource("Ultimate")])

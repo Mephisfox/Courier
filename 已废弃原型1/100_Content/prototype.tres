@@ -1,0 +1,149 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" uid="uid://tu803adre20c" path="res://100_Content/unit_def.gd" id="UnitDef"]
+[ext_resource type="Script" uid="uid://ben7j585ewmg4" path="res://100_Content/skill_def.gd" id="SkillDef"]
+[ext_resource type="Script" path="res://40_Battle/Rule/RuleDefinition.gd" id="RuleDefinition"]
+[ext_resource type="Script" uid="uid://c8xfd2jukr52k" path="res://100_Content/encounter_def.gd" id="EncounterDef"]
+[ext_resource type="Script" uid="uid://bn818a5vi5nvl" path="res://100_Content/draw_pool_def.gd" id="DrawPoolDef"]
+[ext_resource type="Script" uid="uid://budbr5nnpj8nl" path="res://100_Content/catalog_def.gd" id="CatalogDef"]
+
+[ext_resource type="Resource" path="res://40_Battle/Rule/10_Skills/single.tres" id="Skill_single"]
+[ext_resource type="Resource" path="res://40_Battle/Rule/10_Skills/breaker_single.tres" id="Skill_breaker_single"]
+[ext_resource type="Resource" path="res://40_Battle/Rule/10_Skills/flurry.tres" id="Skill_flurry"]
+[ext_resource type="Resource" path="res://40_Battle/Rule/10_Skills/power_hit.tres" id="Skill_power_hit"]
+[ext_resource type="Resource" path="res://40_Battle/Rule/10_Skills/breaker_hit.tres" id="Skill_breaker_hit"]
+[ext_resource type="Resource" path="res://40_Battle/Rule/10_Skills/medic_heal.tres" id="Skill_medic_heal"]
+[ext_resource type="Resource" path="res://40_Battle/Rule/10_Skills/guard.tres" id="Skill_guard"]
+[ext_resource type="Resource" path="res://40_Battle/Rule/10_Skills/recover.tres" id="Skill_recover"]
+[ext_resource type="Resource" path="res://40_Battle/Rule/10_Skills/power_ultimate.tres" id="Skill_power_ultimate"]
+[ext_resource type="Resource" path="res://40_Battle/Rule/10_Skills/medic_ultimate.tres" id="Skill_medic_ultimate"]
+[ext_resource type="Resource" path="res://40_Battle/Rule/10_Skills/boss_ultimate.tres" id="Skill_boss_ultimate"]
+[ext_resource type="Resource" path="res://40_Battle/Rule/10_Skills/demo_opening.tres" id="Skill_demo_opening"]
+[ext_resource type="Resource" path="res://40_Battle/Rule/40_Encounters/regular.tres" id="Encounter_regular"]
+[ext_resource type="Resource" path="res://40_Battle/Rule/40_Encounters/guard_demo.tres" id="Encounter_guard_demo"]
+[ext_resource type="Resource" path="res://40_Battle/Rule/20_Statuses/shield.tres" id="Rule_shield"]
+[ext_resource type="Resource" path="res://40_Battle/Rule/20_Statuses/guard_cover.tres" id="Rule_guard_cover"]
+[ext_resource type="Resource" path="res://40_Battle/Rule/30_Equipment/guard_plate.tres" id="Rule_guard_plate"]
+[ext_resource type="Resource" path="res://40_Battle/Rule/30_Equipment/last_standing.tres" id="Rule_last_standing"]
+
+[sub_resource type="Resource" id="Unit_guard"]
+script = ExtResource("UnitDef")
+id = "guard"
+display_name = "援护盾"
+hp = 145
+power = 35
+skill_1 = "single"
+skill_2 = "power_hit"
+defend = "guard"
+ultimate = "power_ultimate"
+grants = Array[String](["shield","guard_plate","guard_cover"])
+
+[sub_resource type="Resource" id="Unit_striker"]
+script = ExtResource("UnitDef")
+id = "striker"
+display_name = "质量输出"
+hp = 170
+power = 86
+skill_1 = "single"
+skill_2 = "flurry"
+defend = "recover"
+ultimate = "power_ultimate"
+
+[sub_resource type="Resource" id="Unit_breaker"]
+script = ExtResource("UnitDef")
+id = "breaker"
+display_name = "破条输出"
+hp = 150
+power = 54
+skill_1 = "breaker_single"
+skill_2 = "breaker_hit"
+defend = "recover"
+ultimate = "power_ultimate"
+
+[sub_resource type="Resource" id="Unit_medic"]
+script = ExtResource("UnitDef")
+id = "medic"
+display_name = "回能辅助奶"
+hp = 135
+power = 38
+skill_1 = "single"
+skill_2 = "medic_heal"
+defend = "recover"
+ultimate = "medic_ultimate"
+
+[sub_resource type="Resource" id="Unit_reserve"]
+script = ExtResource("UnitDef")
+id = "reserve"
+display_name = "待机剑手"
+hp = 175
+power = 73
+skill_1 = "single"
+skill_2 = "flurry"
+defend = "recover"
+ultimate = "power_ultimate"
+grants = Array[String](["last_standing"])
+
+[sub_resource type="Resource" id="Unit_duelist"]
+script = ExtResource("UnitDef")
+id = "duelist"
+display_name = "决斗家"
+hp = 158
+power = 81
+skill_1 = "single"
+skill_2 = "flurry"
+defend = "recover"
+ultimate = "power_ultimate"
+
+[sub_resource type="Resource" id="Unit_warden"]
+script = ExtResource("UnitDef")
+id = "warden"
+display_name = "壁垒卫士"
+hp = 160
+power = 40
+skill_1 = "single"
+skill_2 = "power_hit"
+defend = "guard"
+ultimate = "power_ultimate"
+grants = Array[String](["shield","guard_plate","guard_cover"])
+
+[sub_resource type="Resource" id="Unit_left"]
+script = ExtResource("UnitDef")
+id = "left"
+display_name = "左侧随从"
+enemy = true
+hp = 108
+power = 34
+skill_1 = "single"
+
+[sub_resource type="Resource" id="Unit_boss"]
+script = ExtResource("UnitDef")
+id = "boss"
+display_name = "首领"
+enemy = true
+hp = 320
+power = 73
+skill_1 = "single"
+skill_2 = "flurry"
+ultimate = "boss_ultimate"
+
+[sub_resource type="Resource" id="Unit_right"]
+script = ExtResource("UnitDef")
+id = "right"
+display_name = "右侧随从"
+enemy = true
+hp = 108
+power = 31
+skill_1 = "single"
+
+[sub_resource type="Resource" id="Draw_pool"]
+script = ExtResource("DrawPoolDef")
+members = Array[String](["guard","striker","breaker","medic","reserve","duelist","warden"])
+starting_party = Array[String](["medic","breaker","striker","guard","reserve"])
+
+[resource]
+script = ExtResource("CatalogDef")
+units = Array[ExtResource("UnitDef")]([SubResource("Unit_guard"), SubResource("Unit_striker"), SubResource("Unit_breaker"), SubResource("Unit_medic"), SubResource("Unit_reserve"), SubResource("Unit_duelist"), SubResource("Unit_warden"), SubResource("Unit_left"), SubResource("Unit_boss"), SubResource("Unit_right")])
+skills = Array[ExtResource("SkillDef")]([ExtResource("Skill_single"), ExtResource("Skill_breaker_single"), ExtResource("Skill_flurry"), ExtResource("Skill_power_hit"), ExtResource("Skill_breaker_hit"), ExtResource("Skill_medic_heal"), ExtResource("Skill_guard"), ExtResource("Skill_recover"), ExtResource("Skill_power_ultimate"), ExtResource("Skill_medic_ultimate"), ExtResource("Skill_boss_ultimate"), ExtResource("Skill_demo_opening")])
+rules = Array[ExtResource("RuleDefinition")]([ExtResource("Rule_shield"), ExtResource("Rule_guard_plate"), ExtResource("Rule_last_standing"), ExtResource("Rule_guard_cover")])
+encounters = Array[ExtResource("EncounterDef")]([ExtResource("Encounter_regular"), ExtResource("Encounter_guard_demo")])
+draw_pool = SubResource("Draw_pool")

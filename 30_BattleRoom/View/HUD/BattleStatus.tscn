@@ -1,0 +1,81 @@
+[gd_scene format=3 uid="uid://cej7m8m4sv7aw"]
+
+[ext_resource type="Script" uid="uid://qhqenojge3o4" path="res://30_BattleRoom/View/HUD/BattleStatus.gd" id="1_status"]
+
+[node name="BattleStatus" type="Control" unique_id=38645414]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_status")
+
+[node name="FrameStatus" type="Control" parent="." unique_id=1068945372]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Round" type="Label" parent="FrameStatus" unique_id=1881100797]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 34.0
+offset_top = 22.0
+offset_right = 900.0
+offset_bottom = 55.0
+theme_override_colors/font_color = Color(0.2705882, 0.2509804, 0.2901961, 1)
+theme_override_font_sizes/font_size = 26
+text = "第 1 轮"
+vertical_alignment = 1
+
+[node name="Phase" type="Label" parent="FrameStatus" unique_id=209896512]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 34.0
+offset_top = 63.0
+offset_right = 900.0
+offset_bottom = 90.0
+theme_override_colors/font_color = Color(0.2705882, 0.2509804, 0.2901961, 1)
+theme_override_font_sizes/font_size = 20
+text = "我方回合"
+vertical_alignment = 1
+
+[node name="Caption" type="Label" parent="FrameStatus" unique_id=1124110614]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 34.0
+offset_top = 126.0
+offset_right = 900.0
+offset_bottom = 154.0
+theme_override_colors/font_color = Color(0.2705882, 0.2509804, 0.2901961, 1)
+theme_override_font_sizes/font_size = 18
+vertical_alignment = 1
+
+[node name="Reserve" type="Label" parent="FrameStatus" unique_id=1927206730]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 35.0
+offset_top = 537.0
+offset_right = 900.0
+offset_bottom = 560.0
+theme_override_colors/font_color = Color(0.2705882, 0.2509804, 0.2901961, 1)
+theme_override_font_sizes/font_size = 16
+text = "待机"
+vertical_alignment = 1
+
+[node name="Hint" type="Label" parent="." unique_id=2123231366]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 34.0
+offset_top = 95.0
+offset_right = 900.0
+offset_bottom = 123.0
+theme_override_colors/font_color = Color(0.4823529, 0.3254902, 0.3176471, 1)
+theme_override_font_sizes/font_size = 17
+vertical_alignment = 1

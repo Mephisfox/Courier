@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="BattleSkill" format=3 uid="uid://dihw2g2i7sstn"]
+
+[ext_resource type="Script" uid="uid://i7roean2yofe" path="res://10_Content/Battle/Definitions/Power/BattleEventReaction.gd" id="2_y5itt"]
+[ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="PowerDef"]
+[ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="Skill"]
+[ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Spec"]
+
+[sub_resource type="Resource" id="Power"]
+script = ExtResource("PowerDef")
+id = "test_action_vulnerability"
+display_name = "本次行动易伤"
+ownership = "action"
+tags = null
+values = {
+"damage_taken_percent": {
+"conditions": [{
+"compare": "eq",
+"left": "power.source",
+"right": "event.source"
+}],
+"value": 180
+}
+}
+
+[sub_resource type="Resource" id="Mount"]
+script = ExtResource("Spec")
+op = "apply_power"
+target = "action.selected_target"
+application = 2
+referenced_resource = SubResource("Power")
+
+[sub_resource type="Resource" id="Damage"]
+script = ExtResource("Spec")
+op = "deal_damage"
+target = "action.selected_target"
+segments = 2
+arguments = {
+"power_percent": 30
+}
+
+[resource]
+script = ExtResource("Skill")
+id = "test_action_power_two_hits"
+display_name = "行动内增益两连"
+immediate = true
+effects = Array[ExtResource("Spec")]([SubResource("Mount"), SubResource("Damage")])

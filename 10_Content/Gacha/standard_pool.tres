@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GachaPool" format=3 uid="uid://c2byec6sg5gte"]
+
+[ext_resource type="Resource" uid="uid://sxongonl8b88" path="res://10_Content/Characters/Ally/凯德/character.tres" id="breaker"]
+[ext_resource type="Script" uid="uid://difag2rcebwc0" path="res://10_Content/Characters/CharacterDefinition.gd" id="character_type"]
+[ext_resource type="Resource" uid="uid://d4hfcnlmkdvul" path="res://10_Content/Characters/Ally/塞琳/character.tres" id="duelist"]
+[ext_resource type="Resource" uid="uid://dg6qrpj3anco5" path="res://10_Content/Characters/Ally/阿尔班/character.tres" id="guard"]
+[ext_resource type="Resource" uid="uid://b41jkkq5b6ag7" path="res://10_Content/Characters/Ally/米菈/character.tres" id="medic"]
+[ext_resource type="Resource" uid="uid://dfvk25w16pf84" path="res://10_Content/Characters/Ally/伊莱/character.tres" id="reserve"]
+[ext_resource type="Resource" uid="uid://j7e3v0sgur1v" path="res://10_Content/Characters/Ally/莉薇娅/character.tres" id="striker"]
+[ext_resource type="Script" uid="uid://biaogqukugkmk" path="res://10_Content/Gacha/GachaPool.gd" id="type"]
+[ext_resource type="Resource" uid="uid://bfu67bsaagkw6" path="res://10_Content/Characters/Ally/罗恩/character.tres" id="warden"]
+
+[resource]
+script = ExtResource("type")
+members = Array[ExtResource("character_type")]([ExtResource("guard"), ExtResource("striker"), ExtResource("breaker"), ExtResource("medic"), ExtResource("reserve"), ExtResource("duelist"), ExtResource("warden")])

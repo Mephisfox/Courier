@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://bbq412r8mvl8b"]
+
+[ext_resource type="Script" uid="uid://bcyb3ydbtir74" path="res://20_World/100_Profile/profile.gd" id="1_profile"]
+[ext_resource type="Resource" uid="uid://bvoub3g18rdu6" path="res://10_Content/NewGame/defaults.tres" id="2_defaults"]
+
+[node name="Profile" type="Node" unique_id=1860367404]
+script = ExtResource("1_profile")
+defaults = ExtResource("2_defaults")

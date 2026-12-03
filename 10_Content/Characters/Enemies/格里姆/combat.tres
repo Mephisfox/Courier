@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BattleLoadout" format=3 uid="uid://v0doupx2bfpg"]
+
+[ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="3_ywxkm"]
+[ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillType"]
+[ext_resource type="Resource" uid="uid://btkgnnf5g4vel" path="res://10_Content/Battle/Skills/single.tres" id="skill_single"]
+[ext_resource type="Script" uid="uid://clqki25p5vspl" path="res://10_Content/Characters/BattleLoadout.gd" id="type"]
+
+[resource]
+script = ExtResource("type")
+hp = 108
+base_attack = 34
+skills = Array[ExtResource("SkillType")]([ExtResource("skill_single")])

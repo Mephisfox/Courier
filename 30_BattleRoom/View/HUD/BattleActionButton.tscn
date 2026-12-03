@@ -1,0 +1,72 @@
+[gd_scene format=3 uid="uid://yebko2ctfvg3"]
+
+[sub_resource type="StyleBoxFlat" id="Disabled"]
+bg_color = Color(0.9686275, 0.9647059, 0.9490196, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7215686, 0.7490196, 0.7607843, 1)
+corner_radius_top_left = 64
+corner_radius_top_right = 64
+corner_radius_bottom_right = 64
+corner_radius_bottom_left = 64
+
+[sub_resource type="StyleBoxFlat" id="Hover"]
+bg_color = Color(0.9686275, 0.9647059, 0.9490196, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.6666667, 0.6980392, 0.7176471, 1)
+corner_radius_top_left = 64
+corner_radius_top_right = 64
+corner_radius_bottom_right = 64
+corner_radius_bottom_left = 64
+
+[sub_resource type="StyleBoxFlat" id="Normal"]
+bg_color = Color(0.9254902, 0.9254902, 0.9215686, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7215686, 0.7490196, 0.7607843, 1)
+corner_radius_top_left = 64
+corner_radius_top_right = 64
+corner_radius_bottom_right = 64
+corner_radius_bottom_left = 64
+
+[sub_resource type="StyleBoxFlat" id="Targeting"]
+bg_color = Color(0.9333333, 0.8784314, 0.8862745, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.6705882, 0.4196078, 0.4862745, 1)
+corner_radius_top_left = 64
+corner_radius_top_right = 64
+corner_radius_bottom_right = 64
+corner_radius_bottom_left = 64
+
+[sub_resource type="Theme" id="ActionTheme"]
+Button/styles/disabled = SubResource("Disabled")
+Button/styles/hover = SubResource("Hover")
+Button/styles/normal = SubResource("Normal")
+Button/styles/pressed = SubResource("Targeting")
+Targeting/base_type = &"Button"
+Targeting/styles/hover = SubResource("Targeting")
+Targeting/styles/normal = SubResource("Targeting")
+
+[node name="BattleActionButton" type="Button" unique_id=350952405]
+offset_right = 84.0
+offset_bottom = 84.0
+theme = SubResource("ActionTheme")
+theme_override_colors/font_color = Color(0.2705882, 0.2509804, 0.2901961, 1)
+theme_override_colors/font_focus_color = Color(0.2705882, 0.2509804, 0.2901961, 1)
+theme_override_colors/font_pressed_color = Color(0.2705882, 0.2509804, 0.2901961, 1)
+theme_override_colors/font_hover_color = Color(0.2705882, 0.2509804, 0.2901961, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.2705882, 0.2509804, 0.2901961, 1)
+theme_override_colors/font_disabled_color = Color(0.5098039, 0.5294118, 0.545098, 1)
+theme_override_font_sizes/font_size = 15
+disabled = true
+text = "技能 1"

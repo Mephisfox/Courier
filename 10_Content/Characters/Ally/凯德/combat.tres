@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BattleLoadout" format=3 uid="uid://dd50frvcehfua"]
+
+[ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="5_rh2xe"]
+[ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillType"]
+[ext_resource type="Resource" uid="uid://4hto5rmiv0yw" path="res://10_Content/Battle/Skills/breaker_hit.tres" id="skill_breaker_hit"]
+[ext_resource type="Resource" uid="uid://bebqngrqvsj76" path="res://10_Content/Battle/Skills/breaker_single.tres" id="skill_breaker_single"]
+[ext_resource type="Resource" uid="uid://cwy4vayset722" path="res://10_Content/Battle/Skills/power_ultimate.tres" id="skill_power_ultimate"]
+[ext_resource type="Resource" uid="uid://4s2pjc20ms8k" path="res://10_Content/Battle/Skills/recover.tres" id="skill_recover"]
+[ext_resource type="Script" uid="uid://clqki25p5vspl" path="res://10_Content/Characters/BattleLoadout.gd" id="type"]
+
+[resource]
+script = ExtResource("type")
+hp = 150
+base_attack = 54
+skills = Array[ExtResource("SkillType")]([ExtResource("skill_breaker_single"), ExtResource("skill_breaker_hit"), ExtResource("skill_recover"), ExtResource("skill_power_ultimate")])

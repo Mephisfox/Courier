@@ -1,0 +1,154 @@
+[gd_scene format=3 uid="uid://bo1tg0cttmph3"]
+
+[ext_resource type="Script" uid="uid://beoln7lwuq0wt" path="res://20_World/10_Lobby/Lobby.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://bo2fy83mc5mh8" path="res://20_World/10_Lobby/LobbyBar.tscn" id="2"]
+
+[node name="Lobby" type="Control" unique_id=948603757]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+gacha_scene = "res://20_World/20_Gacha/Gacha.tscn"
+party_scene = "res://20_World/30_Party/Party.tscn"
+map_scene = "res://20_World/40_Map/Map.tscn"
+
+[node name="Background" type="ColorRect" parent="." unique_id=1319543953]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.067, 0.085, 0.118, 1)
+
+[node name="Layout" type="VBoxContainer" parent="." unique_id=1362739829]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="TopBar" type="HBoxContainer" parent="Layout" unique_id=638501393]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Empty" parent="Layout/TopBar" unique_id=1202089620 instance=ExtResource("2")]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Currency" parent="Layout/TopBar" unique_id=1139619377 instance=ExtResource("2")]
+custom_minimum_size = Vector2(640, 0)
+layout_mode = 2
+
+[node name="Balance" type="Label" parent="Layout/TopBar/Currency" unique_id=1924676444]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_right = -64.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 36
+text = "抽卡币 0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Main" type="MarginContainer" parent="Layout" unique_id=621873065]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 64
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 64
+theme_override_constants/margin_bottom = 96
+
+[node name="Body" type="HBoxContainer" parent="Layout/Main" unique_id=1799535093]
+layout_mode = 2
+alignment = 2
+
+[node name="RightMenu" type="VBoxContainer" parent="Layout/Main/Body" unique_id=808412714]
+custom_minimum_size = Vector2(464, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 20
+
+[node name="Gacha" type="Button" parent="Layout/Main/Body/RightMenu" unique_id=313983835]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "抽卡"
+
+[node name="Party" type="Button" parent="Layout/Main/Body/RightMenu" unique_id=614933461]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "队伍"
+
+[node name="Map" type="Button" parent="Layout/Main/Body/RightMenu" unique_id=261452525]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "地图"
+
+[node name="Empty1" type="Button" parent="Layout/Main/Body/RightMenu" unique_id=1584683875]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+disabled = true
+
+[node name="Empty2" type="Button" parent="Layout/Main/Body/RightMenu" unique_id=995381040]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+disabled = true
+
+[node name="LobbyStatus" type="Label" parent="Layout/Main/Body/RightMenu" unique_id=1631722325]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+autowrap_mode = 3
+
+[node name="BottomBar" type="HBoxContainer" parent="Layout" unique_id=1371774805]
+custom_minimum_size = Vector2(0, 220)
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Empty1" parent="Layout/BottomBar" unique_id=16344012 instance=ExtResource("2")]
+layout_mode = 2
+size_flags_horizontal = 3
+expands_up = true
+
+[node name="Empty2" parent="Layout/BottomBar" unique_id=203987560 instance=ExtResource("2")]
+layout_mode = 2
+size_flags_horizontal = 3
+expands_up = true
+
+[node name="Empty3" parent="Layout/BottomBar" unique_id=1364561162 instance=ExtResource("2")]
+layout_mode = 2
+size_flags_horizontal = 3
+expands_up = true
+
+[node name="Empty4" parent="Layout/BottomBar" unique_id=704673447 instance=ExtResource("2")]
+layout_mode = 2
+size_flags_horizontal = 3
+expands_up = true
+
+[node name="Empty5" parent="Layout/BottomBar" unique_id=1960034599 instance=ExtResource("2")]
+layout_mode = 2
+size_flags_horizontal = 3
+expands_up = true
+
+[node name="Empty6" parent="Layout/BottomBar" unique_id=1765908288 instance=ExtResource("2")]
+layout_mode = 2
+size_flags_horizontal = 3
+expands_up = true
+
+[connection signal="pressed" from="Layout/Main/Body/RightMenu/Gacha" to="." method="_open_gacha"]
+[connection signal="pressed" from="Layout/Main/Body/RightMenu/Party" to="." method="_open_party"]
+[connection signal="pressed" from="Layout/Main/Body/RightMenu/Map" to="." method="_open_map"]

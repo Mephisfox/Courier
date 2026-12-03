@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" uid="uid://ben7j585ewmg4" path="res://100_Content/skill_def.gd" id="SkillDef"]
+
+[resource]
+script = ExtResource("SkillDef")
+id = "medic_heal"
+display_name = "技能 2"
+operation = 1
+target = 1
+energy_cost = 20
+energy_gain = 18
+heal = 24

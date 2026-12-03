@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BattleSkill" format=3 uid="uid://cnmv48gb3h2nv"]
+
+[ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="OpSpec"]
+[ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillDef"]
+
+[sub_resource type="Resource" id="RecoverEnergy"]
+script = ExtResource("OpSpec")
+op = "change_energy"
+target = "action.selected_target"
+arguments = {
+"amount": 25
+}
+
+[sub_resource type="Resource" id="Op_1"]
+script = ExtResource("OpSpec")
+op = "restore_health"
+target = "action.selected_target"
+arguments = {
+"power_percent": 145
+}
+
+[resource]
+script = ExtResource("SkillDef")
+id = "medic_ultimate"
+display_name = "大招"
+skill_type = "ultimate"
+target_rule = 1
+charge_cost = 100
+effects = Array[ExtResource("OpSpec")]([SubResource("RecoverEnergy"), SubResource("Op_1")])

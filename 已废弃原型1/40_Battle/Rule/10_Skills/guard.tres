@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" uid="uid://ben7j585ewmg4" path="res://100_Content/skill_def.gd" id="SkillDef"]
+
+[resource]
+script = ExtResource("SkillDef")
+id = "guard"
+display_name = "防御"
+operation = 2
+target = 2
+energy_gain = 10
+immediate = true
+binding_rule = "guard_cover"

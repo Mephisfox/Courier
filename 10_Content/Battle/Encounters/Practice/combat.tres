@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BattleLoadout" format=3 uid="uid://q4hii82m85wc"]
+
+[ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="3_c0gd2"]
+[ext_resource type="Script" uid="uid://clqki25p5vspl" path="res://10_Content/Characters/BattleLoadout.gd" id="Loadout"]
+[ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillType"]
+[ext_resource type="Resource" uid="uid://me070khy7ij4" path="res://10_Content/Battle/Skills/paired_wave.tres" id="Wave"]
+
+[resource]
+script = ExtResource("Loadout")
+hp = 340
+base_attack = 18
+skills = Array[ExtResource("SkillType")]([ExtResource("Wave")])

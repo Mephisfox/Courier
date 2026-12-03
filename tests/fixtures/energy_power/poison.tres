@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="BattlePowerDefinition" format=3 uid="uid://emgn4xhsbmx6"]
+
+[ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Op"]
+[ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="Power"]
+[ext_resource type="Script" uid="uid://i7roean2yofe" path="res://10_Content/Battle/Definitions/Power/BattleEventReaction.gd" id="Reaction"]
+
+[sub_resource type="Resource" id="PoisonDamage"]
+script = ExtResource("Op")
+op = "request_damage"
+target = "power.holder"
+arguments = {
+"per_layer": true,
+"power_percent": 10,
+"source": "power.source"
+}
+
+[sub_resource type="Resource" id="Tick"]
+script = ExtResource("Reaction")
+id = "tick"
+display_name = "中毒发作"
+event = "turn_started"
+scope = "target"
+conditions = Array[Dictionary]([{
+"compare": "eq",
+"left": "event.turn_kind",
+"right": "regular"
+}])
+operations = Array[ExtResource("Op")]([SubResource("PoisonDamage")])
+
+[resource]
+script = ExtResource("Power")
+id = "test_poison"
+display_name = "中毒"
+per_source = true
+stack_layers = true
+duration_clock = "turn_prepare"
+duration = 2
+max_layers = 3
+tags = null
+reactions = Array[ExtResource("Reaction")]([SubResource("Tick")])

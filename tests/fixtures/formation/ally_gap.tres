@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BattleEncounter" format=3 uid="uid://crptk7d6h3ugx"]
+
+[ext_resource type="Script" uid="uid://difag2rcebwc0" path="res://10_Content/Characters/CharacterDefinition.gd" id="Character"]
+[ext_resource type="Script" uid="uid://b7dk4x6ibcgcp" path="res://10_Content/Battle/Definitions/Encounter/BattleEncounter.gd" id="Encounter"]
+[ext_resource type="Script" uid="uid://dfcnnle0re613" path="res://10_Content/Battle/Definitions/Encounter/BattleEncounterSetup.gd" id="Setup"]
+[ext_resource type="Resource" uid="uid://dpayjq5qptl2" path="res://10_Content/Battle/Encounters/Practice/enemy.tres" id="Trainer"]
+
+[sub_resource type="Resource" id="Injuries"]
+script = ExtResource("Setup")
+hp_overrides = Dictionary[String, int]({
+"breaker": 1
+})
+
+[resource]
+script = ExtResource("Encounter")
+id = "test_formation_ally_gap"
+display_name = "我方空位与补位"
+enemy_seats = Array[ExtResource("Character")]([ExtResource("Trainer")])
+enemy_order = Array[String](["trainer"])
+setup = SubResource("Injuries")

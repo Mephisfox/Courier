@@ -1,0 +1,101 @@
+[gd_scene format=3 uid="uid://cyx6pqyohl7mh"]
+
+[ext_resource type="Script" uid="uid://cvqyv0epgem10" path="res://20_World/40_Map/Map.gd" id="1_e6j75"]
+[ext_resource type="Script" uid="uid://cl5o3kc7v7a1p" path="res://20_World/40_Map/BattleLocation.gd" id="4_location"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_map"]
+bg_color = Color(0.093, 0.112, 0.152, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.19, 0.223, 0.28, 1)
+
+[node name="Map" type="Control" unique_id=1445456457]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_e6j75")
+lobby_scene = "res://20_World/10_Lobby/Lobby.tscn"
+battle_scene = "res://30_BattleRoom/BattleRoom.tscn"
+
+[node name="MapArea" type="Panel" parent="." unique_id=1018079758]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_map")
+
+[node name="Locations" type="CenterContainer" parent="MapArea" unique_id=239121026]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TestLocation" type="VBoxContainer" parent="MapArea/Locations" unique_id=930926489]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TestBattle" type="Button" parent="MapArea/Locations/TestLocation" unique_id=556908651]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 108)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "测试战斗"
+script = ExtResource("4_location")
+location_id = "test_battle"
+encounter_path = "res://10_Content/Battle/Encounters/GuardDemo/guard_demo.tres"
+
+[node name="Availability" type="Label" parent="MapArea/Locations/TestLocation" unique_id=1845925022]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.7, 0.78, 1)
+theme_override_font_sizes/font_size = 28
+text = "未通关"
+horizontal_alignment = 1
+
+[node name="HeaderLayout" type="MarginContainer" parent="." unique_id=216372311]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 64
+theme_override_constants/margin_top = 56
+theme_override_constants/margin_right = 64
+
+[node name="Header" type="HBoxContainer" parent="HeaderLayout" unique_id=796205072]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 32
+
+[node name="Back" type="Button" parent="HeaderLayout/Header" unique_id=1244454256]
+custom_minimum_size = Vector2(208, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "返回大厅"
+
+[node name="PageTitle" type="Label" parent="HeaderLayout/Header" unique_id=722889734]
+layout_mode = 2
+theme_override_font_sizes/font_size = 52
+text = "地图"
+
+[node name="MapStatus" type="Label" parent="HeaderLayout/Header" unique_id=385290663]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 2
+autowrap_mode = 3
+
+[connection signal="pressed" from="MapArea/Locations/TestLocation/TestBattle" to="." method="_enter_test_battle"]
+[connection signal="pressed" from="HeaderLayout/Header/Back" to="." method="_back_to_lobby"]

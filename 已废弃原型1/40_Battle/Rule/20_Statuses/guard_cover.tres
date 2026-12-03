@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://40_Battle/Rule/RuleDefinition.gd" id="RuleDefinition"]
+
+[resource]
+script = ExtResource("RuleDefinition")
+id = "guard_cover"
+display_name = "援护"
+binding_presentation = "guard"
+entries = Array[Dictionary]([
+{
+"event": "before_hit_recipient_lock",
+"scope": "field",
+"conditions": [
+	{"left": "rule.binding.target", "compare": "eq", "right": "event.original"},
+	{"left": "rule.binding.round", "compare": "eq", "right": "battle.round"},
+	{"left": "event.target", "compare": "eq", "right": "event.original"}
+],
+"operations": [
+	{"op": "redirect_hit", "target": "rule.owner"}
+]
+}
+])

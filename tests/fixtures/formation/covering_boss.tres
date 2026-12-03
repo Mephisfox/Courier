@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="BattleLoadout" format=3 uid="uid://bknyuhl1rbks"]
+
+[ext_resource type="Resource" uid="uid://bsk0ovar2uwg4" path="res://10_Content/Battle/Powers/guard_cover.tres" id="Cover"]
+[ext_resource type="Script" uid="uid://clqki25p5vspl" path="res://10_Content/Characters/BattleLoadout.gd" id="Loadout"]
+[ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Operation"]
+[ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="Power"]
+[ext_resource type="Script" uid="uid://i7roean2yofe" path="res://10_Content/Battle/Definitions/Power/BattleEventReaction.gd" id="Reaction"]
+[ext_resource type="Resource" uid="uid://btkgnnf5g4vel" path="res://10_Content/Battle/Skills/single.tres" id="Single"]
+[ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillType"]
+
+[sub_resource type="Resource" id="GiveCover"]
+script = ExtResource("Operation")
+op = "apply_power"
+target = "event.requested_target"
+referenced_resource = ExtResource("Cover")
+
+[sub_resource type="Resource" id="LeftHit"]
+script = ExtResource("Reaction")
+id = "fixture_cover_left_hit"
+display_name = "格里姆遭到主击时援护"
+event = "hit_confirmed"
+conditions = Array[Dictionary]([{
+"compare": "eq",
+"left": "event.requested_target",
+"right": "e:left"
+}])
+operations = Array[ExtResource("Operation")]([SubResource("GiveCover")])
+
+[sub_resource type="Resource" id="StartingPower"]
+script = ExtResource("Power")
+id = "fixture_cover_left"
+display_name = "保护格里姆"
+tags = null
+reactions = Array[ExtResource("Reaction")]([SubResource("LeftHit")])
+
+[resource]
+script = ExtResource("Loadout")
+base_attack = 73
+skills = Array[ExtResource("SkillType")]([ExtResource("Single")])
+starting_powers = Array[ExtResource("Power")]([SubResource("StartingPower")])

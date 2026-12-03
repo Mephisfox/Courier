@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BattleSkill" format=3 uid="uid://4s2pjc20ms8k"]
+
+[ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="OpSpec"]
+[ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillDef"]
+
+[sub_resource type="Resource" id="Op_1"]
+script = ExtResource("OpSpec")
+op = "change_energy"
+target = "action.actor"
+arguments = {
+"amount": 10
+}
+
+[resource]
+script = ExtResource("SkillDef")
+id = "recover"
+display_name = "防御"
+skill_type = "defend"
+target_rule = 3
+effects = Array[ExtResource("OpSpec")]([SubResource("Op_1")])

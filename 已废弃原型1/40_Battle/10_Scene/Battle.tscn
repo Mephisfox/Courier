@@ -1,0 +1,355 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://40_Battle/10_Scene/BattleScreen.gd" id="1"]
+[ext_resource type="Script" path="res://40_Battle/10_Scene/TableCanvas.gd" id="2"]
+[ext_resource type="Script" path="res://40_Battle/40_Playback/ShotPlayback.gd" id="3"]
+
+[node name="PoolTable" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.96862745, 0.9647059, 0.9490196, 1)
+
+[node name="TableCanvas" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2")
+
+[node name="AimZones" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Ally4" type="Button" parent="AimZones"]
+layout_mode = 0
+offset_left = 131.0
+offset_top = 387.0
+offset_right = 177.0
+offset_bottom = 506.0
+focus_mode = 0
+disabled = true
+flat = true
+
+[node name="Ally3" type="Button" parent="AimZones"]
+layout_mode = 0
+offset_left = 210.0
+offset_top = 384.0
+offset_right = 258.0
+offset_bottom = 506.0
+focus_mode = 0
+disabled = true
+flat = true
+
+[node name="Ally2" type="Button" parent="AimZones"]
+layout_mode = 0
+offset_left = 292.0
+offset_top = 386.0
+offset_right = 347.0
+offset_bottom = 506.0
+focus_mode = 0
+disabled = true
+flat = true
+
+[node name="Ally1" type="Button" parent="AimZones"]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 385.0
+offset_right = 442.0
+offset_bottom = 506.0
+focus_mode = 0
+disabled = true
+flat = true
+
+[node name="Enemy1" type="Button" parent="AimZones"]
+layout_mode = 0
+offset_left = 671.0
+offset_top = 404.0
+offset_right = 732.0
+offset_bottom = 506.0
+focus_mode = 0
+disabled = true
+flat = true
+
+[node name="Enemy2" type="Button" parent="AimZones"]
+layout_mode = 0
+offset_left = 775.0
+offset_top = 261.0
+offset_right = 1011.0
+offset_bottom = 506.0
+focus_mode = 0
+disabled = true
+flat = true
+
+[node name="Enemy3" type="Button" parent="AimZones"]
+layout_mode = 0
+offset_left = 1055.0
+offset_top = 396.0
+offset_right = 1123.0
+offset_bottom = 506.0
+focus_mode = 0
+disabled = true
+flat = true
+
+[node name="EnemyMeters" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="EnemyMeter1" type="Control" parent="EnemyMeters"]
+layout_mode = 0
+offset_left = 641.0
+offset_top = 365.0
+offset_right = 762.0
+offset_bottom = 390.0
+mouse_filter = 2
+
+[node name="EnemyMeter2" type="Control" parent="EnemyMeters"]
+layout_mode = 0
+offset_left = 766.0
+offset_top = 214.0
+offset_right = 1020.0
+offset_bottom = 254.0
+mouse_filter = 2
+
+[node name="EnemyMeter3" type="Control" parent="EnemyMeters"]
+layout_mode = 0
+offset_left = 1029.0
+offset_top = 357.0
+offset_right = 1150.0
+offset_bottom = 382.0
+mouse_filter = 2
+
+[node name="CrewCards" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Card4" type="Button" parent="CrewCards"]
+layout_mode = 0
+offset_left = 33.0
+offset_top = 574.0
+offset_right = 235.0
+offset_bottom = 676.0
+focus_mode = 0
+disabled = true
+flat = true
+
+[node name="Ultimate4" type="Button" parent="CrewCards/Card4"]
+visible = false
+layout_mode = 0
+offset_left = 5.0
+offset_top = 65.0
+offset_right = 80.0
+offset_bottom = 99.0
+focus_mode = 0
+flat = true
+tooltip_text = "释放大招"
+
+[node name="Card3" type="Button" parent="CrewCards"]
+layout_mode = 0
+offset_left = 238.0
+offset_top = 574.0
+offset_right = 440.0
+offset_bottom = 676.0
+focus_mode = 0
+disabled = true
+flat = true
+
+[node name="Ultimate3" type="Button" parent="CrewCards/Card3"]
+visible = false
+layout_mode = 0
+offset_left = 5.0
+offset_top = 65.0
+offset_right = 80.0
+offset_bottom = 99.0
+focus_mode = 0
+flat = true
+tooltip_text = "释放大招"
+
+[node name="Card2" type="Button" parent="CrewCards"]
+layout_mode = 0
+offset_left = 443.0
+offset_top = 574.0
+offset_right = 645.0
+offset_bottom = 676.0
+focus_mode = 0
+disabled = true
+flat = true
+
+[node name="Ultimate2" type="Button" parent="CrewCards/Card2"]
+visible = false
+layout_mode = 0
+offset_left = 5.0
+offset_top = 65.0
+offset_right = 80.0
+offset_bottom = 99.0
+focus_mode = 0
+flat = true
+tooltip_text = "释放大招"
+
+[node name="Card1" type="Button" parent="CrewCards"]
+layout_mode = 0
+offset_left = 648.0
+offset_top = 574.0
+offset_right = 850.0
+offset_bottom = 676.0
+focus_mode = 0
+disabled = true
+flat = true
+
+[node name="Ultimate1" type="Button" parent="CrewCards/Card1"]
+visible = false
+layout_mode = 0
+offset_left = 5.0
+offset_top = 65.0
+offset_right = 80.0
+offset_bottom = 99.0
+focus_mode = 0
+flat = true
+tooltip_text = "释放大招"
+
+[node name="ShotControls" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Skill1" type="Button" parent="ShotControls"]
+layout_mode = 0
+offset_left = 1088.0
+offset_top = 584.0
+offset_right = 1172.0
+offset_bottom = 668.0
+focus_mode = 0
+disabled = true
+flat = true
+
+[node name="Skill2" type="Button" parent="ShotControls"]
+layout_mode = 0
+offset_left = 1186.0
+offset_top = 569.0
+offset_right = 1238.0
+offset_bottom = 621.0
+focus_mode = 0
+disabled = true
+flat = true
+
+[node name="Defend" type="Button" parent="ShotControls"]
+layout_mode = 0
+offset_left = 1189.0
+offset_top = 632.0
+offset_right = 1235.0
+offset_bottom = 678.0
+focus_mode = 0
+disabled = true
+flat = true
+
+[node name="TableControls" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ReturnToLobby" type="Button" parent="TableControls"]
+layout_mode = 0
+offset_left = 1101.0
+offset_top = 22.0
+offset_right = 1247.0
+offset_bottom = 58.0
+focus_mode = 0
+disabled = true
+text = "返回大厅"
+
+[node name="SkipPlayback" type="Button" parent="TableControls"]
+visible = false
+layout_mode = 0
+offset_left = 1101.0
+offset_top = 66.0
+offset_right = 1247.0
+offset_bottom = 102.0
+focus_mode = 0
+text = "跳过演出"
+
+[node name="RetryShot" type="Button" parent="TableControls"]
+visible = false
+layout_mode = 0
+offset_left = 1101.0
+offset_top = 110.0
+offset_right = 1247.0
+offset_bottom = 146.0
+focus_mode = 0
+text = "重试保存行动"
+
+[node name="SkipReplacement" type="Button" parent="TableControls"]
+visible = false
+layout_mode = 0
+offset_left = 245.0
+offset_top = 533.0
+offset_right = 369.0
+offset_bottom = 569.0
+focus_mode = 0
+text = "暂不补位"
+
+[node name="ShotPlayback" type="Node" parent="."]
+script = ExtResource("3")
+
+[connection signal="pressed" from="AimZones/Ally4" to="." method="_aim_at_side" binds= ["allies", 3]]
+[connection signal="pressed" from="AimZones/Ally3" to="." method="_aim_at_side" binds= ["allies", 2]]
+[connection signal="pressed" from="AimZones/Ally2" to="." method="_aim_at_side" binds= ["allies", 1]]
+[connection signal="pressed" from="AimZones/Ally1" to="." method="_aim_at_side" binds= ["allies", 0]]
+[connection signal="pressed" from="AimZones/Enemy1" to="." method="_aim_at_side" binds= ["enemies", 0]]
+[connection signal="pressed" from="AimZones/Enemy2" to="." method="_aim_at_side" binds= ["enemies", 1]]
+[connection signal="pressed" from="AimZones/Enemy3" to="." method="_aim_at_side" binds= ["enemies", 2]]
+[connection signal="pressed" from="CrewCards/Card4" to="." method="_card_pressed" binds= [3]]
+[connection signal="pressed" from="CrewCards/Card4/Ultimate4" to="." method="_ultimate_pressed" binds= [3]]
+[connection signal="pressed" from="CrewCards/Card3" to="." method="_card_pressed" binds= [2]]
+[connection signal="pressed" from="CrewCards/Card3/Ultimate3" to="." method="_ultimate_pressed" binds= [2]]
+[connection signal="pressed" from="CrewCards/Card2" to="." method="_card_pressed" binds= [1]]
+[connection signal="pressed" from="CrewCards/Card2/Ultimate2" to="." method="_ultimate_pressed" binds= [1]]
+[connection signal="pressed" from="CrewCards/Card1" to="." method="_card_pressed" binds= [0]]
+[connection signal="pressed" from="CrewCards/Card1/Ultimate1" to="." method="_ultimate_pressed" binds= [0]]
+[connection signal="pressed" from="ShotControls/Skill1" to="." method="_choose_action" binds= ["skill_1"]]
+[connection signal="pressed" from="ShotControls/Skill2" to="." method="_choose_action" binds= ["skill_2"]]
+[connection signal="pressed" from="ShotControls/Defend" to="." method="_choose_action" binds= ["defend"]]
+[connection signal="pressed" from="TableControls/ReturnToLobby" to="." method="_return_to_lobby"]
+[connection signal="pressed" from="TableControls/SkipPlayback" to="." method="_skip_playback"]
+[connection signal="pressed" from="TableControls/RetryShot" to="." method="_retry_shot"]
+[connection signal="pressed" from="TableControls/SkipReplacement" to="." method="_decline_replacement"]
+[connection signal="frame_changed" from="ShotPlayback" to="." method="_refresh"]
+[connection signal="completed" from="ShotPlayback" to="." method="_on_shot_playback_completed"]

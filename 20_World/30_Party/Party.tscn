@@ -1,0 +1,151 @@
+[gd_scene format=3 uid="uid://choxd53iaoh3g"]
+
+[ext_resource type="Script" uid="uid://oqhn74ej0afc" path="res://20_World/30_Party/Party.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://ve8nx7qn0706" path="res://20_World/30_Party/CharacterPicker.tscn" id="3"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_info"]
+bg_color = Color(0.093, 0.112, 0.152, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.19, 0.223, 0.28, 1)
+
+[node name="Party" type="Control" unique_id=1005820356]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+lobby_scene = "res://20_World/10_Lobby/Lobby.tscn"
+
+[node name="Background" type="ColorRect" parent="." unique_id=1056414924]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.067, 0.085, 0.118, 1)
+
+[node name="Layout" type="MarginContainer" parent="." unique_id=2028919588]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 64
+theme_override_constants/margin_top = 56
+theme_override_constants/margin_right = 64
+theme_override_constants/margin_bottom = 56
+
+[node name="Rows" type="VBoxContainer" parent="Layout" unique_id=1448952167]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Header" type="HBoxContainer" parent="Layout/Rows" unique_id=1528637599]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Back" type="Button" parent="Layout/Rows/Header" unique_id=111901506]
+custom_minimum_size = Vector2(208, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "返回大厅"
+
+[node name="PageTitle" type="Label" parent="Layout/Rows/Header" unique_id=2100601711]
+layout_mode = 2
+theme_override_font_sizes/font_size = 52
+text = "队伍"
+
+[node name="Body" type="HBoxContainer" parent="Layout/Rows" unique_id=1821210732]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 48
+
+[node name="Formation" type="HBoxContainer" parent="Layout/Rows/Body" unique_id=558566399]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 24
+
+[node name="Slot5" type="Button" parent="Layout/Rows/Body/Formation" unique_id=1236065891]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 800)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 36
+text = "5 号位 · 待机"
+
+[node name="Slot4" type="Button" parent="Layout/Rows/Body/Formation" unique_id=1941650775]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 800)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 36
+text = "4 号位 · 首发"
+
+[node name="Slot3" type="Button" parent="Layout/Rows/Body/Formation" unique_id=1235586003]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 800)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 36
+text = "3 号位 · 首发"
+
+[node name="Slot2" type="Button" parent="Layout/Rows/Body/Formation" unique_id=688298879]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 800)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 36
+text = "2 号位 · 首发"
+
+[node name="Slot1" type="Button" parent="Layout/Rows/Body/Formation" unique_id=1380087856]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 800)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 36
+text = "1 号位 · 首发"
+
+[node name="InfoPanel" type="Panel" parent="Layout/Rows/Body" unique_id=1055420207]
+custom_minimum_size = Vector2(400, 800)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_info")
+
+[node name="Footer" type="HBoxContainer" parent="Layout/Rows" unique_id=1721666163]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="PartyStatus" type="Label" parent="Layout/Rows/Footer" unique_id=71207151]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 2
+autowrap_mode = 3
+
+[node name="Save" type="Button" parent="Layout/Rows/Footer" unique_id=2136864507]
+custom_minimum_size = Vector2(400, 108)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "保存编队"
+
+[node name="CharacterPicker" parent="." unique_id=1177823705 instance=ExtResource("3")]
+unique_name_in_owner = true
+
+[connection signal="pressed" from="Layout/Rows/Header/Back" to="." method="_back_to_lobby"]
+[connection signal="pressed" from="Layout/Rows/Body/Formation/Slot5" to="." method="_select_slot" binds= [4]]
+[connection signal="pressed" from="Layout/Rows/Body/Formation/Slot4" to="." method="_select_slot" binds= [3]]
+[connection signal="pressed" from="Layout/Rows/Body/Formation/Slot3" to="." method="_select_slot" binds= [2]]
+[connection signal="pressed" from="Layout/Rows/Body/Formation/Slot2" to="." method="_select_slot" binds= [1]]
+[connection signal="pressed" from="Layout/Rows/Body/Formation/Slot1" to="." method="_select_slot" binds= [0]]
+[connection signal="pressed" from="Layout/Rows/Footer/Save" to="." method="_save"]
+[connection signal="character_selected" from="CharacterPicker" to="." method="_assign"]

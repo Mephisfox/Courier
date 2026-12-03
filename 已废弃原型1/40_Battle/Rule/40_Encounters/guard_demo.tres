@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" uid="uid://c8xfd2jukr52k" path="res://100_Content/encounter_def.gd" id="EncounterDef"]
+
+[resource]
+script = ExtResource("EncounterDef")
+id = "guard_demo"
+enemy_seats = Array[String](["left","boss","right"])
+enemy_order = Array[String](["boss","left","right"])
+timer_unit = "boss"
+timer_turns = 3
+opening_guard_hp = 14
+opening_focus_unit = "striker"
+opening_skill = "demo_opening"

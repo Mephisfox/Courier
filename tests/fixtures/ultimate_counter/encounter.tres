@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BattleEncounter" format=3]
+
+[ext_resource type="Script" uid="uid://difag2rcebwc0" path="res://10_Content/Characters/CharacterDefinition.gd" id="CharacterDef"]
+[ext_resource type="Script" uid="uid://b7dk4x6ibcgcp" path="res://10_Content/Battle/Definitions/Encounter/BattleEncounter.gd" id="EncounterDef"]
+
+[sub_resource type="Resource" id="CounterHolder"]
+script = ExtResource("CharacterDef")
+id = "boss"
+display_name = "失血计数对照"
+combat_path = "res://tests/fixtures/ultimate_counter/combat.tres"
+
+[resource]
+script = ExtResource("EncounterDef")
+id = "health_counter"
+display_name = "失血计数对照"
+enemy_seats = Array[ExtResource("CharacterDef")]([SubResource("CounterHolder")])
+enemy_order = Array[String](["boss"])
