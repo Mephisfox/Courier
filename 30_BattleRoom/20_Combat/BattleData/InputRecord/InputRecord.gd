@@ -1,11 +1,9 @@
 class_name InputRecord
 extends RefCounted
-## @GenDomain: [30_BattleRoom][Combat][Record][Rev: 2] Collect ordered facts and trace rows and notify candidate observers after appending
+## @GenDomain: [30_BattleRoom][Combat][Record][Rev: 3] Collect ordered facts and trace rows for publication
 ## @GenChain: [Execution identity captured at the write] -> (stamp local sequences and link facts) -> [Publication evidence]
 ## @GenUnit: Return: Ordered facts and execution trace
 ## @Invariant: Authority: Per-input sequences | LegalPath: Stamp rows at their producer | Never: Run reactions or observe future state
-
-signal fact_appended(fact: Dictionary)
 
 var facts: Array[Dictionary] = []
 var trace: Array[Dictionary] = []
@@ -28,7 +26,6 @@ func append_fact(fields: Dictionary, fact: Dictionary, stage: String, event_deta
 	facts.append(row)
 	if not event_details.is_empty():
 		append_trace(fields, stage, "event", event_details, "communication", row.fact_sequence)
-	fact_appended.emit(row)
 	return row
 
 

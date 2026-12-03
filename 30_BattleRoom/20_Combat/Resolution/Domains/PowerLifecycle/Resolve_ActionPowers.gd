@@ -7,7 +7,7 @@ extends RefCounted
 
 
 static func accepts_lifetime(definition: BattlePowerDefinition) -> bool:
-	return definition.duration_clock == "battle" and definition.duration == 0 and definition.use_scope == "none" and definition.uses == 0
+	return definition.duration_clock == "battle" and definition.duration == 0
 
 
 static func attach(run: BattleCandidate, holder: String, source: String,

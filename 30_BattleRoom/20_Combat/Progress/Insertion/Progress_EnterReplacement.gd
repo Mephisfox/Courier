@@ -26,9 +26,9 @@ func execute(run: BattleCandidate, request: Dictionary) -> String:
 	table["replacement_execution"] = insertion
 	var boundary := BD_Boundary.unit_entered(reserve, target, slot, insertion.replacement_id, insertion.resume_turn_id)
 	run.record(STAGE, "reserve_entered", boundary.fields)
-	BattleResolution.unit_entered(run, boundary)
-	var error := run.failure
+	var settled := BattleResolution.boundary(run, boundary)
 	table.erase("replacement_execution")
-	if error.is_empty():
+	Progress_ScheduleRequestedTurns.receive(run, settled)
+	if run.failure.is_empty():
 		run.record(STAGE, "replacement_resumed", insertion)
-	return error
+	return run.failure

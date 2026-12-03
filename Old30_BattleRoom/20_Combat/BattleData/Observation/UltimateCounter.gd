@@ -1,0 +1,60 @@
+class_name UltimateCounter
+extends RefCounted
+## @GenDomain: [30_BattleRoom][Combat][Observation][Rev: 1] Count already recorded facts for each equipped counter ultimate
+## @GenChain: [Fact or successful cast receipt] -> (update the holder's remaining count and record its source) -> [One ready charge or restored threshold]
+## @GenUnit: Return: Counter state in the candidate and causally linked presentation facts
+## @Invariant: Authority: Remaining count of one unit's equipped ultimate | LegalPath: Observe each fact once at append and consume after a successful cast chain | Never: Schedule or execute an insertion
+
+
+static func configure(unit: Dictionary, skill: BattleSkill) -> void:
+	if skill == null or not skill.uses_counter():
+		unit.erase("ultimate_counter")
+	elif unit.get("ultimate_counter", {}).get("skill", "") != skill.id:
+		unit["ultimate_counter"] = {"skill": skill.id, "remaining": skill.counter_count, "ready_source": {}}
+
+
+static func observe(run: BattleCandidate, fact: Dictionary) -> void:
+	var actor: String
+	var condition: String
+	match fact.kind:
+		"turn_finished":
+			if fact.turn_kind != BattleTurnState.REGULAR:
+				return
+			actor = fact.actor
+			condition = "own_regular_turn_finished"
+		"health_lost":
+			if fact.actual_damage <= 0:
+				return
+			actor = fact.recipient
+			condition = "own_health_lost"
+		_:
+			return
+	var counter: Dictionary = run.table.units[actor].get("ultimate_counter", {})
+	if counter.is_empty() or counter.remaining == 0:
+		return
+	var skill := run.catalog.skill(counter.skill)
+	if skill.counter_type != condition:
+		return
+	var source_fact := {"attempt_id": fact.attempt_id, "step": fact.step, "fact_sequence": fact.fact_sequence,
+		"kind": fact.kind, "actor": actor}
+	counter.remaining -= 1
+	if counter.remaining == 0:
+		counter.ready_source = source_fact
+	_record(run, actor, counter, counter.remaining + 1, source_fact)
+
+
+static func consume(run: BattleCandidate, request: Dictionary, action_id: String) -> void:
+	var actor: String = request.actor
+	var counter: Dictionary = run.table.units[actor].ultimate_counter
+	counter.remaining = run.catalog.skill(counter.skill).counter_count
+	counter.ready_source = {}
+	_record(run, actor, counter, 0, request.counter_source, request.request_id, action_id)
+
+
+static func _record(run: BattleCandidate, actor: String, counter: Dictionary, before: int,
+		source_fact: Dictionary, request_id := "", successful_action_id := "") -> void:
+	var fields := {"kind": "ultimate_counter_changed", "target": actor, "skill": counter.skill,
+		"before": before, "remaining": counter.remaining, "source_fact": source_fact,
+		"request_id": request_id, "successful_action_id": successful_action_id}
+	var fact := run.add_fact(fields, "ultimate_counter")
+	run.record("ultimate_counter", fields.kind, fields, "logic", fact.fact_sequence)

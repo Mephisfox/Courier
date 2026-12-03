@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Magical"
+config/name="Courier"
 run/main_scene="res://20_World/10_Lobby/Lobby.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 
@@ -18,10 +18,6 @@ config/features=PackedStringArray("4.7", "Mobile")
 
 Profile="*res://20_World/100_Profile/Profile.tscn"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
-
-[battle]
-
-content/exhaustion_power="res://10_Content/Battle/Powers/exhaustion.tres"
 
 [display]
 

@@ -1,13 +1,11 @@
 class_name SkillActionValidator
 extends RefCounted
-## @GenDomain: [30_BattleRoom][Combat][ActionValidation][Rev: 18] Validate the skill route, costs, readiness and selected primary target
+## @GenDomain: [30_BattleRoom][Combat][ActionValidation][Rev: 19] Validate the skill route, payable cost, readiness and selected target
 ## @GenChain: [Selected actor, skill, source and target] -> (check eligibility against the current field) -> [Accepted payment or rejection]
 ## @GenUnit: Return: Uncommitted action options or one validation result
 ## @Invariant: Authority: Legal skill, readiness, payment and primary target | LegalPath: Read the candidate before payment | Never: Change the primary target of a request
 
 const STAGE := "action_validation"
-const SKILL_2_SURCHARGE := "skill_2_energy_surcharge"
-const CONTRIBUTIONS := {SKILL_2_SURCHARGE: {"type": TYPE_INT, "min": 1, "max": 40, "ownership": ["unit"], "use_scopes": ["action"]}}
 
 var _catalog: BattleCatalog
 
@@ -27,7 +25,7 @@ func skill_options(table: Dictionary, actor: String, skill: BattleSkill, regular
 	if skill == null:
 		return {"targets": []}
 	var unit: Dictionary = table["units"][actor]
-	var payment := _payment(table, unit, skill)
+	var payment := _payment(skill)
 	var available := _payment_error(table, unit, payment, regular_enemy).is_empty()
 	return {"targets": _targets(table, actor, skill) if available else [], "energy_cost": payment["energy"]}
 
@@ -56,8 +54,8 @@ func check_start(table: Dictionary, action: Ctx_ActionInstance) -> Dictionary:
 			return {"error": "counter_not_ready"}
 	elif not action.counter_source.is_empty():
 		return {"error": "wrong_skill_route"}
-	var payment := _payment(table, unit, skill)
-	var payment_error := _payment_error(table, unit, payment, action.kind == "enemy")
+	var payment := _payment(skill)
+	var payment_error := _payment_error(table, unit, payment, action.kind == "enemy", action.powers)
 	if not payment_error.is_empty():
 		return {"error": payment_error, "payment": payment}
 	var targets := _targets(table, actor, skill)
@@ -66,21 +64,15 @@ func check_start(table: Dictionary, action: Ctx_ActionInstance) -> Dictionary:
 	return {"error": "target_ineligible", "payment": payment}
 
 
-func _payment(table: Dictionary, unit: Dictionary, skill: BattleSkill) -> Dictionary:
-	var energy := skill.energy_cost
-	var contributions: Array[Dictionary] = []
-	if skill.skill_type == "skill_2" and skill == _catalog.unit(unit["definition"]).equipped_skill("skill_2"):
-		for contribution in Ctx_ReadPowerContributions.for_holder(table, unit["id"],
-				SkillActionValidator.SKILL_2_SURCHARGE, true):
-			var amount: int = contribution["value"]
-			energy += amount
-			contributions.append(contribution.merged({"energy": amount}))
-	return {"energy": energy, "charge": skill.charge_cost, "contributions": contributions}
+func _payment(skill: BattleSkill) -> Dictionary:
+	return {"energy": skill.energy_cost, "charge": skill.charge_cost}
 
 
-func _payment_error(table: Dictionary, unit: Dictionary, payment: Dictionary, regular_enemy: bool) -> String:
-	if unit["energy"] < payment["energy"] or unit["charge"] < payment["charge"]:
-		return "not_enough_resources"
+func _payment_error(table: Dictionary, unit: Dictionary, payment: Dictionary, regular_enemy: bool,
+		action_powers: Dictionary = {}) -> String:
+	var error := Flow_CastPayment.resource_error(_catalog, table, unit.id, payment, action_powers)
+	if not error.is_empty():
+		return error
 	return BattleEnemyRoundBudget.payment_error(table, unit, payment["energy"]) if regular_enemy else ""
 
 

@@ -1,9 +1,9 @@
 class_name UltimateCounter
 extends RefCounted
-## @GenDomain: [30_BattleRoom][Combat][Observation][Rev: 1] Count already recorded facts for each equipped counter ultimate
+## @GenDomain: [30_BattleRoom][Combat][UltimateCounter][Rev: 2] Apply actual loss and closed regular turns to each equipped counter ultimate
 ## @GenChain: [Fact or successful cast receipt] -> (update the holder's remaining count and record its source) -> [One ready charge or restored threshold]
 ## @GenUnit: Return: Counter state in the candidate and causally linked presentation facts
-## @Invariant: Authority: Remaining count of one unit's equipped ultimate | LegalPath: Observe each fact once at append and consume after a successful cast chain | Never: Schedule or execute an insertion
+## @Invariant: Authority: Remaining count of one unit's equipped ultimate | LegalPath: Count at the producing step and consume after a successful cast chain | Never: Schedule or execute an insertion
 
 
 static func configure(unit: Dictionary, skill: BattleSkill) -> void:
@@ -13,22 +13,17 @@ static func configure(unit: Dictionary, skill: BattleSkill) -> void:
 		unit["ultimate_counter"] = {"skill": skill.id, "remaining": skill.counter_count, "ready_source": {}}
 
 
-static func observe(run: BattleCandidate, fact: Dictionary) -> void:
-	var actor: String
-	var condition: String
-	match fact.kind:
-		"turn_finished":
-			if fact.turn_kind != BattleTurnState.REGULAR:
-				return
-			actor = fact.actor
-			condition = "own_regular_turn_finished"
-		"health_lost":
-			if fact.actual_damage <= 0:
-				return
-			actor = fact.recipient
-			condition = "own_health_lost"
-		_:
-			return
+static func on_turn_finished(run: BattleCandidate, fact: Dictionary) -> void:
+	if fact.turn_kind == BattleTurnState.REGULAR:
+		_count(run, fact.actor, "own_regular_turn_finished", fact)
+
+
+static func on_health_lost(run: BattleCandidate, fact: Dictionary) -> void:
+	if fact.actual_damage > 0:
+		_count(run, fact.recipient, "own_health_lost", fact)
+
+
+static func _count(run: BattleCandidate, actor: String, condition: String, fact: Dictionary) -> void:
 	var counter: Dictionary = run.table.units[actor].get("ultimate_counter", {})
 	if counter.is_empty() or counter.remaining == 0:
 		return

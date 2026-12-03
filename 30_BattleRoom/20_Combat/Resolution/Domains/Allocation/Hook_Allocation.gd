@@ -6,8 +6,6 @@ extends RefCounted
 ## @Invariant: Authority: Admission at the protection opening | LegalPath: Read current formation and preserve instance identities | Never: Spend any offer
 
 const STAGE := "damage_allocation"
-const SHARE_PERCENT := "guard_share_percent"
-const CONTRIBUTIONS := {SHARE_PERCENT: {"type": TYPE_INT, "min": 1, "max": 100, "ownership": ["unit"]}}
 
 
 static func read(run: BattleCandidate, damage: DD_HitIdentity) -> Dictionary:
@@ -17,7 +15,7 @@ static func read(run: BattleCandidate, damage: DD_HitIdentity) -> Dictionary:
 	var next_share_index := 2
 	var offers: Array[Dictionary] = []
 	if damage.request.confirms_hit:
-		offers = Ctx_ReadPowerContributions.at_opening(run, damage.request.requested_target, damage.action_id, SHARE_PERCENT)
+		offers = Ctx_ReadPowerContributions.at_opening(run, damage.request.requested_target, damage.action_id, STAGE)
 	for contribution in offers:
 		var share_id := "%s/share/%d" % [damage.id, next_share_index]
 		next_share_index += 1
@@ -36,7 +34,7 @@ static func read(run: BattleCandidate, damage: DD_HitIdentity) -> Dictionary:
 
 
 static func _contribution_source(contribution: Dictionary, damage_id: String, share_id: String) -> Dictionary:
-	return {"kind": "power_contribution", "value_id": Hook_Allocation.SHARE_PERCENT, "damage_id": damage_id,
+	return {"kind": "power_contribution", "operation": contribution.operation, "damage_id": damage_id,
 		"share_id": share_id, "power_id": contribution["power_definition"],
 		"power_instance_id": contribution["power_instance_id"], "power_source": contribution["power_source"],
 		"power_key": contribution["power_key"], "holder": contribution["holder"]}

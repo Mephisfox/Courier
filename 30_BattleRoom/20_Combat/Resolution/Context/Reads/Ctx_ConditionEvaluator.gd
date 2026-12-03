@@ -6,8 +6,8 @@ extends RefCounted
 ## @Invariant: Authority: Selector resolution | LegalPath: Read admitted paths against the current candidate | Never: Carry a cached value to another operation
 
 const COMPARISONS := ["eq", "ne", "lt", "lte", "gt", "gte"]
-const STATE_REFS := ["power.holder", "power.holder_side", "power.count", "power.source", "power.layers",
-	"power.remaining_uses", "power.remaining_duration", "battle.round", "battle.cycle", "battle.turn_id",
+const STATE_REFS := ["power.holder", "power.holder_side", "power.source", "power.layers",
+	"power.remaining_duration", "battle.round", "battle.cycle", "battle.turn_id",
 	"power.holder_energy", "power.source_energy", "power.holder_hp", "power.holder_max_hp", "power.holder_hp_percent", "power.source_hp", "power.source_hp_percent"]
 const UNIT_REFS := ["power.holder", "power.source", "event.source", "event.selected_target", "event.requested_target",
 	"event.recipient", "event.defeated_unit", "event.entered_unit",

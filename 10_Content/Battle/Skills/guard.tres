@@ -3,20 +3,18 @@
 [ext_resource type="Resource" uid="uid://bsk0ovar2uwg4" path="res://10_Content/Battle/Powers/guard_cover.tres" id="GuardPower"]
 [ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="OpSpec"]
 [ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillDef"]
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpChangeEnergy.gd" id="OpChangeEnergy"]
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpApplyPower.gd" id="OpApplyPower"]
 
 [sub_resource type="Resource" id="Op_1"]
-script = ExtResource("OpSpec")
-op = "change_energy"
+script = ExtResource("OpChangeEnergy")
 target = "action.actor"
-arguments = {
-"amount": 10
-}
+amount = 10
 
 [sub_resource type="Resource" id="Op_2"]
-script = ExtResource("OpSpec")
-op = "apply_power"
+script = ExtResource("OpApplyPower")
 target = "action.selected_target"
-referenced_resource = ExtResource("GuardPower")
+power = ExtResource("GuardPower")
 
 [resource]
 script = ExtResource("SkillDef")

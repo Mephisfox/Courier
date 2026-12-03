@@ -1,14 +1,13 @@
 class_name BattleCatalog
 extends Resource
-## @GenDomain: [30_BattleRoom][Combat][Catalog][Rev: 18] Index the room's definitions and their reachable references
-## @GenChain: [Encounter, both sides' loadouts and shared system Power] -> (load reachable definitions and resolve their room-local IDs) -> [Battle initialization and resolution]
+## @GenDomain: [30_BattleRoom][Combat][Catalog][Rev: 19] Index the room's definitions and their reachable references
+## @GenChain: [Encounter, both sides' loadouts] -> (load reachable definitions and resolve their room-local IDs) -> [Battle initialization and resolution]
 ## @GenUnit: Return: Room-local definitions or a diagnostic naming the conflicting skills
 ## @Invariant: Authority: Definitions loaded for this room | LegalPath: Resolve combat IDs within this room | Never: Author a global content list here
 
 @export_storage var units: Array[BattleUnitDefinition] = []
 @export_storage var skills: Array[BattleSkill] = []
 @export_storage var powers: Array[BattlePowerDefinition] = []
-@export_storage var exhaustion: BattlePowerDefinition
 @export_storage var encounter: BattleEncounter
 
 
@@ -37,10 +36,8 @@ func add_power(definition: BattlePowerDefinition) -> void:
 	if definition == null or definition in powers:
 		return
 	powers.append(definition)
-	for reaction in definition.reactions:
-		if reaction != null:
-			for spec in reaction.operations:
-				_collect_reference(spec)
+	for spec in definition.operations:
+		_collect_reference(spec)
 
 
 func add_skill(definition: BattleSkill) -> void:
@@ -54,7 +51,7 @@ func add_skill(definition: BattleSkill) -> void:
 func _collect_reference(spec: BattleOperationSpec) -> void:
 	if spec == null:
 		return
-	var resource := spec.referenced_resource
+	var resource := spec.linked_resource()
 	if resource is BattlePowerDefinition:
 		add_power(resource)
 	elif resource is BattleSkill:
@@ -62,7 +59,7 @@ func _collect_reference(spec: BattleOperationSpec) -> void:
 
 
 func contains_operation_reference(spec: BattleOperationSpec) -> bool:
-	var resource := spec.referenced_resource
+	var resource := spec.linked_resource()
 	if resource is BattleSkill:
 		return resource in skills
 	if resource is BattlePowerDefinition:

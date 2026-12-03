@@ -3,21 +3,20 @@
 [ext_resource type="Resource" uid="uid://g8ptdr1g5l7q" path="res://tests/fixtures/combat_rewrite/vulnerability.tres" id="Power"]
 [ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="Skill"]
 [ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Spec"]
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpDealDamage.gd" id="OpDealDamage"]
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpApplyPower.gd" id="OpApplyPower"]
 
 [sub_resource type="Resource" id="Damage"]
-script = ExtResource("Spec")
-op = "deal_damage"
+script = ExtResource("OpDealDamage")
 target = "action.selected_target"
 segments = 2
-arguments = {
-"power_percent": 30
-}
+power_percent = 30
 
 [sub_resource type="Resource" id="Mount"]
-script = ExtResource("Spec")
-op = "apply_power"
+script = ExtResource("OpApplyPower")
 target = "action.selected_target"
-referenced_resource = ExtResource("Power")
+cast_placement = "after"
+power = ExtResource("Power")
 
 [resource]
 script = ExtResource("Skill")

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BattleEncounter" format=3]
+
+[ext_resource type="Script" path="res://10_Content/Characters/CharacterDefinition.gd" id="Character"]
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Encounter/BattleEncounter.gd" id="Encounter"]
+
+[sub_resource type="Resource" id="left"]
+script = ExtResource("Character")
+id = "left"
+display_name = "left"
+combat_path = "res://tests/fixtures/shared_ops/target.tres"
+
+[sub_resource type="Resource" id="boss"]
+script = ExtResource("Character")
+id = "boss"
+display_name = "boss"
+combat_path = "res://tests/fixtures/shared_ops/cover_major.tres"
+
+[sub_resource type="Resource" id="right"]
+script = ExtResource("Character")
+id = "right"
+display_name = "right"
+combat_path = "res://tests/fixtures/shared_ops/cover_minor.tres"
+
+[resource]
+script = ExtResource("Encounter")
+id = "op_openings"
+display_name = "回气、援护与公式对照"
+enemy_seats = Array[ExtResource("Character")]([SubResource("left"), SubResource("boss"), SubResource("right")])
+enemy_order = Array[String](["left", "boss", "right"])

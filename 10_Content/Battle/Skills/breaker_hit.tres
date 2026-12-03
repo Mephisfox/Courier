@@ -2,15 +2,13 @@
 
 [ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="OpSpec"]
 [ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillDef"]
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpDealDamage.gd" id="OpDealDamage"]
 
 [sub_resource type="Resource" id="Op_1"]
-script = ExtResource("OpSpec")
-op = "deal_damage"
+script = ExtResource("OpDealDamage")
 target = "action.selected_target"
-arguments = {
-"pose_damage": 24,
-"power_percent": 160
-}
+pose_damage = 24
+power_percent = 160
 
 [resource]
 script = ExtResource("SkillDef")

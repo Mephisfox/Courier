@@ -8,7 +8,7 @@ extends RefCounted
 
 static func bind(run: BattleCandidate, effect: ES_BoundEffect, target: String,
 		flank: bool, index: int) -> DD_Request:
-	var args := effect.spec.arguments
+	var args := effect.spec.operands()
 	var coefficient: int = args.get("splash_power_percent" if flank else "power_percent", 100)
 	var pose: int = args.get("splash_pose_damage" if flank else "pose_damage", 0)
 	var skill := run.action.skill if run.action != null else ""

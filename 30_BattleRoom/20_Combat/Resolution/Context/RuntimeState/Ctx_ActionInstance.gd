@@ -1,6 +1,6 @@
 class_name Ctx_ActionInstance
 extends RefCounted
-## @GenDomain: [30_BattleRoom][Combat][ActionInstance][Rev: 9] Own one action attempt, its accepted payment, temporary Powers and request source
+## @GenDomain: [30_BattleRoom][Combat][ActionInstance][Rev: 10] Own one action attempt, its accepted payment, temporary Powers and request source
 ## @GenChain: [Current Turn and request] -> (retain action identity, counter provenance, temporary Powers and accepted payment) -> [Cast and finish stages]
 ## @GenUnit: Return: One action instance with stable identity
 ## @Invariant: Authority: Action identity and action-scoped powers | LegalPath: Attach while this action runs and retire at Finish | Never: Change the phase or install an ActionPower on a unit
@@ -21,6 +21,8 @@ var request_operation_source: Dictionary
 var valid_fields: bool
 var payment: Dictionary = {}
 var powers: Dictionary = {}
+var claimed_operations: Dictionary = {}
+var adopted_operations: Dictionary = {}
 
 
 func _init(action_id: String, current_turn_id: String, request: Dictionary) -> void:

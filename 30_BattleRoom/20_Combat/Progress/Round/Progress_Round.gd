@@ -22,7 +22,8 @@ static func begin_round(run: BattleCandidate) -> void:
 				actors.append(actor)
 	BattleTurnState.schedule(table, actors)
 	var boundary := BD_Boundary.round_started(table.round, side, opening)
-	BattleResolution.round_started(run, boundary)
+	var settled := BattleResolution.boundary(run, boundary)
+	Progress_ScheduleRequestedTurns.receive(run, settled)
 
 
 static func finish_round(run: BattleCandidate) -> void:
@@ -30,16 +31,17 @@ static func finish_round(run: BattleCandidate) -> void:
 	BattleTurnState.activate_actor(table, "")
 	var side := BattleRoundState.side(table)
 	var boundary := BD_Boundary.round_ended(table.round, side)
-	BattleResolution.round_ended(run, boundary)
-	if not run.failure.is_empty():
-		return
-	run.add_fact(boundary.fields.merged({"kind": "round_finished"}), STAGE)
-	table["advance_point"] = BattleRoundState.Point.HANDOFF if side == "ally" else BattleRoundState.Point.CYCLE_FINISH
+	var settled := BattleResolution.boundary(run, boundary)
+	if settled.error.is_empty():
+		run.add_fact(boundary.fields.merged({"kind": "round_finished"}), STAGE)
+		table["advance_point"] = BattleRoundState.Point.HANDOFF if side == "ally" else BattleRoundState.Point.CYCLE_FINISH
+	Progress_ScheduleRequestedTurns.receive(run, settled)
 
 
 static func finish_cycle(run: BattleCandidate) -> void:
 	var table := run.table
 	var boundary := BD_Boundary.cycle_ended(table.round, BattleRoundState.cycle(table))
-	BattleResolution.cycle_ended(run, boundary)
-	if run.failure.is_empty():
+	var settled := BattleResolution.boundary(run, boundary)
+	if settled.error.is_empty():
 		table["advance_point"] = BattleRoundState.Point.HANDOFF
+	Progress_ScheduleRequestedTurns.receive(run, settled)

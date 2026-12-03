@@ -5,17 +5,19 @@ extends RefCounted
 ## @GenUnit: Return: The same declaration passed by its stage at dispatch
 ## @Invariant: Authority: Index of event declarations | LegalPath: Reference the stage's own contract | Never: Duplicate fields or permissions here
 
-const CONTRACTS := {
-	Flow_ActionFacts.STARTED["event"]: Flow_ActionFacts.STARTED,
-	Flow_ActionFacts.FINISHED["event"]: Flow_ActionFacts.FINISHED,
-	Flow_DamageFacts.HIT_CONFIRMED["event"]: Flow_DamageFacts.HIT_CONFIRMED,
-	Flow_DamageFacts.HEALTH_LOST["event"]: Flow_DamageFacts.HEALTH_LOST,
-	Flow_DamageFacts.UNIT_DEFEATED["event"]: Flow_DamageFacts.UNIT_DEFEATED,
-	Flow_DamageFacts.DAMAGE_FINISHED["event"]: Flow_DamageFacts.DAMAGE_FINISHED,
-	Flow_EnergyConsequences.CONTRACT["event"]: Flow_EnergyConsequences.CONTRACT,
-	Flow_PowerLifecycle.CONTRACT["event"]: Flow_PowerLifecycle.CONTRACT,
-	Flow_HealingFact.CONTRACT["event"]: Flow_HealingFact.CONTRACT,
-}
+static var CONTRACTS: Dictionary:
+	get:
+		return {
+			Flow_ActionFacts.STARTED["event"]: Flow_ActionFacts.STARTED,
+			Flow_ActionFacts.FINISHED["event"]: Flow_ActionFacts.FINISHED,
+			Flow_DamageFacts.HIT_CONFIRMED["event"]: Flow_DamageFacts.HIT_CONFIRMED,
+			Flow_DamageFacts.HEALTH_LOST["event"]: Flow_DamageFacts.HEALTH_LOST,
+			Flow_DamageFacts.UNIT_DEFEATED["event"]: Flow_DamageFacts.UNIT_DEFEATED,
+			Flow_DamageFacts.DAMAGE_FINISHED["event"]: Flow_DamageFacts.DAMAGE_FINISHED,
+			Flow_EnergyConsequences.CONTRACT["event"]: Flow_EnergyConsequences.CONTRACT,
+			Flow_PowerLifecycle.CONTRACT["event"]: Flow_PowerLifecycle.CONTRACT,
+			Flow_HealingFact.CONTRACT["event"]: Flow_HealingFact.CONTRACT,
+		}
 
 
 static func get_contract(event: String) -> Dictionary:

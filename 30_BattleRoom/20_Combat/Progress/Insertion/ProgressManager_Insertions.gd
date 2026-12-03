@@ -138,7 +138,6 @@ func _resume_playback(context: BattleCandidate) -> String:
 				_ultimate.finish(context, continuation["finish_turn_id"])
 				if not context.failure.is_empty():
 					return context.failure
-				Progress_ScheduleRequestedTurns.run(context)
 			continue
 		var request: Dictionary = requests.pop_front()
 		if not _try_queued_insertion(context, request):
@@ -147,7 +146,6 @@ func _resume_playback(context: BattleCandidate) -> String:
 			continue
 		if not context.table["playback_id"].is_empty():
 			return ""
-		Progress_ScheduleRequestedTurns.run(context)
 	return ""
 
 

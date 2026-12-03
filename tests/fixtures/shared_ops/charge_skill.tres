@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BattleSkill" format=3]
+
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Op"]
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpChangeCharge.gd" id="Charge"]
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="Skill"]
+
+[sub_resource type="Resource" id="ChargeTarget"]
+script = ExtResource("Charge")
+target = "action.selected_target"
+amount = 2
+
+[resource]
+script = ExtResource("Skill")
+id = "charge_probe_skill"
+display_name = "充能技能"
+skill_type = "skill_2"
+target_rule = 1
+effects = Array[ExtResource("Op")]([SubResource("ChargeTarget")])

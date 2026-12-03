@@ -1,6 +1,6 @@
 class_name BattleSession
 extends RefCounted
-## @GenDomain: [30_BattleRoom][Combat][Session][Rev: 17] Admit commands and publish complete settlement attempts
+## @GenDomain: [30_BattleRoom][Combat][Session][Rev: 18] Admit commands and publish the completed progression stop
 ## @GenChain: [Initial or restored table and submitted commands] -> (bind equipped counters, settle each candidate and commit) -> [Published opportunity, options and records]
 ## @GenUnit: Return: Publication, reservation update or identified failure | SafeOverflow: Discard failed candidate mutations
 ## @Invariant: Authority: Committed table, step and attempt identity | LegalPath: Publish at the boundary returned by Progression | Never: Advance from an expired window or read World saves
@@ -10,6 +10,7 @@ var _catalog: BattleCatalog
 var _progression: ProgressManager_Progression
 var _skill_validator: SkillActionValidator
 var _enemy: EnemyActionPattern
+var _published_window: BattleWindow
 var _attempt_serial := 0
 
 
@@ -22,6 +23,7 @@ func _init(initial_table: Dictionary, catalog: BattleCatalog) -> void:
 	var enemy_options := BattleEnemyActionOptions.new(catalog, _skill_validator)
 	_enemy = EnemyActionPattern.new(enemy_options)
 	_progression = ProgressManager_Progression.new(enemy_options, _enemy, _skill_validator)
+	_published_window = _progression.opportunity(_committed)
 
 
 func checkpoint() -> Dictionary:
@@ -37,7 +39,7 @@ func step() -> int:
 
 
 func current_opportunity() -> BattleWindow:
-	return _progression.opportunity(_committed)
+	return _published_window.detached()
 
 
 func next_enemy_intent() -> BattleIntent:
@@ -49,8 +51,7 @@ func begin(command_id: String = "") -> BattleUpdate:
 	var context := _open({"type": "begin", "command_id": command_id})
 	if _committed.get("phase") != "preparation":
 		return _reject(context, "战斗无法开始，或已开始")
-	_progression.begin(context)
-	return _publish(context)
+	return _publish(context, _progression.begin(context))
 
 
 func submit(intent: BattleIntent) -> BattleUpdate:
@@ -61,10 +62,7 @@ func submit(intent: BattleIntent) -> BattleUpdate:
 	var kind := "reservation" if intent.is_insertion() and window.kind == "playback" else "publication"
 	if not _matches_window(intent, window):
 		return _reject(context, "该行动已过期", kind)
-	var error := _progression.submit(context, window, intent)
-	if not error.is_empty() and context.failure.is_empty():
-		return _reject(context, error, kind)
-	return _publish(context, kind)
+	return _publish(context, _progression.submit(context, window, intent), kind)
 
 
 func complete_playback(playback_id: String, command_id: String = "") -> BattleUpdate:
@@ -72,8 +70,7 @@ func complete_playback(playback_id: String, command_id: String = "") -> BattleUp
 	var window := current_opportunity()
 	if playback_id.is_empty() or window.kind != "playback" or playback_id != window.playback_id:
 		return _reject(context, "该演出完成信号已过期")
-	_progression.complete_playback(context)
-	return _publish(context)
+	return _publish(context, _progression.complete_playback(context))
 
 
 func _matches_window(intent: BattleIntent, window: BattleWindow) -> bool:
@@ -100,12 +97,15 @@ func _open(intent: Dictionary) -> BattleCandidate:
 	return context
 
 
-func _publish(context: BattleCandidate, kind: String = "publication") -> BattleUpdate:
+func _publish(context: BattleCandidate, stop: ProgressManager_Progression.Stop, kind: String = "publication") -> BattleUpdate:
 	if not context.failure.is_empty():
 		return _reject(context, context.failure, kind, "rolled_back")
+	if not stop.rejected_reason.is_empty():
+		return _reject(context, stop.rejected_reason, kind)
 	var table := context.table
 	context.seal_candidate()
-	var window := _progression.opportunity(table)
+	var window := stop.window
+	window.step = table.step
 	if window.kind != "terminal" and kind == "publication":
 		context.record("turn_handoff", "window_opened", window.to_dictionary().merged({
 			"phase": table["phase"], "eligible_actors": window.actors}))
@@ -117,8 +117,9 @@ func _publish(context: BattleCandidate, kind: String = "publication") -> BattleU
 	update.command_id = context.command_id
 	update.previous = _committed.duplicate(true)
 	_committed = table
+	_published_window = window
 	update.state = _committed.duplicate(true)
-	update.window = window
+	update.window = current_opportunity()
 	update.player_options = BattlePlayerActionOptions.read(table, window, _catalog, _skill_validator)
 	update.facts = context.input_record.facts
 	update.trace = context.input_record.trace

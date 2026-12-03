@@ -21,7 +21,8 @@ func execute(context: BattleCandidate, window: BattleWindow, intent: BattleInten
 	var action := context.action
 	var turn := BattleTurnState.for_actor(context.table, action.actor)
 	var skill := context.catalog.skill(action.skill)
-	BattleResolution.cast_skill(context)
+	var settled := BattleResolution.cast_skill(context, CS_AdmittedCast.new(action))
+	Progress_ScheduleRequestedTurns.receive(context, settled)
 	if not context.failure.is_empty():
 		return context.failure
 	Progress_Turn.mark_regular_skill(turn, skill)

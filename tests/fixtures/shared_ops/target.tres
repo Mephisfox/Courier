@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BattleLoadout" format=3]
+
+[ext_resource type="Script" path="res://10_Content/Characters/BattleLoadout.gd" id="Loadout"]
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="Skill"]
+[ext_resource type="Resource" path="res://tests/fixtures/shared_ops/wave.tres" id="Wave"]
+
+[resource]
+script = ExtResource("Loadout")
+hp = 75
+base_attack = 20
+skills = Array[ExtResource("Skill")]([ExtResource("Wave")])

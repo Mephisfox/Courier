@@ -1,7 +1,7 @@
 class_name BattlePrepareRoom
 extends RefCounted
-## @GenDomain: [30_BattleRoom][Combat][RoomPreparation][Rev: 7] Prepare the selected room's catalog and entry snapshot
-## @GenChain: [World snapshot and encounter path] -> (load reachable content and the shared exhaustion Power, resolve modifiers, validate the entry and build the starting table) -> [BattleEntry]
+## @GenDomain: [30_BattleRoom][Combat][RoomPreparation][Rev: 8] Prepare the selected room's catalog and entry snapshot
+## @GenChain: [World snapshot and encounter path] -> (load reachable content, resolve modifiers, validate the entry and build the starting table) -> [BattleEntry]
 ## @GenUnit: Return: Prepared entry or validation error | SafeOverflow: Publish inputs only after preparing the initial snapshot
 ## @Invariant: Authority: Admission and loading for room entry | LegalPath: Load once before entry | Never: Read live World state during combat
 
@@ -41,13 +41,6 @@ static func prepare(map_location: String, encounter_path: String, world: Diction
 
 static func _load_catalog(content: BattleCatalog, selected_encounter: BattleEncounter,
 		party_paths: Array, party_ids: Array[String]) -> String:
-	var exhaustion_path: String = ProjectSettings.get_setting("battle/content/exhaustion_power", "")
-	if not ResourceLoader.exists(exhaustion_path):
-		return "找不到共用力竭 Power 配置"
-	content.exhaustion = load(exhaustion_path) as BattlePowerDefinition
-	if content.exhaustion == null:
-		return "共用力竭资源类型无效"
-	content.add_power(content.exhaustion)
 	content.encounter = selected_encounter
 	for path: Variant in party_paths:
 		if not path is String or not ResourceLoader.exists(path):

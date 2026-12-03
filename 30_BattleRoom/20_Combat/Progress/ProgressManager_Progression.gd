@@ -1,6 +1,6 @@
 class_name ProgressManager_Progression
 extends RefCounted
-## @GenDomain: [30_BattleRoom][Combat][Progression][Rev: 17] Advance faction and personal turns to the next stable window
+## @GenDomain: [30_BattleRoom][Combat][Progression][Rev: 18] Advance faction and personal turns and return the stop to Session
 ## @GenChain: [Admitted input or completed playback] -> (advance turns and offer each ready counter once per action gap) -> [Stable action or playback window]
 ## @GenUnit: Return: Candidate window and ordered facts | SafeOverflow: Return failed settlement to Session for full candidate rollback
 ## @Invariant: Authority: Next executable phase and stable window | LegalPath: Resume pending personal Finish after inserted turns | Never: Repeat an already settled boundary after replacement
@@ -10,6 +10,15 @@ var _regular_action: ProgressManager_RegularAction
 var _enemy_options: BattleEnemyActionOptions
 
 
+class Stop:
+	var window: BattleWindow
+	var rejected_reason: String
+
+	func _init(reached: BattleWindow = null, reason: String = "") -> void:
+		window = reached
+		rejected_reason = reason
+
+
 func _init(enemy_options: BattleEnemyActionOptions, enemy: EnemyActionPattern, validator: SkillActionValidator) -> void:
 	_enemy_options = enemy_options
 	var admission := Progress_AdmitSkillAction.new(validator)
@@ -17,21 +26,22 @@ func _init(enemy_options: BattleEnemyActionOptions, enemy: EnemyActionPattern, v
 	_regular_action = ProgressManager_RegularAction.new(admission, enemy)
 
 
-func begin(context: BattleCandidate) -> void:
-	BattleResolution.opening(context)
-	_advance(context)
+func begin(context: BattleCandidate) -> Stop:
+	var settled := BattleResolution.opening(context)
+	Progress_ScheduleRequestedTurns.receive(context, settled)
+	return _advance(context)
 
 
-func submit(context: BattleCandidate, window: BattleWindow, intent: BattleIntent) -> String:
+func submit(context: BattleCandidate, window: BattleWindow, intent: BattleIntent) -> Stop:
 	var error := _apply_choice(context, window, intent)
-	if error.is_empty():
-		_advance(context)
-	return error
+	if not error.is_empty():
+		return Stop.new(null, error)
+	return _advance(context)
 
 
-func complete_playback(context: BattleCandidate) -> void:
+func complete_playback(context: BattleCandidate) -> Stop:
 	context.failure = _insertions.complete_playback(context)
-	_advance(context)
+	return _advance(context)
 
 
 func _apply_choice(context: BattleCandidate, window: BattleWindow, intent: BattleIntent) -> String:
@@ -66,31 +76,35 @@ func opportunity(table: Dictionary) -> BattleWindow:
 	return BattleWindow.new(table, "preparation", "")
 
 
-func _advance(context: BattleCandidate) -> void:
-	var previous_gap: BattleWindow
+func _advance(context: BattleCandidate) -> Stop:
+	var previous_gap: BattleWindow = null
 	var offered_in_gap: Array[String] = []
 	while context.failure.is_empty():
 		_advance_to_window(context)
 		if not context.failure.is_empty():
-			return
+			break
 		var window := opportunity(context.table)
 		if not window.allows_insertions:
-			return
+			return Stop.new(window)
 		if previous_gap == null or previous_gap.round_id != window.round_id \
 				or previous_gap.turn_id != window.turn_id or previous_gap.turn_ids != window.turn_ids:
 			offered_in_gap.clear()
 		previous_gap = window
 		var previous_turn_serial: int = context.table.turn_serial
 		_insertions.admit_ready_counters(context, offered_in_gap)
-		if not context.table.playback_id.is_empty() or context.table.turn_serial == previous_turn_serial:
-			return
+		if not context.failure.is_empty():
+			break
+		if window.playback_id != context.table.playback_id:
+			return Stop.new(opportunity(context.table))
+		if not window.playback_id.is_empty() or context.table.turn_serial == previous_turn_serial:
+			return Stop.new(window)
 		# Prepare closed an ineligible insertion without playback. Recheck the resulting field.
+	return Stop.new()
 
 
 func _advance_to_window(context: BattleCandidate) -> void:
 	while context.failure.is_empty():
 		var table := context.table
-		Progress_ScheduleRequestedTurns.run(context)
 		if not table["playback_id"].is_empty():
 			return
 		if Progress_FinishBattle.run_if_decided(context):

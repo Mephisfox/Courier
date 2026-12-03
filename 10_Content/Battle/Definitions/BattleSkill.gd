@@ -1,7 +1,7 @@
 @tool
 class_name BattleSkill
 extends Resource
-## @GenDomain: [10_Content][Combat][Definition][Rev: 15] Describe the skill type, target rule, ultimate trigger, costs and effects
+## @GenDomain: [10_Content][Combat][Definition][Rev: 16] Describe the skill type, target rule, ultimate trigger, costs and effects
 ## @GenChain: [Skill resource] -> (derive the slot and expose type-specific parameters) -> [Decision and skill use]
 ## @GenUnit: Return: Skill input and effect specifications
 ## @Invariant: Authority: Static skill configuration | LegalPath: Read through BattleCatalog | Never: Execute a battle mutation from the resource
@@ -39,7 +39,14 @@ enum Target { OPPONENT, ALLY, OTHER_ALLY, SELF }
 @export_range(1, 1024, 1, "or_greater") var counter_count := 0
 @export var charge_cost := 0
 @export var immediate := false
-@export var effects: Array[BattleOperationSpec] = []
+@export var effects: Array[BattleOperationSpec] = []:
+	set(value):
+		effects = value
+		if Engine.is_editor_hint():
+			for spec in effects:
+				if spec != null:
+					spec.inspector_owner = "skill"
+					spec.notify_property_list_changed()
 
 
 func _set(property: StringName, value: Variant) -> bool:
@@ -114,7 +121,7 @@ func tooltip(actual_energy_cost: int = -1) -> String:
 		return "%s · %s" % [display_name, "、".join(prices)]
 	for spec in effects:
 		if spec.op == "change_energy" and spec.target == "action.actor":
-			var amount: int = spec.arguments["amount"]
+			var amount: int = spec.operands()["amount"]
 			if amount > 0:
 				return "%s · 恢复 %d 精力" % [display_name, amount]
 	return "%s · 零费" % display_name

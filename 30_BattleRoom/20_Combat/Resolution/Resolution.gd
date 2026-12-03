@@ -1,38 +1,17 @@
 class_name BattleResolution
 extends RefCounted
-## @GenDomain: [30_BattleRoom][Combat][Execution][Rev: 1] Expose the named settlement entries at progression boundaries
-## @GenChain: [Session or Progression] -> (enter the specified production flow) -> [Settled candidate]
-## @GenUnit: Return: Synchronous return after the affected rules
-## @Invariant: Authority: External settlement entry points | LegalPath: Direct function calls | Never: Look up a named script or maintain a second order
+## @GenDomain: [30_BattleRoom][Combat][Execution][Rev: 2] Enter an admitted cast or an observed boundary
+## @GenChain: [Progression] -> (enter root, await all due work) -> [RS_Result]
+## @GenUnit: Return: Settlement status and outward Turn requests
+## @Invariant: Authority: Root entry | LegalPath: Return to the original progress position | Never: Schedule the next Turn
+
+static func cast_skill(run: BattleCandidate, admitted: CS_AdmittedCast) -> RS_Result:
+	return run.execution.settle(run, FlowManager_CastSkill.task(run, admitted))
 
 
-static func opening(run: BattleCandidate) -> void:
-	FlowManager_Boundaries.opening(run)
+static func opening(run: BattleCandidate) -> RS_Result:
+	return boundary(run, null)
 
 
-static func cast_skill(run: BattleCandidate) -> void:
-	FlowManager_CastSkill.settle(run)
-
-
-static func round_started(run: BattleCandidate, boundary: BD_Boundary) -> void:
-	FlowManager_Boundaries.round_started(run, boundary)
-
-
-static func round_ended(run: BattleCandidate, boundary: BD_Boundary) -> void:
-	FlowManager_Boundaries.round_ended(run, boundary)
-
-
-static func cycle_ended(run: BattleCandidate, boundary: BD_Boundary) -> void:
-	FlowManager_Boundaries.cycle_ended(run, boundary)
-
-
-static func turn_started(run: BattleCandidate, boundary: BD_Boundary) -> void:
-	FlowManager_Boundaries.turn_started(run, boundary)
-
-
-static func turn_ended(run: BattleCandidate, boundary: BD_Boundary) -> void:
-	FlowManager_Boundaries.turn_ended(run, boundary)
-
-
-static func unit_entered(run: BattleCandidate, boundary: BD_Boundary) -> void:
-	FlowManager_Boundaries.unit_entered(run, boundary)
+static func boundary(run: BattleCandidate, entered: BD_Boundary) -> RS_Result:
+	return run.execution.settle(run, FlowManager_Boundaries.task(run, entered))

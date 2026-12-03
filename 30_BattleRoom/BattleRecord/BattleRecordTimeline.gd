@@ -131,9 +131,7 @@ func _append_rows(item: Dictionary, trace: Array, start: int, end: int) -> void:
 			if not power_id.is_empty():
 				row.title = "%s · %s" % [_power_names.get(power_id, power_id), row.title]
 		if raw.kind == "reaction_ineligible" and fields.get("reason") == "trigger_limit_reached":
-			var power: Dictionary = configuration.get("power_refs", {}).get(fields.get("power_id"), {})
-			var rule: Dictionary = power.get("reactions", {}).get(fields.get("reaction_id"), {})
-			if rule.get("once_per") == "action":
+			if fields.get("once_per") == "action":
 				row.title += "（每次行动一次）"
 		if raw.kind == "effect_target":
 			row.merge({"segment": fields.segment, "target_index": fields.target_index,

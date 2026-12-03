@@ -1,7 +1,5 @@
 [gd_resource type="Resource" script_class="BattleLoadout" format=3 uid="uid://ocd11n1bae57"]
 
-[ext_resource type="Resource" uid="uid://c1vu7xl3e127n" path="res://10_Content/Battle/Powers/last_standing.tres" id="power_last_standing"]
-[ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="power_type"]
 [ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillType"]
 [ext_resource type="Resource" uid="uid://c6n8ye6byflsr" path="res://10_Content/Battle/Skills/flurry.tres" id="skill_flurry"]
 [ext_resource type="Resource" uid="uid://cwy4vayset722" path="res://10_Content/Battle/Skills/power_ultimate.tres" id="skill_power_ultimate"]
@@ -14,4 +12,3 @@ script = ExtResource("type")
 hp = 175
 base_attack = 73
 skills = Array[ExtResource("SkillType")]([ExtResource("skill_single"), ExtResource("skill_flurry"), ExtResource("skill_recover"), ExtResource("skill_power_ultimate")])
-starting_powers = Array[ExtResource("power_type")]([ExtResource("power_last_standing")])

@@ -35,7 +35,8 @@ func execute(context: BattleCandidate, request: Dictionary) -> Dictionary:
 			"reason": checked.error, "after_prepare": true})
 		finish(context, inserted.id)
 		return {"error": context.failure, "action_id": ""}
-	BattleResolution.cast_skill(context)
+	var settled := BattleResolution.cast_skill(context, CS_AdmittedCast.new(action))
+	Progress_ScheduleRequestedTurns.receive(context, settled)
 	if not context.failure.is_empty():
 		return {"error": context.failure}
 	if request.has("counter_source"):

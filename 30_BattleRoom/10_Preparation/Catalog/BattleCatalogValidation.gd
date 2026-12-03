@@ -1,6 +1,6 @@
 class_name BattleCatalogValidation
 extends RefCounted
-## @GenDomain: [30_BattleRoom][Combat][CatalogValidation][Rev: 1] Check the complete set of definitions reachable in one encounter
+## @GenDomain: [30_BattleRoom][Combat][CatalogValidation][Rev: 3] Check reachable content, including unresolved ordering within an opening
 ## @GenChain: [Loaded catalog] -> (check IDs, references, content contracts, policies and seats) -> [Entry validation]
 ## @GenUnit: Return: Empty string or the first invalid definition
 ## @Invariant: Authority: Catalog consistency | LegalPath: Validate loaded references against the same catalog | Never: Mutate authored resources
@@ -17,24 +17,17 @@ static func check(catalog: BattleCatalog) -> String:
 		var config_error := definition.skill_type_error()
 		if not config_error.is_empty():
 			return "技能 %s (%s)：%s" % [definition.id, definition.skill_type, config_error]
-		if definition.display_name.is_empty() or not _valid_skill(catalog, definition):
-			return "技能 %s 的参数、目标或 Power 引用无效" % definition.id
+		if definition.display_name.is_empty() or definition.effects.is_empty() or definition.target_rule not in BattleSkill.Target.values():
+			return "技能 %s 的基础、目标或效果列表无效" % definition.id
+		var error := _operations(catalog, definition, definition.effects)
+		if not error.is_empty():
+			return error
 	for definition: BattlePowerDefinition in catalog.powers:
 		if not _valid_power(definition):
 			return "Power %s 的归属、持续时间、次数、层数或数值定义无效" % definition.id
-		var reaction_ids := {}
-		for reaction in definition.reactions:
-			if reaction == null or reaction.id.is_empty() or reaction_ids.has(reaction.id):
-				return "Power %s 的响应为空或本地 ID 重复" % definition.id
-			if reaction.scope == "expired_instance" and definition.duration_clock == "battle":
-				return "Power %s / %s 的到期响应需要单位时钟" % [definition.id, reaction.id]
-			reaction_ids[reaction.id] = true
-			var error := Validate_PowerResponse.validation_error(reaction)
-			if not error.is_empty():
-				return "Power %s / %s：%s" % [definition.id, reaction.id, error]
-			for spec in reaction.operations:
-				if not catalog.contains_operation_reference(spec):
-					return "Power %s / %s 的操作引用未装入本场" % [definition.id, reaction.id]
+		var error := _operations(catalog, definition, definition.operations, definition)
+		if not error.is_empty():
+			return error
 	for definition: BattleUnitDefinition in catalog.units:
 		var occupied := {}
 		for equipped in definition.skills:
@@ -46,6 +39,9 @@ static func check(catalog: BattleCatalog) -> String:
 			occupied[slot] = equipped.id
 		if definition.display_name.is_empty() or not _valid_unit(catalog, definition):
 			return "单位 %s 的属性、技能或开局 Power 引用无效" % definition.id
+		var combination_error := Validate_Operation.starting_powers_error(catalog, definition)
+		if not combination_error.is_empty():
+			return combination_error
 	if catalog.encounter == null:
 		return "缺少本场战斗的遭遇"
 	if catalog.encounter.id.is_empty() or catalog.encounter.display_name.is_empty() or not _valid_encounter(catalog, catalog.encounter):
@@ -53,31 +49,36 @@ static func check(catalog: BattleCatalog) -> String:
 	return ""
 
 
+static func _operations(catalog: BattleCatalog, definition: Resource, entries: Array[BattleOperationSpec],
+		power: BattlePowerDefinition = null) -> String:
+	var source: String = definition.resource_path if not definition.resource_path.is_empty() else str(definition.get("id"))
+	for index in entries.size():
+		var spec := entries[index]
+		var error := Validate_Operation.error(spec, power)
+		if error.is_empty() and not catalog.contains_operation_reference(spec):
+			error = "未装入引用资源"
+		if not error.is_empty():
+			return "%s [%s] 条目 %d (%s)：%s" % [source, definition.get("id"), index + 1, spec.op if spec != null else "-", error]
+	var order_error := Validate_Operation.order_error(entries, power == null)
+	return "" if order_error.is_empty() else "%s [%s]：%s" % [source, definition.get("id"), order_error]
+
+
 static func _valid_power(definition: BattlePowerDefinition) -> bool:
-	if definition.display_name.is_empty() or definition.max_layers < 1 or definition.initial_count < 0 or definition.max_count < definition.initial_count:
+	if definition.display_name.is_empty() or definition.initial_layers < 1 or definition.max_layers < definition.initial_layers:
 		return false
 	if definition.ownership not in ["unit", "action"]:
 		return false
 	if definition.ownership == "action" and not Resolve_ActionPowers.accepts_lifetime(definition):
 		return false
-	if (definition.duration_clock not in ["battle", "cycle", "round", "turn_finish", "turn_prepare", "round_prepare"]
-			or definition.use_scope not in ["none", "action", "damage"]):
+	if definition.duration_clock not in ["battle", "cycle", "round", "turn_finish", "turn_prepare", "round_prepare"]:
 		return false
 	if definition.duration < 0 or (definition.duration_clock == "battle") != (definition.duration == 0):
 		return false
-	if definition.uses < 0 or (definition.use_scope == "none") != (definition.uses == 0):
-		return false
-	return Validate_PowerContribution.valid_tags(definition.tags) and Validate_PowerContribution.accepts(definition, definition.ownership)
-
-
-static func _valid_skill(catalog: BattleCatalog, definition: BattleSkill) -> bool:
-	if definition.target_rule not in BattleSkill.Target.values():
-		return false
-	if definition.effects.is_empty():
-		return false
-	for spec in definition.effects:
-		if not Validate_SkillEffect.accepts(spec) or not catalog.contains_operation_reference(spec):
+	var known_types := {}
+	for power_type in definition.power_type:
+		if power_type.strip_edges().is_empty() or known_types.has(power_type):
 			return false
+		known_types[power_type] = true
 	return true
 
 

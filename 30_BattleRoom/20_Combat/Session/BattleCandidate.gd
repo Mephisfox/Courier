@@ -1,14 +1,14 @@
 class_name BattleCandidate
 extends RefCounted
-## @GenDomain: [30_BattleRoom][Combat][Transaction][Rev: 18] Isolate one attempt, its domain writes and causal identities
-## @GenChain: [Committed table and admitted input] -> (bind causal identities and observe newly recorded facts inside this candidate) -> [Isolated settlement and evidence]
+## @GenDomain: [30_BattleRoom][Combat][Transaction][Rev: 19] Isolate one attempt, its domain writes and causal identities
+## @GenChain: [Committed table and admitted input] -> (bind causal identities and record facts inside this candidate) -> [Isolated settlement and evidence]
 ## @GenUnit: Return: Candidate and ordered records tied to one attempt
 ## @Invariant: Authority: Correlation IDs during an attempt | LegalPath: Capture reads and results at the producing operation | Never: Infer execution identity from the final table
 
 var table: Dictionary
 var catalog: BattleCatalog
 var input_record := InputRecord.new()
-var requests := Ctx_RequestQueues.new()
+var execution := FlowManager_Execution.new()
 var limits := Ctx_ResolutionLimits.new()
 var action: Ctx_ActionInstance
 var damage: DD_HitIdentity
@@ -41,11 +41,6 @@ func _init(previous: Dictionary, content: BattleCatalog, submitted_id: String, i
 	attempt_id = id
 	_prefix = "%s/%d" % [previous["table_id"], _step]
 	command_id = submitted_id
-	input_record.fact_appended.connect(_observe_fact)
-
-
-func _observe_fact(fact: Dictionary) -> void:
-	UltimateCounter.observe(self, fact)
 
 
 func insertion_id(kind: String) -> String:

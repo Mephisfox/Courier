@@ -12,7 +12,8 @@ static func open(run: BattleCandidate) -> void:
 	var turn := BattleTurnState.active(run.table)
 	turn["status"] = BattleTurnState.OPEN
 	var boundary := BD_Boundary.turn_started(run.table.round, run.table.units[turn.actor].side, turn.id, turn.actor, turn.kind)
-	BattleResolution.turn_started(run, boundary)
+	var settled := BattleResolution.boundary(run, boundary)
+	Progress_ScheduleRequestedTurns.receive(run, settled)
 
 
 static func finish(run: BattleCandidate, reason: String) -> void:
@@ -21,10 +22,12 @@ static func finish(run: BattleCandidate, reason: String) -> void:
 	var actor: String = turn["actor"]
 	var unit: Dictionary = table["units"][actor]
 	var boundary := BD_Boundary.turn_ended(table.round, unit.side, turn.id, actor, turn.kind, reason)
-	BattleResolution.turn_ended(run, boundary)
-	if run.failure.is_empty():
+	var settled := BattleResolution.boundary(run, boundary)
+	if settled.error.is_empty():
 		turn["status"] = BattleTurnState.CLOSED
-		run.add_fact(boundary.fields.merged({"kind": "turn_finished"}), STAGE)
+		var closed := run.add_fact(boundary.fields.merged({"kind": "turn_finished"}), STAGE)
+		UltimateCounter.on_turn_finished(run, closed)
+	Progress_ScheduleRequestedTurns.receive(run, settled)
 
 
 static func mark_regular_skill(turn: Dictionary, skill: BattleSkill) -> void:

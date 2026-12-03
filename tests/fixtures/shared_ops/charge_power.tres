@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BattlePowerDefinition" format=3]
+
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Op"]
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpChangeCharge.gd" id="Charge"]
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="Power"]
+
+[sub_resource type="Resource" id="ChargeHolder"]
+script = ExtResource("Charge")
+timing = "health_lost"
+scope = "target"
+target = "power.holder"
+amount = 2
+
+[resource]
+script = ExtResource("Power")
+id = "charge_probe_power"
+display_name = "受伤充能"
+operations = Array[ExtResource("Op")]([SubResource("ChargeHolder")])

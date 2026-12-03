@@ -83,14 +83,6 @@ func _reveal(fact: Dictionary) -> float:
 					unit["powers"].erase(fact["power_key"])
 				else:
 					unit["powers"][fact["power_key"]] = after.duplicate(true)
-			if not before.is_empty() and not after.is_empty() and before["count"] != after["count"]:
-				var power_name: String = after["display_name"]
-				flash = id
-				if after["count"] < before["count"]:
-					caption = "%s · %s" % [unit["name"], fact["operation_source"].get("reaction_name", power_name)]
-					return 0.14
-				caption = "%s · %s 计数 %d" % [unit["name"], power_name, after["count"]]
-				return 0.18
 			if not after.is_empty() and after["presentation"] == "guard" and fact.get("share_id", "") == "":
 				flash = id
 				caption = "%s 援护 %s" % [frame["units"][fact["source"]]["name"], unit["name"]]

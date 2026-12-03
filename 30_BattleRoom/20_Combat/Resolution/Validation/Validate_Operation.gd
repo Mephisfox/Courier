@@ -1,82 +1,148 @@
 class_name Validate_Operation
 extends RefCounted
-## @GenDomain: [30_BattleRoom][Combat][Validation][Rev: 1] Check operands of each operation at content admission
-## @GenChain: [Operation and selectors allowed by the caller] -> (check parameter types, placement, references and distribution) -> [Admission result]
-## @GenUnit: Return: Whether this operation is well formed
-## @Invariant: Authority: Operation configuration | LegalPath: Consult the caller's offered selectors | Never: Read the current combat table
+## @GenDomain: [30_BattleRoom][Combat][Validation][Rev: 3] Admit operations through their real cast, response or formula opening
+## @GenChain: [Resource, owning declaration and available operands] -> (check attachment and order) -> [Diagnostic]
+## @GenUnit: Return: First invalid selector, operand, placement or unresolved combination
+## @Invariant: Authority: Static configuration checks | LegalPath: Use the same binding as settlement | Never: Maintain a separate vocabulary or grant a missing point
 
-const SERIES := ["deal_damage", "restore_health", "change_energy"]
-const ACTUAL_AMOUNTS := ["event.actual_damage", "event.actual_pose_damage", "event.actual_energy", "event.actual_healing"]
+const IDENTITIES := ["none", "cycle", "round", "turn", "action", "damage"]
 
 
-static func parameters_are_valid(spec: BattleOperationSpec, valid_unit: Callable, valid_value: Callable) -> bool:
-	if spec == null or spec.segments < 1 or spec.distribution not in BattleOperationSpec.Distribution.values() \
-			or spec.application not in BattleOperationSpec.Application.values() or spec.bounce_count < 0:
-		return false
-	if spec.op == "apply_power" and (spec.segments != 1 or spec.distribution not in [BattleOperationSpec.Distribution.NONE, BattleOperationSpec.Distribution.GROUP]):
-		return false
-	if spec.op not in SERIES and spec.op != "apply_power" and (spec.segments != 1 or spec.distribution != BattleOperationSpec.Distribution.NONE):
-		return false
+static func error(spec: BattleOperationSpec, power: BattlePowerDefinition = null) -> String:
+	if spec == null:
+		return "空 Op 配置"
+	var implementation := Ctx_OpOpenings.binding(spec.timing, spec.op)
+	if implementation == null:
+		return "时点 %s 没有接入动词 %s" % [spec.timing, spec.op]
+	if spec.target not in Ctx_OpOpenings.targets(spec.timing):
+		return "时点 %s 没有目标 %s" % [spec.timing, spec.target]
+	if power == null:
+		if spec.timing != "on_cast" or spec.scope != "field" or not spec.conditions.is_empty() or spec.once_per != "none" or spec.spend_when != "none" or spec.spend_layers != 0:
+			return "Skill 的施放配置或触发耗用无效"
+		return _effect_error(spec, implementation, [])
+	if spec.timing == "on_cast":
+		return "Power 需要一个实际开放的条件或公式时点"
+	if spec.spend_layers < 0 or (spec.spend_when == "none") != (spec.spend_layers == 0) or spec.spend_layers > power.max_layers:
+		return "耗层无效"
+	if Ctx_OpOpenings.formula(spec.timing) != null:
+		return _formula_error(spec, implementation, power)
+	var point := Ctx_FactContractIndex.get_contract(spec.timing)
+	if spec.scope not in Ctx_FactContractIndex.scopes(point):
+		return "时点 %s 没有开放范围 %s" % [spec.timing, spec.scope]
+	if spec.scope == "source" and "source" not in point.fields or spec.scope == "target" and str(point.target_field).is_empty():
+		return "时点没有所选的来源或目标"
+	if spec.once_per not in IDENTITIES or spec.once_per != "none" and not Ctx_FactContractIndex.provides_identity(point, spec.once_per):
+		return "时点缺少限次身份 %s" % spec.once_per
+	if spec.spend_when not in ["none", "triggered"] or spec.scope == "expired_instance" and (power.duration_clock == "battle" or spec.spend_layers > 0):
+		return "响应期限或耗层无效"
+	var linked := spec.linked_resource() as BattlePowerDefinition
+	if linked != null and linked.ownership == "action" and not Ctx_FactContractIndex.provides_identity(point, "action"):
+		return "挂载 Action Power 缺少行动上下文"
+	return _effect_error(spec, implementation, point.fields)
+
+
+static func _effect_error(spec: BattleOperationSpec, implementation: Script, fields: Array) -> String:
+	if not _conditions_valid(spec, fields):
+		return "条件引用了该时点不提供的字段"
+	if spec.segments < 1 or spec.distribution not in BattleOperationSpec.Distribution.values() or spec.bounce_count < 0:
+		return "段数或分发规则无效"
 	if (spec.distribution == BattleOperationSpec.Distribution.BOUNCE) != (spec.bounce_count > 0):
-		return false
-	if spec.op != "apply_power" and spec.application != BattleOperationSpec.Application.AFTER_EFFECTS:
-		return false
-	if spec.op == "apply_power":
-		if not spec.referenced_resource is BattlePowerDefinition:
+		return "弹射次数无效"
+	if implementation.DISTRIBUTION == "group" and (spec.segments != 1 or spec.distribution not in [BattleOperationSpec.Distribution.NONE, BattleOperationSpec.Distribution.GROUP]):
+		return "该 Op 只接受单段单体或群体"
+	if implementation.DISTRIBUTION == "single" and (spec.segments != 1 or spec.distribution != BattleOperationSpec.Distribution.NONE):
+		return "该 Op 只接受单段单体"
+	return "" if implementation.valid(spec, func(value): return Ctx_ConditionEvaluator.value_is_valid(value, fields)) else "动词参数无效"
+
+
+static func _formula_error(spec: BattleOperationSpec, implementation: Script, power: BattlePowerDefinition) -> String:
+	var point: Dictionary = implementation.OPENING
+	if spec.scope != "field" or spec.once_per != "none" or spec.segments != 1 or spec.distribution != BattleOperationSpec.Distribution.NONE or spec.bounce_count != 0:
+		return "公式范围、限次或分发无效"
+	if spec.spend_when not in point.spending or power.ownership == "action" and (spec.spend_layers > 0 or point.combine == "share"):
+		return "公式耗用或归属无效"
+	if not _conditions_valid(spec, point.get("fields", [])):
+		return "公式条件引用了该读点不提供的字段"
+	return "" if implementation.valid(spec, Callable()) else "贡献或提议参数无效"
+
+
+static func _conditions_valid(spec: BattleOperationSpec, fields: Array) -> bool:
+	for condition: Dictionary in spec.conditions:
+		if condition.get("compare") not in Ctx_ConditionEvaluator.COMPARISONS:
 			return false
-		if spec.application == BattleOperationSpec.Application.BEFORE_UNTIL_ACTION_END:
-			var definition := spec.referenced_resource as BattlePowerDefinition
-			if not Resolve_ActionPowers.accepts_lifetime(definition) or not Validate_PowerContribution.accepts(definition, "action"):
-				return false
-	elif spec.op == "request_action":
-		if not spec.referenced_resource is BattleSkill or (spec.referenced_resource as BattleSkill).is_ultimate():
+		if not Ctx_ConditionEvaluator.value_is_valid(condition.get("left"), fields) or not Ctx_ConditionEvaluator.value_is_valid(condition.get("right"), fields):
 			return false
-	elif spec.referenced_resource != null:
-		return false
-	if spec.op != "change_count" and not valid_unit.call(spec.target):
-		return false
-	var args := spec.arguments
-	match spec.op:
-		"deal_damage":
-			if not _only(args, ["confirms_hit", "power_percent", "pose_damage", "splash_power_percent", "splash_pose_damage"]):
-				return false
-			if not args.get("confirms_hit", true) is bool:
-				return false
-			for key in ["power_percent", "pose_damage", "splash_power_percent", "splash_pose_damage"]:
-				if not args.get(key, 0) is int or args.get(key, 0) < 0:
-					return false
-			return _splash_valid(spec, ["splash_power_percent", "splash_pose_damage"])
-		"restore_health":
-			if not _only(args, ["power_percent", "splash_power_percent"]) or not _splash_valid(spec, ["splash_power_percent"]):
-				return false
-			for value in args.values():
-				if not value is int or value < 0:
-					return false
-			return args.has("power_percent")
-		"change_energy":
-			var amount: Variant = args.get("amount")
-			return args.size() == 1 and (amount is int or (amount in ACTUAL_AMOUNTS and valid_value.call(amount)))
-		"apply_power", "request_action", "request_turn", "refill_energy":
-			return args.is_empty()
-		"ensure_charge":
-			return args.size() == 1 and args.get("amount") is int and args.amount >= 0 and args.amount <= BattleResourceScale.MAX_CHARGE
-		"change_count":
-			return spec.target.is_empty() and args.size() == 1 and args.get("amount") is int
-		"request_damage":
-			return _only(args, ["source", "power_percent", "per_layer"]) and valid_unit.call(args.get("source", "power.holder")) \
-				and args.get("power_percent") is int and args.power_percent >= 0 and args.get("per_layer", false) is bool
+	return true
+
+
+static func order_error(specs: Array[BattleOperationSpec], cast: bool) -> String:
+	var at_point := {}
+	for index in specs.size():
+		var spec := specs[index]
+		var point := Flow_CastOpenings.point_for(spec) if cast else spec.timing
+		var prior_indices: Array = at_point.get(point, [])
+		for prior_index: int in prior_indices:
+			var earlier := specs[prior_index]
+			if _exclusive(earlier, spec):
+				continue
+			var reason := _unresolved(earlier, spec)
+			if not reason.is_empty():
+				return "%s 条目 %d (%s) 与 %d (%s) %s" % [point, prior_index + 1, earlier.op, index + 1, spec.op, reason]
+		prior_indices.append(index)
+		at_point[point] = prior_indices
+	return ""
+
+
+static func _unresolved(first: BattleOperationSpec, second: BattleOperationSpec) -> String:
+	var provider := Ctx_OpOpenings.formula(second.timing)
+	if provider != null:
+		var combine: String = provider.OPENING.combine
+		if combine == "share":
+			return "同一实例的两份提议缺少采纳和耗层裁决"
+		if combine == "damage_factor":
+			return provider.order_error(first, second)
+		return ""
+	if first.describe() == second.describe():
+		return ""
+	return "精力收支缺少结算顺序裁决" if first is OpChangeEnergy and second is OpChangeEnergy else "缺少结算顺序裁决"
+
+
+## Check only a concrete holder's equipped Powers. Dynamic co-installations are checked
+## again by the receiving domain on the available contributions of the actual hit.
+static func starting_powers_error(catalog: BattleCatalog, unit: BattleUnitDefinition) -> String:
+	var mounted: Array[Dictionary] = []
+	for power_id: String in unit.starting_powers:
+		var power := catalog.power(power_id)
+		for slot in power.operations.size():
+			var modifier := power.operations[slot] as OpModifyDamageTaken
+			if modifier == null:
+				continue
+			for prior in mounted:
+				var previous := prior.spec as OpModifyDamageTaken
+				if _exclusive(previous, modifier):
+					continue
+				var conflict := OpStat_ModifyDamageTaken.order_error(previous, modifier)
+				if not conflict.is_empty():
+					return "%s 已装配的 %s[%d] / %s[%d]：%s" % [unit.id, prior.power, prior.slot + 1, power_id, slot + 1, conflict]
+			mounted.append({"power": power_id, "slot": slot, "spec": modifier})
+	return ""
+
+
+static func _exclusive(a: BattleOperationSpec, b: BattleOperationSpec) -> bool:
+	var comparisons := {"lt": 1, "eq": 2, "gt": 4, "lte": 3, "gte": 6, "ne": 5}
+	for left: Dictionary in a.conditions:
+		for right: Dictionary in b.conditions:
+			if left.left != right.left or not str(left.left).begins_with("event."):
+				continue
+			if _field_reference(left.right) or _field_reference(right.right):
+				continue
+			if left.right != right.right:
+				if left.compare == "eq" and right.compare == "eq":
+					return true
+			elif (int(comparisons[left.compare]) & int(comparisons[right.compare])) == 0:
+				return true
 	return false
 
 
-static func _only(args: Dictionary, names: Array) -> bool:
-	for key in args:
-		if key not in names:
-			return false
-	return true
-
-
-static func _splash_valid(spec: BattleOperationSpec, flank_fields: Array) -> bool:
-	for field: String in flank_fields:
-		if spec.arguments.has(field) != (spec.distribution == BattleOperationSpec.Distribution.SPLASH):
-			return false
-	return true
+static func _field_reference(value: Variant) -> bool:
+	return value is String and (value.begins_with("event.") or value.begins_with("power.") or value.begins_with("battle."))

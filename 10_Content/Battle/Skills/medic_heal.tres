@@ -2,22 +2,18 @@
 
 [ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="OpSpec"]
 [ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillDef"]
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpChangeEnergy.gd" id="OpChangeEnergy"]
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpRestoreHealth.gd" id="OpRestoreHealth"]
 
 [sub_resource type="Resource" id="RecoverEnergy"]
-script = ExtResource("OpSpec")
-op = "change_energy"
+script = ExtResource("OpChangeEnergy")
 target = "action.selected_target"
-arguments = {
-"amount": 18
-}
+amount = 18
 
 [sub_resource type="Resource" id="Op_1"]
-script = ExtResource("OpSpec")
-op = "restore_health"
+script = ExtResource("OpRestoreHealth")
 target = "action.selected_target"
-arguments = {
-"power_percent": 63
-}
+power_percent = 63
 
 [resource]
 script = ExtResource("SkillDef")

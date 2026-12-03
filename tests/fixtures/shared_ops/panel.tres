@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BattlePowerDefinition" format=3]
+
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="Power"]
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Op"]
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpModifyAttack.gd" id="ModifyAttack"]
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpModifyDefense.gd" id="ModifyDefense"]
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpModifyHealingReceived.gd" id="ModifyHealingReceived"]
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpModifyDamageTaken.gd" id="ModifyDamageTaken"]
+
+[sub_resource type="Resource" id="ModifyAttackEntry"]
+script = ExtResource("ModifyAttack")
+bonus = 10
+
+[sub_resource type="Resource" id="ModifyDefenseEntry"]
+script = ExtResource("ModifyDefense")
+bonus = 50
+
+[sub_resource type="Resource" id="ModifyHealingReceivedEntry"]
+script = ExtResource("ModifyHealingReceived")
+percent = 150
+
+[sub_resource type="Resource" id="ModifyDamageTakenEntry"]
+script = ExtResource("ModifyDamageTaken")
+percent = 125
+
+[resource]
+script = ExtResource("Power")
+id = "op_probe_panel"
+display_name = "公式对照"
+operations = Array[ExtResource("Op")]([SubResource("ModifyAttackEntry"), SubResource("ModifyDefenseEntry"), SubResource("ModifyHealingReceivedEntry"), SubResource("ModifyDamageTakenEntry")])

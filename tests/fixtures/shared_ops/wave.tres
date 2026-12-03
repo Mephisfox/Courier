@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BattleSkill" format=3]
+
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Op"]
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="Skill"]
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpDealDamage.gd" id="DealDamage"]
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpRestoreHealth.gd" id="RestoreHealth"]
+[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpChangeEnergy.gd" id="ChangeEnergy"]
+
+[sub_resource type="Resource" id="Hit"]
+script = ExtResource("DealDamage")
+target = "action.selected_target"
+distribution = 2
+power_percent = 50
+
+[sub_resource type="Resource" id="Recovery"]
+script = ExtResource("ChangeEnergy")
+target = "action.actor"
+amount = 4
+
+[sub_resource type="Resource" id="Heal"]
+script = ExtResource("RestoreHealth")
+target = "action.actor"
+power_percent = 20
+
+[resource]
+script = ExtResource("Skill")
+id = "op_probe_wave"
+display_name = "试验震波"
+effects = Array[ExtResource("Op")]([SubResource("Heal"), SubResource("Recovery"), SubResource("Hit")])

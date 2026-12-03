@@ -1,6 +1,6 @@
 class_name BattleCatalogReport
 extends RefCounted
-## @GenDomain: [30_BattleRoom][Combat][CatalogReport][Rev: 3] Describe the loaded skill types, target rules and Power configuration for observers and replay exports
+## @GenDomain: [30_BattleRoom][Combat][CatalogReport][Rev: 4] Describe the loaded skill types, target rules and Power configuration for observers and replay exports
 ## @GenChain: [Loaded catalog] -> (report equipped effects, costs, automatic triggers and references) -> [Replay configuration]
 ## @GenUnit: Return: Detached diagnostic fields
 ## @Invariant: Authority: Configuration report format | LegalPath: Inspect loaded definitions | Never: Change a combat definition
@@ -37,21 +37,14 @@ static func describe(catalog: BattleCatalog) -> Dictionary:
 		if definition.uses_counter():
 			skill_refs[definition.id].merge({"counter_type": definition.counter_type, "counter_count": definition.counter_count})
 	for definition in catalog.powers:
-		var reactions := {}
-		for reaction in definition.reactions:
-			var operations: Array[Dictionary] = []
-			for spec in reaction.operations:
-				operations.append(spec.describe())
-			reactions[reaction.id] = {"path": reaction.resource_path, "event": reaction.event,
-				"scope": reaction.scope, "priority": reaction.priority, "once_per": reaction.once_per,
-				"conditions": reaction.conditions.duplicate(true), "operations": operations}
-		power_refs[definition.id] = {"path": definition.resource_path, "values": definition.values.duplicate(true),
-			"tags": definition.tags, "reactions": reactions, "ownership": definition.ownership,
+		var operations: Array[Dictionary] = []
+		for spec in definition.operations:
+			operations.append(spec.describe())
+		power_refs[definition.id] = {"path": definition.resource_path, "operations": operations,
+			"power_type": definition.power_type, "ownership": definition.ownership,
 			"per_source": definition.per_source, "stack_layers": definition.stack_layers,
-			"max_layers": definition.max_layers, "initial_count": definition.initial_count,
-			"max_count": definition.max_count, "duration_clock": definition.duration_clock,
-			"duration": definition.duration,
-			"use_scope": definition.use_scope, "uses": definition.uses}
+			"initial_layers": definition.initial_layers, "max_layers": definition.max_layers,
+			"duration_clock": definition.duration_clock, "duration": definition.duration}
 	var encounter_ref := {}
 	if catalog.encounter != null:
 		var setup := catalog.encounter.setup
