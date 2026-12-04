@@ -1,7 +1,7 @@
 class_name BattleRecordText
 extends RefCounted
-## @GenDomain: [30_BattleRoom][Combat][DiagnosticText][Rev: 2] Name recorded actions, facts and reads for the combat transcript
-## @GenChain: [Recorded fields and published names] -> (describe actions, counter changes and settlement reads) -> [Human-readable row]
+## @GenDomain: [30_BattleRoom][Combat][DiagnosticText][Rev: 3] Name recorded actions, facts and execution handoffs for the combat transcript
+## @GenChain: [Recorded fields and published names] -> (describe actions, actual continuations and settlement reads) -> [Human-readable row]
 ## @GenUnit: Return: Summary or expandable source fields
 ## @Invariant: Authority: Diagnostic wording | LegalPath: Describe supplied values | Never: Recalculate combat
 
@@ -24,13 +24,13 @@ const STAGE_LABELS := {
 	"damage_formula_inputs": "读取伤害公式输入", "damage_calculation": "计算待扣伤害",
 	"damage_applied": "写入伤害结果", "after_damage": "交付实际失血", "unit_defeated": "交付阵亡事实",
 	"energy_changed": "交付实际精力变化", "health_restored": "交付实际受疗", "power_expiry": "交付 Power 到期",
-	"damage_survival": "裁决免死贡献", "resolution_limit": "求解终止保护",
+	"resolution_limit": "求解终止保护",
 	"damage_finish": "整笔伤害结清", "battle_preparation": "战斗准备",
 	"command_prepare": "指令准备", "command_finish": "指令结清",
+	"execution": "执行交接",
 	"replacement": "补位",
 	"target_confirmation": "目标选择", "command_rejection": "拒绝指令", "publication": "发布台面",
 	"playback": "演出交接", "result": "本局结果",
-	"turn_effects": "回合效果交接",
 }
 const RECORD_LABELS := {
 	"participants": "确定参战单位", "round_started": "阵营回合开始", "round_finished": "阵营回合结束",
@@ -44,23 +44,22 @@ const RECORD_LABELS := {
 	"ultimate_checked": "复核大招", "ultimate_reserved": "预约大招", "ultimate_rejected": "预约未兑现",
 	"ultimate_inserted": "大招插入", "ultimate_resumed": "大招后恢复推进",
 	"playback_opened": "开放演出窗口", "playback_consumed": "关闭演出窗口",
-	"damage_inputs_prepared": "攻击侧与援护贡献", "damage_formula_inputs": "承伤者公式输入",
+	"damage_inputs_prepared": "攻击读数与基础伤害", "damage_formula_inputs": "承伤者公式输入",
 	"damage_calculated": "公式结果与待扣生命",
 	"power_changed": "Power 变化",
 	"damage_written": "写入实际伤害",
 	"energy_damage_written": "扣减精力与增加充能",
-	"power_action_marked": "登记 Power 生效的行动", "power_use_consumed": "消耗 Power 次数",
+	"power_use_consumed": "消耗 Power 次数",
 	"power_duration": "更新 Power 持续时间", "power_trigger_marked": "记录 Power 触发身份",
-	"damage_allocation_base": "读取分摊前基础量", "damage_share_allocated": "分配份额与消耗层数",
+	"damage_allocation_base": "分摊基础量与援护提议", "damage_share_allocated": "分配伤害份额",
 	"damage_share_rejected": "拒绝分摊贡献", "damage_finished": "交回单笔伤害",
 	"starting_power_attached": "开局挂载 Power", "skill_effect_started": "读取技能效果",
-	"effect_target": "效果分发", "survival_adopted": "采用免死贡献",
+	"effect_target": "效果分发",
 	"resolution_limit": "超出结算上限", "effect_splash_neighbors": "读取扩散邻位",
 	"formation_changed": "敌方靠拢", "damage_requested": "发出单笔伤害",
 	"action_power_attached": "挂载行动 Power",
 	"action_power_cleared": "清理行动 Power", "candidate_opened": "打开候选局面", "candidate_ready": "稳定候选局面",
-	"action_request_enqueued": "派生行动请求入队", "turn_damage_request_enqueued": "回合伤害请求入队",
-	"action_request_taken": "取出派生行动请求", "turn_damage_batch_taken": "取出回合伤害批次",
+	"action_request_enqueued": "派生行动请求入队", "action_request_taken": "取出派生行动请求",
 	"damage_request_skipped": "跳过伤害请求",
 }
 
@@ -75,6 +74,38 @@ const FACTS := {"action_started": "行动开始", "action_finished": "施放结�
 	"round_started": "阵营回合开始", "round_ended": "阵营回合结束", "turn_started": "个人回合开始",
 	"turn_ended": "个人回合结束", "cycle_started": "周期开始", "cycle_ended": "周期结束",
 	"formation_changed": "站位变化", "hit": "命中写入", "resources": "资源写入", "power_changed": "Power 变化"}
+
+
+const ROUTE_TASK_NAMES := {
+	"opening": "开场结算", "round_prepare": "阵营轮准备", "round_ended": "阵营轮结清",
+	"cycle_ended": "周期结清", "turn_started": "个人回合准备", "turn_ended": "个人回合结清",
+	"unit_entered": "补位入场", "cast_skill": "施放", "cast_body": "施放主体", "effect_series": "效果分发",
+	"deal_damage": "本击", "change_energy": "精力变化", "restore_health": "治疗", "change_charge": "充能变化",
+	"power_response": "事实响应", "apply_power": "挂载 Power", "follow_ups": "派生施放",
+	"starting_powers": "起始 Power", "power_clock": "Power 计时",
+	"request_action": "派生行动请求", "request_turn": "追加回合请求",
+}
+const ROUTE_STEP_NAMES := {
+	"pay": "支付费用", "energy_paid": "收取支付回执", "start_action": "开放行动开始",
+	"cast_body": "进入施放主体", "open_finish": "开放行动完成", "close_action": "结束行动",
+	"finish_cast": "结束施放", "next_slot": "进入下一施放槽", "next_effect": "继续效果",
+	"begin": "开始分发", "next_segment": "继续下一段", "next_visit": "继续访问目标",
+	"visit_settled": "收取效果回执", "_contact": "确认命中", "_allocate": "分配伤害",
+	"_next_debit": "继续扣精", "_receive_debit": "收取扣精回执", "_settle_life": "裁决生命损失",
+	"_freeze_shares": "冻结份额事实", "_next_fact": "继续交付事实", "_whole_hit": "开放整击完成",
+	"_complete_hit": "结束本击", "_write": "写入资源", "_restore": "结算治疗",
+	"open_fact": "接收事实", "next_participant": "继续复核参与者", "response_settled": "收取响应回执",
+	"_take_next": "继续复核派生请求", "_prepare_clock": "结算 Prepare 计时", "_start_cycle": "开始周期",
+	"_start_round": "开始阵营轮", "_prepare_follow_ups": "兑现 Prepare 派生",
+	"_publish_budget": "发布预算", "_finish_response": "开放边界结束",
+	"_finish_clock": "结算边界计时", "_finish_follow_ups": "兑现边界派生",
+	"_complete": "结清本笔", "_perform_leaf": "执行单步",
+	"_respond": "交付边界事实", "_tick": "结算边界计时", "_recover": "回合回精",
+	"_record_recovery": "收取回合回精回执", "_follow_ups": "兑现边界派生",
+	"_install_starting_powers": "挂载起始 Power", "_apply_values": "应用开场调整",
+	"_capture_mounts": "确定起始挂载", "_install_next": "挂载下一项",
+	"_record_install": "收取挂载回执", "_tick_next": "继续计时", "finish": "完成当前任务",
+}
 
 
 static func fact_title(fact: Dictionary, names: Dictionary) -> String:
@@ -150,6 +181,58 @@ static func trace_title(row: Dictionary, fact: Dictionary, names: Dictionary) ->
 			var actor := str(data.get("actor", ""))
 			return "%s · %s" % [names.get(actor, actor), FACTS.get(kind, kind)]
 	return RECORD_LABELS.get(kind, STAGE_LABELS.get(row.get("stage", ""), kind))
+
+
+static func route_title(raw: Dictionary, fallback: String, names: Dictionary) -> String:
+	var data: Dictionary = raw.details
+	var task := str(data.get("task", ""))
+	var step := str(data.get("step", ""))
+	var subject := str(ROUTE_TASK_NAMES.get(task, task))
+	var position := str(ROUTE_STEP_NAMES.get(step, step))
+	var parent := str(data.get("parent_task", ""))
+	var child := str(data.get("child_task", ""))
+	match raw.kind:
+		"route_enter":
+			var caller := "入口" if parent.is_empty() else str(ROUTE_TASK_NAMES.get(parent, parent))
+			return "→ %s → %s · %s" % [caller, subject, position]
+		"route_resume":
+			var returning := str(ROUTE_TASK_NAMES.get(child, child))
+			var text := "↩ %s → %s · %s" % [returning, subject, position]
+			var receipt: Dictionary = data.get("receipt", {})
+			var before: Variant = receipt.get("before")
+			var after: Variant = receipt.get("after")
+			if before is Dictionary and after is Dictionary and before.has("energy") and after.has("energy"):
+				text += " · 精力 %s → %s" % [before.energy, after.energy]
+			elif child == "restore_health" and before is int and after is int:
+				text += " · 生命 %s → %s" % [before, after]
+			return text
+		"route_root_end":
+			if data.get("status") == "settled":
+				return "↩ %s → 入口 · 根任务结清" % subject
+			return "× %s · 根任务失败" % subject
+		"route_exit":
+			return "× %s · %s" % [subject, "失败退出" if data.get("started", true) else "尚未接手即退出"]
+		"damage_written":
+			var unit := str(names.get(data.get("recipient"), data.get("recipient", "")))
+			return "%s · 实际失血 %s · 生命 %s → %s" % [unit, data.get("actual_damage", "?"), data.get("before", {}).get("hp", "?"), data.get("after", {}).get("hp", "?")]
+		"energy_damage_written":
+			var unit := str(names.get(data.get("recipient"), data.get("recipient", "")))
+			return "%s · 扣精回执 · 精力 %s → %s" % [unit, data.get("before", {}).get("energy", "?"), data.get("after", {}).get("energy", "?")]
+		"damage_share_allocated":
+			var unit := str(names.get(data.get("recipient"), data.get("recipient", "")))
+			return "%s · 分配份额 · 生命基数 %s · 扣精 %s" % [unit, data.get("base_damage", "?"), data.get("base_pose_damage", "?")]
+		"damage_formula_inputs":
+			var unit := str(names.get(data.get("recipient"), data.get("recipient", "")))
+			return "%s · 生命公式 · 剩余精力 %s" % [unit, data.get("remaining_energy", "?")]
+		"damage_calculated":
+			var unit := str(names.get(data.get("recipient"), data.get("recipient", "")))
+			return "%s · 待扣生命 %s" % [unit, data.get("pending_damage", "?")]
+		"power_use_consumed":
+			var holder := str(names.get(data.get("holder"), data.get("holder", "")))
+			var power: Dictionary = data.get("before", {})
+			return "%s · %s · 层数 %s → %s" % [holder, power.get("display_name", power.get("definition", "")),
+				power.get("layers", ""), data.get("after", {}).get("layers", 0)]
+	return fallback
 
 
 static func detail(row: Dictionary, fact: Dictionary) -> String:

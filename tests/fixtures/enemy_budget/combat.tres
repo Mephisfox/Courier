@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="BattleLoadout" format=3 uid="uid://hni2byioylg5"]
 
 [ext_resource type="Script" uid="uid://clqki25p5vspl" path="res://10_Content/Characters/BattleLoadout.gd" id="Loadout"]
+[ext_resource type="Script" uid="uid://ijhn6hgcawjt" path="res://10_Content/Battle/Definitions/Ops/OpDealDamage.gd" id="OpDealDamage"]
 [ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Operation"]
+[ext_resource type="Script" uid="uid://bx624g4mj7hfb" path="res://10_Content/Battle/Definitions/Ops/OpRequestTurn.gd" id="OpRequestTurn"]
 [ext_resource type="Script" uid="uid://uig7nf0efe04" path="res://10_Content/Battle/Definitions/BattleEnemyPolicy.gd" id="Policy"]
 [ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="Power"]
 [ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="Skill"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpDealDamage.gd" id="OpDealDamage"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpRequestTurn.gd" id="OpRequestTurn"]
 
 [sub_resource type="Resource" id="AttackPattern"]
 script = ExtResource("Policy")
@@ -15,8 +15,8 @@ regular_energy_budget = 80
 
 [sub_resource type="Resource" id="NoDamage"]
 script = ExtResource("OpDealDamage")
-target = "action.selected_target"
 power_percent = 0
+target = "action.selected_target"
 
 [sub_resource type="Resource" id="Free"]
 script = ExtResource("Skill")
@@ -33,22 +33,23 @@ energy_cost = 40
 effects = Array[ExtResource("Operation")]([SubResource("NoDamage")])
 
 [sub_resource type="Resource" id="Grant"]
-script = ExtResource("OpRequestTurn")
-target = "event.actor"
 resource_name = "test_budget_grant_turn"
+script = ExtResource("OpRequestTurn")
 timing = "turn_ended"
 scope = "target"
-once_per = "round"
 conditions = Array[Dictionary]([{
 "compare": "eq",
 "left": "event.turn_kind",
 "right": "regular"
 }])
+target = "event.actor"
+once_per = "round"
 
 [sub_resource type="Resource" id="ExtraTurn"]
 script = ExtResource("Power")
 id = "test_budget_extra_turn"
 display_name = "预算追加回合"
+power_type = PackedStringArray()
 operations = Array[ExtResource("Operation")]([SubResource("Grant")])
 
 [resource]

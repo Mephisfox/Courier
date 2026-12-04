@@ -34,8 +34,7 @@ func pay() -> void:
 	payment = Flow_CastPayment.read(run)
 	if payment == null:
 		return
-	var error := Flow_CastPayment.resource_error(run.catalog, run.table, payment.action.actor,
-		payment.action.payment, payment.action.powers)
+	var error := Flow_CastPayment.resource_error(run.table.units[payment.action.actor], payment.action.payment)
 	if not error.is_empty():
 		run.failure = error
 		return
@@ -45,7 +44,7 @@ func pay() -> void:
 			run.failure = "施放充能实付不足"
 			return
 	call_child(FlowManager_EnergyChange.task(run, payment.action.actor, payment.action.actor,
-		payment.energy_delta, "action_start", false), energy_paid)
+		payment.energy_delta, "action_start", FlowManager_EnergyChange.Delivery.BY_PARENT), energy_paid)
 
 
 func energy_paid() -> void:
@@ -73,7 +72,6 @@ func open_finish() -> void:
 
 
 func close_action() -> void:
-	Resolve_ConsumePower.finish_action(run, admitted.action.id)
 	Resolve_ActionPowers.retire(run, admitted.action, "action_finish")
 	run.end_action()
 	if deliver_followups:

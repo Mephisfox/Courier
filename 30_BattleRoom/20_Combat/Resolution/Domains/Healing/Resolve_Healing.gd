@@ -1,24 +1,26 @@
 class_name Resolve_Healing
 extends RefCounted
-## @GenDomain: [30_BattleRoom][Combat][Rule][Rev: 1] Restore HP and attribute the adopted attack uses
-## @GenChain: [Attack, multipliers and current missing HP] -> (round, clamp, adopt and write) -> [RH_ActualHealing]
-## @GenUnit: Return: Actual recovery and adopted instances
-## @Invariant: Authority: Healing formula and HP write | LegalPath: Re-evaluate limited contributions against the actual clamped recovery | Never: Consume the adopted Power before this write
+## @GenDomain: [30_BattleRoom][Combat][Rule][Rev: 2] Restore HP from effective attack and received-healing modifiers
+## @GenChain: [Attack, multipliers and current missing HP] -> (round, clamp and write) -> [RH_ActualHealing]
+## @GenUnit: Return: Actual recovery
+## @Invariant: Authority: Healing formula and HP write | LegalPath: Cap recovery at missing HP | Never: Spend a mounted modifier
+
+static var OPENING: Dictionary = {
+	"event": "healing_received", "target": "power.holder", "combine": "factor",
+	"operations": {"modify_healing_received": {"implementation": OpStat_ModifyHealingReceived, "spending": ["none"]}},
+}
+
 
 static func write(run: BattleCandidate, source: String, recipient: String, power_percent: int,
 		attack: RH_AttackInput) -> RH_ActualHealing:
 	var multipliers := Ctx_ReadPowerContributions.by_layer(
-		Ctx_ReadPowerContributions.at_opening(run, recipient, run.current_action_id(), "healing_received"))
+		Ctx_ReadPowerContributions.at_opening(run, recipient, run.current_action_id(), OPENING))
 	var unit: Dictionary = run.table.units[recipient]
 	var hp: int = unit.hp
 	var missing: int = unit.max_hp - hp
 	var actual := _restored(attack.value, power_percent, multipliers, missing)
-	var adopted: Array[Dictionary] = []
-	for offer: Dictionary in attack.limited_uses:
-		if _restored(offer.attribute_without_instance, power_percent, multipliers, missing) != actual:
-			adopted.append(offer)
 	unit.hp = hp + actual
-	var receipt := RH_ActualHealing.new(source, recipient, hp, unit.hp, adopted)
+	var receipt := RH_ActualHealing.new(source, recipient, hp, unit.hp)
 	run.record("healing", "healing_calculated", receipt.fields().merged({"source": source,
 		"recipient": recipient, "attack": attack.reading, "coefficient_percent": power_percent, "multipliers": multipliers}))
 	return receipt

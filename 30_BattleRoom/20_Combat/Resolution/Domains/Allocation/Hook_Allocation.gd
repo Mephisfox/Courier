@@ -5,7 +5,10 @@ extends RefCounted
 ## @GenUnit: Return: Offers and accepted percentages in attachment order
 ## @Invariant: Authority: Admission at the protection opening | LegalPath: Read current formation and preserve instance identities | Never: Spend any offer
 
-const STAGE := "damage_allocation"
+static var OPENING: Dictionary = {
+	"event": "damage_allocation", "target": "power.source", "combine": "share",
+	"operations": {"share_damage": {"implementation": OpOffer_ShareDamage, "spending": ["none", "adopted"]}},
+}
 
 
 static func read(run: BattleCandidate, damage: DD_HitIdentity) -> Dictionary:
@@ -15,7 +18,7 @@ static func read(run: BattleCandidate, damage: DD_HitIdentity) -> Dictionary:
 	var next_share_index := 2
 	var offers: Array[Dictionary] = []
 	if damage.request.confirms_hit:
-		offers = Ctx_ReadPowerContributions.at_opening(run, damage.request.requested_target, damage.action_id, STAGE)
+		offers = Ctx_ReadPowerContributions.at_opening(run, damage.request.requested_target, damage.action_id, OPENING)
 	for contribution in offers:
 		var share_id := "%s/share/%d" % [damage.id, next_share_index]
 		next_share_index += 1
@@ -23,7 +26,7 @@ static func read(run: BattleCandidate, damage: DD_HitIdentity) -> Dictionary:
 		var reads := {}
 		var reason := _provider_error(table, damage.requested_target_side, contribution, reads)
 		if not reason.is_empty():
-			run.record(STAGE, "damage_share_rejected", damage.request_fields().merged({
+			run.record(OPENING.event, "damage_share_rejected", damage.request_fields().merged({
 				"reason": reason, "share_id": share_id, "recipient": contribution["power_source"],
 				"share_operation_source": origin, "contribution": contribution, "reads": reads}))
 			continue

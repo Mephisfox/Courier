@@ -20,4 +20,5 @@ static func valid(spec: BattleOperationSpec, valid_value: Callable) -> bool:
 
 
 static func issue(run: BattleCandidate, effect: ES_BoundEffect, recipient: String, _flank: bool, _sequence: int) -> EX_Frame:
-	return FlowManager_EnergyChange.task(run, effect.source, recipient, effect.amount, effect.stage)
+	return FlowManager_EnergyChange.task(run, effect.source, recipient, effect.amount, effect.stage,
+		FlowManager_EnergyChange.Delivery.BY_ENERGY_FLOW)

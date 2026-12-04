@@ -1,35 +1,42 @@
 [gd_resource type="Resource" script_class="BattleSkill" format=3 uid="uid://dihw2g2i7sstn"]
 
+[ext_resource type="Script" uid="uid://8s2vm0hckwab" path="res://10_Content/Battle/Definitions/Ops/OpApplyPower.gd" id="OpApplyPower"]
+[ext_resource type="Script" uid="uid://ijhn6hgcawjt" path="res://10_Content/Battle/Definitions/Ops/OpDealDamage.gd" id="OpDealDamage"]
+[ext_resource type="Script" uid="uid://brgdx8qcw4ctk" path="res://10_Content/Battle/Definitions/Ops/OpModifyDamageTaken.gd" id="OpModifyDamageTaken"]
 [ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="PowerDef"]
 [ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="Skill"]
 [ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Spec"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpModifyDamageTaken.gd" id="OpModifyDamageTaken"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpApplyPower.gd" id="OpApplyPower"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpDealDamage.gd" id="OpDealDamage"]
 
 [sub_resource type="Resource" id="Modifier"]
 script = ExtResource("OpModifyDamageTaken")
 percent = 180
-conditions = Array[Dictionary]([{"compare":"eq","left":"power.source","right":"event.source"}])
+timing = "damage_mitigation"
+conditions = Array[Dictionary]([{
+"compare": "eq",
+"left": "power.source",
+"right": "event.source"
+}])
+target = "power.holder"
 
 [sub_resource type="Resource" id="Power"]
 script = ExtResource("PowerDef")
 id = "test_action_vulnerability"
 display_name = "本次行动易伤"
+power_type = PackedStringArray()
 ownership = "action"
 operations = Array[ExtResource("Spec")]([SubResource("Modifier")])
 
 [sub_resource type="Resource" id="Mount"]
 script = ExtResource("OpApplyPower")
-target = "action.selected_target"
 cast_placement = "before"
 power = SubResource("Power")
+target = "action.selected_target"
 
 [sub_resource type="Resource" id="Damage"]
 script = ExtResource("OpDealDamage")
+power_percent = 30
 target = "action.selected_target"
 segments = 2
-power_percent = 30
 
 [resource]
 script = ExtResource("Skill")

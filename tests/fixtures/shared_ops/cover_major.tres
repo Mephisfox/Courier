@@ -1,17 +1,19 @@
-[gd_resource type="Resource" script_class="BattleLoadout" format=3]
+[gd_resource type="Resource" script_class="BattleLoadout" format=3 uid="uid://biggupg4s8giw"]
 
-[ext_resource type="Script" path="res://10_Content/Characters/BattleLoadout.gd" id="Loadout"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="Power"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="Skill"]
-[ext_resource type="Resource" path="res://tests/fixtures/shared_ops/wave.tres" id="Wave"]
+[ext_resource type="Script" uid="uid://8s2vm0hckwab" path="res://10_Content/Battle/Definitions/Ops/OpApplyPower.gd" id="ApplyPower"]
+[ext_resource type="Script" uid="uid://clqki25p5vspl" path="res://10_Content/Characters/BattleLoadout.gd" id="Loadout"]
+[ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Op"]
 [ext_resource type="Resource" path="res://tests/fixtures/shared_ops/panel.tres" id="Panel"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Op"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpShareDamage.gd" id="ShareDamage"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpApplyPower.gd" id="ApplyPower"]
+[ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="Power"]
+[ext_resource type="Script" uid="uid://j0svx4ecnqk6" path="res://10_Content/Battle/Definitions/Ops/OpShareDamage.gd" id="ShareDamage"]
+[ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="Skill"]
+[ext_resource type="Resource" path="res://tests/fixtures/shared_ops/wave.tres" id="Wave"]
 
 [sub_resource type="Resource" id="Offer"]
 script = ExtResource("ShareDamage")
 percent = 100
+timing = "damage_allocation"
+target = "power.source"
 spend_when = "adopted"
 spend_layers = 1
 
@@ -19,20 +21,26 @@ spend_layers = 1
 script = ExtResource("Power")
 id = "cover_major"
 display_name = "100% 援护"
+power_type = PackedStringArray()
 per_source = true
 operations = Array[ExtResource("Op")]([SubResource("Offer")])
 
 [sub_resource type="Resource" id="Install"]
 script = ExtResource("ApplyPower")
-timing = "hit_confirmed"
-target = "event.requested_target"
-conditions = Array[Dictionary]([{"left": "event.requested_target", "compare": "eq", "right": "e:left"}])
 power = SubResource("Cover")
+timing = "hit_confirmed"
+conditions = Array[Dictionary]([{
+"compare": "eq",
+"left": "event.requested_target",
+"right": "e:left"
+}])
+target = "event.requested_target"
 
 [sub_resource type="Resource" id="Grant"]
 script = ExtResource("Power")
 id = "cover_major_grant"
 display_name = "受击时施加援护"
+power_type = PackedStringArray()
 operations = Array[ExtResource("Op")]([SubResource("Install")])
 
 [resource]

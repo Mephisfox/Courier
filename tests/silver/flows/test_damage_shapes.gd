@@ -4,7 +4,7 @@ extends GutTest
 ## @GenUnit: Return: Recipients and RNG state for splash and bounce
 ## @Invariant: Authority: Shape sampling and rollback observations | LegalPath: Run through the action effect and damage pipeline | Never: Mutate production resources or World saves
 ## @TestTier: silver
-## @TestBasis: Battle 目标与站位治理方案.md
+## @TestBasis: 战斗玩法讨论记录.md#目标与站位
 
 const Fixture := preload("res://tests/support/battle_test_content.gd")
 const DEFAULTS := "res://10_Content/NewGame/defaults.tres"

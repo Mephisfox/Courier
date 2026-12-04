@@ -7,20 +7,13 @@ extends RefCounted
 
 
 static func at_opening(run: BattleCandidate, holder: String, action_id: String,
-		opening: String, fact: Dictionary = {}) -> Array[Dictionary]:
-	var action_powers: Dictionary = {}
-	if run.action != null and run.action.id == action_id:
-		action_powers = run.action.powers
-	return Ctx_ReadPowerContributions.for_holder(run.catalog, run.table, holder, opening, not action_id.is_empty(), action_powers, fact)
-
-
-static func for_holder(catalog: BattleCatalog, table: Dictionary, holder: String, opening: String, has_action: bool,
-		action_powers: Dictionary = {}, fact: Dictionary = {}) -> Array[Dictionary]:
+		opening: Dictionary, fact: Dictionary = {}) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
-	var unit: Dictionary = table["units"].get(holder, {})
+	var unit: Dictionary = run.table.units.get(holder, {})
 	if not unit.is_empty():
-		_append(rows, catalog, table, unit["powers"], holder, opening, has_action, fact)
-		_append(rows, catalog, table, action_powers, holder, opening, has_action, fact)
+		_append(rows, run.catalog, run.table, unit.powers, holder, opening, fact)
+		if run.action != null and run.action.id == action_id:
+			_append(rows, run.catalog, run.table, run.action.powers, holder, opening, fact)
 	return rows
 
 
@@ -35,7 +28,7 @@ static func by_layer(instances: Array[Dictionary]) -> Array[Dictionary]:
 
 
 static func _append(rows: Array[Dictionary], catalog: BattleCatalog, table: Dictionary, powers: Dictionary,
-		holder: String, opening: String, has_action: bool, fact: Dictionary) -> void:
+		holder: String, opening: Dictionary, fact: Dictionary) -> void:
 	for key: String in powers:
 		var instance: Dictionary = powers[key]
 		if instance.holder != holder or instance.layers <= 0:
@@ -45,23 +38,16 @@ static func _append(rows: Array[Dictionary], catalog: BattleCatalog, table: Dict
 			continue
 		for slot in definition.operations.size():
 			var spec := definition.operations[slot]
-			if spec.timing != opening or spec.spend_layers > int(instance.layers):
+			if spec.timing != opening.event or spec.spend_layers > int(instance.layers):
 				continue
-			var implementation := Ctx_OpOpenings.binding(opening, spec.op)
+			var implementation: Script = opening.operations.get(spec.op, {}).get("implementation")
 			if implementation == null:
 				continue
-			var scope := "none"
-			if spec.spend_when == "damage_adopted":
-				scope = "damage"
-			elif spec.spend_when == "action_adopted":
-				if not has_action:
-					continue
-				scope = "action"
 			var reads: Array[Dictionary] = []
 			if not _conditions_pass(spec.conditions, table, holder, instance, reads, fact):
 				continue
-			rows.append({"operation": spec.op, "opening": opening, "operation_slot": slot, "value": implementation.contribution(spec),
-				"use_scope": scope, "spend_layers": spec.spend_layers, "holder": holder, "power_key": key,
+			rows.append({"operation": spec.op, "opening": opening.event, "operation_slot": slot, "value": implementation.contribution(spec),
+				"spend_layers": spec.spend_layers, "holder": holder, "power_key": key,
 				"power_instance_id": instance.instance_id, "power_source": instance.source,
 				"power_definition": definition.id, "power_ownership": instance.ownership,
 				"layers": instance.layers, "conditions": reads})

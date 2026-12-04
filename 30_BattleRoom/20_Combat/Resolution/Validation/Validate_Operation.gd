@@ -11,21 +11,24 @@ const IDENTITIES := ["none", "cycle", "round", "turn", "action", "damage"]
 static func error(spec: BattleOperationSpec, power: BattlePowerDefinition = null) -> String:
 	if spec == null:
 		return "空 Op 配置"
-	var implementation := Ctx_OpOpenings.binding(spec.timing, spec.op)
-	if implementation == null:
+	var binding := Ctx_OpOpenings.binding(spec.timing, spec.op)
+	if binding.is_empty():
 		return "时点 %s 没有接入动词 %s" % [spec.timing, spec.op]
 	if spec.target not in Ctx_OpOpenings.targets(spec.timing):
 		return "时点 %s 没有目标 %s" % [spec.timing, spec.target]
+	if spec.spend_when not in binding.spending:
+		return "%s 的 spend_when 不能为 %s，可选 %s" % [spec.timing, spec.spend_when, ", ".join(binding.spending)]
 	if power == null:
-		if spec.timing != "on_cast" or spec.scope != "field" or not spec.conditions.is_empty() or spec.once_per != "none" or spec.spend_when != "none" or spec.spend_layers != 0:
+		if spec.timing != "on_cast" or spec.scope != "field" or not spec.conditions.is_empty() or spec.once_per != "none" or spec.spend_layers != 0:
 			return "Skill 的施放配置或触发耗用无效"
-		return _effect_error(spec, implementation, [])
+		return _effect_error(spec, binding.implementation, [])
 	if spec.timing == "on_cast":
 		return "Power 需要一个实际开放的条件或公式时点"
 	if spec.spend_layers < 0 or (spec.spend_when == "none") != (spec.spend_layers == 0) or spec.spend_layers > power.max_layers:
 		return "耗层无效"
-	if Ctx_OpOpenings.formula(spec.timing) != null:
-		return _formula_error(spec, implementation, power)
+	var formula: Dictionary = Ctx_OpOpenings.FORMULAS.get(spec.timing, {})
+	if not formula.is_empty():
+		return _formula_error(spec, binding.implementation, power, formula)
 	var point := Ctx_FactContractIndex.get_contract(spec.timing)
 	if spec.scope not in Ctx_FactContractIndex.scopes(point):
 		return "时点 %s 没有开放范围 %s" % [spec.timing, spec.scope]
@@ -33,12 +36,12 @@ static func error(spec: BattleOperationSpec, power: BattlePowerDefinition = null
 		return "时点没有所选的来源或目标"
 	if spec.once_per not in IDENTITIES or spec.once_per != "none" and not Ctx_FactContractIndex.provides_identity(point, spec.once_per):
 		return "时点缺少限次身份 %s" % spec.once_per
-	if spec.spend_when not in ["none", "triggered"] or spec.scope == "expired_instance" and (power.duration_clock == "battle" or spec.spend_layers > 0):
+	if spec.scope == "expired_instance" and power.duration_clock == "battle":
 		return "响应期限或耗层无效"
 	var linked := spec.linked_resource() as BattlePowerDefinition
 	if linked != null and linked.ownership == "action" and not Ctx_FactContractIndex.provides_identity(point, "action"):
 		return "挂载 Action Power 缺少行动上下文"
-	return _effect_error(spec, implementation, point.fields)
+	return _effect_error(spec, binding.implementation, point.fields)
 
 
 static func _effect_error(spec: BattleOperationSpec, implementation: Script, fields: Array) -> String:
@@ -55,11 +58,10 @@ static func _effect_error(spec: BattleOperationSpec, implementation: Script, fie
 	return "" if implementation.valid(spec, func(value): return Ctx_ConditionEvaluator.value_is_valid(value, fields)) else "动词参数无效"
 
 
-static func _formula_error(spec: BattleOperationSpec, implementation: Script, power: BattlePowerDefinition) -> String:
-	var point: Dictionary = implementation.OPENING
+static func _formula_error(spec: BattleOperationSpec, implementation: Script, power: BattlePowerDefinition, point: Dictionary) -> String:
 	if spec.scope != "field" or spec.once_per != "none" or spec.segments != 1 or spec.distribution != BattleOperationSpec.Distribution.NONE or spec.bounce_count != 0:
 		return "公式范围、限次或分发无效"
-	if spec.spend_when not in point.spending or power.ownership == "action" and (spec.spend_layers > 0 or point.combine == "share"):
+	if power.ownership == "action" and (spec.spend_layers > 0 or point.combine == "share"):
 		return "公式耗用或归属无效"
 	if not _conditions_valid(spec, point.get("fields", [])):
 		return "公式条件引用了该读点不提供的字段"
@@ -94,13 +96,12 @@ static func order_error(specs: Array[BattleOperationSpec], cast: bool) -> String
 
 
 static func _unresolved(first: BattleOperationSpec, second: BattleOperationSpec) -> String:
-	var provider := Ctx_OpOpenings.formula(second.timing)
-	if provider != null:
-		var combine: String = provider.OPENING.combine
-		if combine == "share":
+	var formula: Dictionary = Ctx_OpOpenings.FORMULAS.get(second.timing, {})
+	if not formula.is_empty():
+		if formula.combine == "share":
 			return "同一实例的两份提议缺少采纳和耗层裁决"
-		if combine == "damage_factor":
-			return provider.order_error(first, second)
+		if formula.combine == "damage_factor":
+			return Hook_DamageTaken.order_error(first, second)
 		return ""
 	if first.describe() == second.describe():
 		return ""
@@ -114,14 +115,14 @@ static func starting_powers_error(catalog: BattleCatalog, unit: BattleUnitDefini
 	for power_id: String in unit.starting_powers:
 		var power := catalog.power(power_id)
 		for slot in power.operations.size():
-			var modifier := power.operations[slot] as OpModifyDamageTaken
-			if modifier == null:
+			var modifier := power.operations[slot]
+			if modifier.timing != Hook_DamageTaken.MITIGATION.event:
 				continue
 			for prior in mounted:
-				var previous := prior.spec as OpModifyDamageTaken
+				var previous: BattleOperationSpec = prior.spec
 				if _exclusive(previous, modifier):
 					continue
-				var conflict := OpStat_ModifyDamageTaken.order_error(previous, modifier)
+				var conflict := Hook_DamageTaken.order_error(previous, modifier)
 				if not conflict.is_empty():
 					return "%s 已装配的 %s[%d] / %s[%d]：%s" % [unit.id, prior.power, prior.slot + 1, power_id, slot + 1, conflict]
 			mounted.append({"power": power_id, "slot": slot, "spec": modifier})

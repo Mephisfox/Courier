@@ -33,3 +33,7 @@ static func provides_identity(contract: Dictionary, identity: String) -> bool:
 
 static func scopes(contract: Dictionary) -> Array:
 	return contract.get("scopes", ["source", "target", "field", "field_and_reserve"])
+
+
+static func spending(contract: Dictionary) -> PackedStringArray:
+	return PackedStringArray(contract.get("spending", ["none", "triggered"]))

@@ -17,6 +17,7 @@ static func build(party: Array, table_id: String, catalog: BattleCatalog,
 static func from_validated(party: Array, table_id: String, catalog: BattleCatalog, modifiers: Dictionary) -> Dictionary:
 	var encounter := catalog.encounter
 	var allies: Array[String] = []
+	var reserve := ""
 	var enemies: Array[String] = []
 	var units := {}
 	for index in party.size():
@@ -25,6 +26,8 @@ static func from_validated(party: Array, table_id: String, catalog: BattleCatalo
 		units[id] = BattleUnitState.create(id, definition)
 		if index < 4:
 			allies.append(id)
+		else:
+			reserve = id
 	for enemy in encounter.enemy_seats:
 		var id := "e:" + enemy.id
 		var definition := catalog.unit(enemy.id)
@@ -40,7 +43,7 @@ static func from_validated(party: Array, table_id: String, catalog: BattleCatalo
 	rng.seed = encounter.seed_value
 	var state := {
 		"table_id": table_id, "step": 0, "winner": "", "allies": allies, "enemies": enemies,
-		"units": units, "reserve": "a:" + String(party[4]),
+		"units": units, "reserve": reserve,
 		"rng": rng.state, "encounter": encounter.id,
 		"modifiers": modifiers.duplicate(true),
 	}

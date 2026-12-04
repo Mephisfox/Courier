@@ -1,13 +1,13 @@
-[gd_resource type="Resource" script_class="BattleSkill" format=3]
+[gd_resource type="Resource" script_class="BattleSkill" format=3 uid="uid://bf67dumxvdvpn"]
 
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Op"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpChangeCharge.gd" id="Charge"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="Skill"]
+[ext_resource type="Script" uid="uid://bse0e8yy68qqx" path="res://10_Content/Battle/Definitions/Ops/OpChangeCharge.gd" id="Charge"]
+[ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Op"]
+[ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="Skill"]
 
 [sub_resource type="Resource" id="ChargeTarget"]
 script = ExtResource("Charge")
-target = "action.selected_target"
 amount = 2
+target = "action.selected_target"
 
 [resource]
 script = ExtResource("Skill")

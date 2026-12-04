@@ -34,7 +34,8 @@ func _recover() -> void:
 		advance(_follow_ups)
 		return
 	var actor: String = boundary.fields.actor
-	call_child(FlowManager_EnergyChange.task(run, actor, actor, amount, boundary.contract.stage), _record_recovery)
+	call_child(FlowManager_EnergyChange.task(run, actor, actor, amount, boundary.contract.stage,
+		FlowManager_EnergyChange.Delivery.BY_ENERGY_FLOW), _record_recovery)
 
 
 func _record_recovery() -> void:

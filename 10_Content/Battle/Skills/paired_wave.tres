@@ -1,16 +1,14 @@
 [gd_resource type="Resource" script_class="BattleSkill" format=3 uid="uid://me070khy7ij4"]
 
 [ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Op"]
+[ext_resource type="Script" uid="uid://ijhn6hgcawjt" path="res://10_Content/Battle/Definitions/Ops/OpDealDamage.gd" id="OpDealDamage"]
 [ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="Skill"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpDealDamage.gd" id="OpDealDamage"]
 
 [sub_resource type="Resource" id="Wave"]
 script = ExtResource("OpDealDamage")
 target = "action.selected_target"
 segments = 2
 distribution = 2
-pose_damage = 0
-power_percent = 100
 
 [resource]
 script = ExtResource("Skill")

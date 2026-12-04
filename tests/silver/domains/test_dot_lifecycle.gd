@@ -4,7 +4,7 @@ extends GutTest
 ## @GenUnit: Return: Assertions for per-source layers, expiry and refresh protection
 ## @Invariant: Authority: Power lifetime regressions | LegalPath: Use the normal catalog, Prepare stage and damage pipeline | Never: Mutate shared Content or World saves
 ## @TestTier: silver
-## @TestBasis: BattleRoom Resolution 完整重写计划.md
+## @TestBasis: 战斗玩法讨论记录.md#power
 
 const Fixture := preload("res://tests/support/battle_test_content.gd")
 const DEFAULTS := "res://10_Content/NewGame/defaults.tres"

@@ -4,7 +4,7 @@ extends GutTest
 ## @GenUnit: Return: Measured ablations and ordering regressions
 ## @Invariant: Authority: Expected combat results | LegalPath: Exercise production stages and catalog admission | Never: Implement a second formula
 ## @TestTier: silver
-## @TestBasis: BattleRoom Resolution 完整重写计划.md
+## @TestBasis: 30_BattleRoom/20_Combat/Resolution/README.md#加一条-op
 
 const F := preload("res://tests/support/battle_test_content.gd")
 const PANEL := preload("res://tests/fixtures/shared_ops/panel.tres")
@@ -13,9 +13,70 @@ const CHARM := preload("res://10_Content/Battle/Powers/return_breath.tres")
 const COVER := preload("res://10_Content/Battle/Powers/guard_cover.tres")
 const CHARGE_SKILL := preload("res://tests/fixtures/shared_ops/charge_skill.tres")
 const CHARGE_POWER := preload("res://tests/fixtures/shared_ops/charge_power.tres")
-const ENERGY_VETO := preload("res://tests/fixtures/shared_ops/nullify_energy.tres")
 const HOLDER := "a:striker"
 const ENEMY := "e:boss"
+
+
+class FlatAttackBonus extends BattleOperationSpec:
+	func _init() -> void:
+		super("fixture_flat_attack", "read_attack")
+
+
+class FlatAttackContribution:
+	static func valid(spec: BattleOperationSpec, _valid_value: Callable) -> bool:
+		return spec is FlatAttackBonus
+
+	static func contribution(_spec: BattleOperationSpec) -> int:
+		return 7
+
+
+func _inspector_choices(spec: BattleOperationSpec, field: String) -> PackedStringArray:
+	for property: Dictionary in spec.get_property_list():
+		if property.name == field and property.hint == PROPERTY_HINT_ENUM:
+			return String(property.hint_string).split(",", false)
+	return PackedStringArray()
+
+
+func test_formula_spending_matches_inspector_and_catalog() -> void:
+	var entry := _room()
+	var panel := PANEL.duplicate(true) as BattlePowerDefinition
+	var attack := panel.operations[0] as OpModifyAttack
+	entry.catalog.add_power(panel)
+	assert_eq(_inspector_choices(attack, "spend_when"), PackedStringArray(["none"]))
+	assert_eq(_inspector_choices(COVER.operations[0], "spend_when"), PackedStringArray(["none", "adopted"]))
+	assert_eq(_inspector_choices(CHARM.operations[0], "spend_when"), PackedStringArray(["none", "triggered"]))
+	assert_eq(entry.catalog.validation_error(), "")
+	attack.spend_when = "triggered"
+	attack.spend_layers = 1
+	var error := entry.catalog.validation_error()
+	for detail: String in [panel.id, "modify_attack", "read_attack", "spend_when", "triggered"]:
+		assert_true(detail in error, error)
+
+
+func test_two_verbs_at_read_attack_in_either_registration_order() -> void:
+	var regular: Dictionary = Resolve_Attack.OPENING.operations
+	var extra := {"fixture_flat_attack": {"implementation": FlatAttackContribution, "spending": ["none"]}}
+	var entry := _room()
+	var run := F.candidate(entry.initial, entry.catalog)
+	var regular_bonus := OpModifyAttack.new()
+	regular_bonus.bonus = 10
+	var power := BattlePowerDefinition.new()
+	power.id = "two_attack_verbs"
+	power.display_name = power.id
+	power.operations = [regular_bonus, FlatAttackBonus.new()]
+	F.mount(run, HOLDER, HOLDER, power)
+	run.table.units[HOLDER].base_attack = 50
+	for bindings: Dictionary in [regular.merged(extra), extra.merged(regular)]:
+		Resolve_Attack.OPENING.operations = bindings
+		for spec in power.operations:
+			assert_eq(_inspector_choices(spec, "timing"), PackedStringArray(["read_attack"]))
+			assert_eq(_inspector_choices(spec, "spend_when"), PackedStringArray(["none"]))
+		assert_eq(entry.catalog.validation_error(), "")
+		var attack := Resolve_Attack.for_heal(run, HOLDER)
+		assert_eq(attack.value, 67)
+		assert_eq(attack.reading.contributions.map(func(row): return [row.operation, row.value]),
+			[["modify_attack", 10], ["fixture_flat_attack", 7]])
+	Resolve_Attack.OPENING.operations = regular
 
 
 func _room() -> BattleEntry:
@@ -214,64 +275,79 @@ func test_charge_skill_and_loss_response_share_signed_and_bounded_writes() -> vo
 			assert_eq(update.state.units[ENEMY].charge, expected, "Power charge")
 
 
-func test_veto_denies_paid_cast_preserves_free_cast_and_blocks_signed_debits_and_recovery() -> void:
+func test_insufficient_energy_rejects_paid_cast_and_allows_free_cast() -> void:
 	var entry := _room()
-	F.give_power(entry.catalog, entry.catalog.unit("medic"), ENERGY_VETO)
-	assert_eq(entry.catalog.validation_error(), "")
+	var medic := "a:medic"
+	var costly := entry.catalog.unit("medic").equipped_skill("skill_2")
+	var free := entry.catalog.unit("medic").equipped_skill("skill_1")
+	entry.initial.units[medic].energy = 0
 	var session := BattleSession.new(entry.initial, entry.catalog)
 	var opening := session.begin()
 	assert_eq(opening.error, "")
-	var medic := "a:medic"
-	var costly := entry.catalog.unit("medic").equipped_skill("skill_2")
-	assert_eq(costly.energy_cost, 20)
-	assert_true(opening.state.units[medic].energy >= 20)
+	assert_true(opening.state.units[medic].energy < costly.energy_cost)
 	assert_true(opening.player_options[medic].skill_2.targets.is_empty())
 	var checkpoint := session.checkpoint()
 	var submitted := session.submit(BattleIntent.action(session.current_opportunity(), medic, costly.id, medic))
 	assert_ne(submitted.error, "")
 	assert_eq(session.checkpoint(), checkpoint)
 	assert_true(submitted.facts.is_empty())
-	var free := entry.catalog.unit("medic").equipped_skill("skill_1")
 	assert_eq(free.energy_cost, 0)
 	assert_true(ENEMY in opening.player_options[medic].skill_1.targets)
 	assert_eq(session.submit(BattleIntent.action(session.current_opportunity(), medic, free.id, ENEMY)).error, "")
 
+
+func test_loss_response_keeps_its_action_use_until_it_has_a_unit_target() -> void:
+	var entry := _room()
 	var run := F.candidate(entry.initial, entry.catalog)
+	var power := CHARM.duplicate(true) as BattlePowerDefinition
+	power.id = "recover_loss_recipient"
+	power.initial_layers = 2
+	power.operations[0].scope = "field"
+	power.operations[0].target = "event.recipient"
+	var mount := F.mount(run, HOLDER, HOLDER, power)
+	assert_eq(entry.catalog.validation_error(), "")
 	var holder: Dictionary = run.table.units[HOLDER]
-	holder.merge({"energy": 10, "hp": 300, "max_hp": 300, "charge": 0}, true)
-	F.mount(run, HOLDER, HOLDER, ENERGY_VETO)
-	var charm := CHARM.duplicate(true) as BattlePowerDefinition
-	charm.initial_layers = 1
-	var mount := F.mount(run, HOLDER, HOLDER, charm)
-	assert_eq(F.change_energy(run, HOLDER, HOLDER, 7).actual, 0)
-	assert_eq(F.change_energy(run, HOLDER, HOLDER, -7).actual, 0)
-	run.begin_action({"kind": "enemy", "actor": ENEMY, "selected_target": HOLDER, "skill": "probe"})
-	F.damage(run, DD_Request.new(ENEMY, HOLDER, 100, 4))
-	assert_true(holder.hp < 300)
-	assert_false(holder.powers.has(mount.key), "last-layer loss response was claimed")
-	assert_eq(holder.energy, 10, "damage debit and recovery both denied")
-	assert_eq(holder.charge, 0, "denied writes grant no charge")
-	var marked := run.input_record.trace.filter(func(row): return row.kind == "power_trigger_marked" and row.details.operation == "change_energy")
-	assert_eq(marked.size(), 1)
-	var attempts := run.input_record.trace.filter(func(row):
-		return row.kind == "operation" and row.operation_source.get("power_id") == charm.id)
-	assert_eq(attempts.size(), 1, "the retired instance still submitted its final Op")
-	if attempts.size() == 1:
-		assert_eq(attempts[0].details.arguments.amount, 4)
-		assert_eq(attempts[0].details.visits.map(func(write): return [write.requested, write.actual]), [[4, 0]])
-	run.end_action()
-	BattleRoundState.begin_round(run.table)
-	BattleTurnState.schedule_regular(run.table, HOLDER)
-	BattleTurnState.activate_actor(run.table, HOLDER)
-	Progress_Turn.open(run)
-	Progress_Turn.finish(run, "test")
+	holder.merge({"hp": 100, "energy": 0, "base_defense": 0}, true)
+	var guard: Dictionary = run.table.units["a:guard"]
+	guard.merge({"hp": 1, "energy": 0, "base_defense": 0}, true)
+	run.table.units[ENEMY].base_attack = 10
+	run.begin_action({"kind": "enemy", "actor": ENEMY, "selected_target": "a:guard", "skill": "probe"})
+
+	F.damage(run, DD_Request.new(ENEMY, "a:guard", 100, 0))
+	assert_eq(guard.hp, 0)
+	assert_eq(holder.powers[mount.key].layers, 2)
+	assert_true(run.action.claimed_operations.is_empty())
+	assert_true(holder.powers[mount.key].triggers.is_empty())
+	var rejected := run.input_record.trace.filter(func(row):
+		return row.kind == "reaction_ineligible" and row.details.get("power_id") == power.id)
+	assert_true(rejected.any(func(row): return row.details.reason == "target_unavailable"))
+
+	for hit in 2:
+		F.damage(run, DD_Request.new(ENEMY, HOLDER, 100, 0))
+		assert_eq(holder.energy, 4)
+		assert_eq(holder.powers[mount.key].layers, 1)
 	assert_eq(run.failure, "")
-	var at_finish := run.input_record.trace.filter(func(row): return row.kind == "turn_energy_recovery")
-	assert_eq(at_finish.size(), 1)
-	if at_finish.size() == 1:
-		assert_true(at_finish[0].details.energy_write.requested > 0)
-		assert_eq(at_finish[0].details.energy_write.actual, 0)
-	assert_eq([holder.energy, holder.charge], [10, 0])
+
+
+func test_group_response_accepts_survivors_on_a_defeated_recipients_side() -> void:
+	var entry := _room()
+	var run := F.candidate(entry.initial, entry.catalog)
+	var power := CHARM.duplicate(true) as BattlePowerDefinition
+	power.id = "recover_loss_recipient_group"
+	power.operations[0].scope = "field"
+	power.operations[0].target = "event.recipient"
+	power.operations[0].distribution = BattleOperationSpec.Distribution.GROUP
+	var mount := F.mount(run, HOLDER, HOLDER, power)
+	assert_eq(entry.catalog.validation_error(), "")
+	run.table.units[HOLDER].energy = 0
+	run.table.units["a:guard"].merge({"hp": 1, "energy": 0, "base_defense": 0}, true)
+	run.table.units[ENEMY].base_attack = 10
+	run.begin_action({"kind": "enemy", "actor": ENEMY, "selected_target": "a:guard", "skill": "probe"})
+	F.damage(run, DD_Request.new(ENEMY, "a:guard", 100, 0))
+	assert_eq(run.table.units["a:guard"].hp, 0)
+	assert_eq(run.table.units[HOLDER].energy, 4)
+	assert_eq(run.table.units[HOLDER].powers[mount.key].layers, 2)
+	assert_eq(run.failure, "")
 
 
 func test_full_energy_still_claims_and_spends_the_last_recovery_layer() -> void:
@@ -294,6 +370,19 @@ func test_full_energy_still_claims_and_spends_the_last_recovery_layer() -> void:
 		assert_eq(attempts[0].details.visits.map(func(write): return [write.requested, write.actual]), [[4, 0]])
 	assert_false(unit.powers.has(mount.key))
 	assert_eq(unit.charge, 0)
+
+	# Reinstall after the last layer was spent. The current Action has already used this Op.
+	F.mount(run, HOLDER, HOLDER, charm)
+	unit.energy = 0
+	F.damage(run, DD_Request.new(ENEMY, HOLDER, 100, 0))
+	assert_eq(unit.energy, 0)
+	assert_eq(unit.powers.get(mount.key, {}).get("layers"), 1)
+	run.end_action()
+	run.begin_action({"kind": "enemy", "actor": ENEMY, "selected_target": HOLDER, "skill": "probe"})
+	F.damage(run, DD_Request.new(ENEMY, HOLDER, 100, 0))
+	assert_eq(unit.energy, 4)
+	assert_false(unit.powers.has(mount.key))
+	assert_eq(run.failure, "")
 
 
 func test_damage_multipliers_require_a_known_factor_group_for_order_sensitive_pairs() -> void:

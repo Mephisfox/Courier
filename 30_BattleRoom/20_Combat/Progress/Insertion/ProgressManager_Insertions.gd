@@ -46,14 +46,16 @@ func _admit_ultimate(context: BattleCandidate, request: Dictionary, target_draw:
 
 
 func admit_ready_counters(context: BattleCandidate, offered_in_gap: Array[String]) -> void:
-	var started_in_gap: bool = context.table.playback_id.is_empty()
-	_offer_ready(context, offered_in_gap)
-	# An immediate cast may make more counters ready for its newly opened playback.
-	if started_in_gap and not context.table.playback_id.is_empty() and context.failure.is_empty():
-		_offer_ready(context, offered_in_gap)
+	if context.table.playback_id.is_empty():
+		_offer_ready_counters(context, offered_in_gap)
+		if not context.failure.is_empty() or context.table.playback_id.is_empty():
+			return
+
+	# Offer reservations in the active playback, including counters readied by an immediate cast.
+	_offer_ready_counters(context, offered_in_gap)
 
 
-func _offer_ready(context: BattleCandidate, offered_in_gap: Array[String]) -> void:
+func _offer_ready_counters(context: BattleCandidate, offered_in_gap: Array[String]) -> void:
 	var table := context.table
 	if BattleFormation.living(table, "ally").is_empty() or BattleFormation.living(table, "enemy").is_empty():
 		return

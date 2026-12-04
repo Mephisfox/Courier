@@ -1,26 +1,26 @@
-[gd_resource type="Resource" script_class="BattleSkill" format=3]
+[gd_resource type="Resource" script_class="BattleSkill" format=3 uid="uid://ckymrcsjsty84"]
 
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Op"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="Skill"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpDealDamage.gd" id="DealDamage"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpRestoreHealth.gd" id="RestoreHealth"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpChangeEnergy.gd" id="ChangeEnergy"]
-
-[sub_resource type="Resource" id="Hit"]
-script = ExtResource("DealDamage")
-target = "action.selected_target"
-distribution = 2
-power_percent = 50
-
-[sub_resource type="Resource" id="Recovery"]
-script = ExtResource("ChangeEnergy")
-target = "action.actor"
-amount = 4
+[ext_resource type="Script" uid="uid://cjegtfqxcxu43" path="res://10_Content/Battle/Definitions/Ops/OpChangeEnergy.gd" id="ChangeEnergy"]
+[ext_resource type="Script" uid="uid://ijhn6hgcawjt" path="res://10_Content/Battle/Definitions/Ops/OpDealDamage.gd" id="DealDamage"]
+[ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Op"]
+[ext_resource type="Script" uid="uid://d2k1f1e1l0b1d" path="res://10_Content/Battle/Definitions/Ops/OpRestoreHealth.gd" id="RestoreHealth"]
+[ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="Skill"]
 
 [sub_resource type="Resource" id="Heal"]
 script = ExtResource("RestoreHealth")
-target = "action.actor"
 power_percent = 20
+target = "action.actor"
+
+[sub_resource type="Resource" id="Recovery"]
+script = ExtResource("ChangeEnergy")
+amount = 4
+target = "action.actor"
+
+[sub_resource type="Resource" id="Hit"]
+script = ExtResource("DealDamage")
+power_percent = 50
+target = "action.selected_target"
+distribution = 2
 
 [resource]
 script = ExtResource("Skill")

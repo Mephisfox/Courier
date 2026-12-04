@@ -1,7 +1,7 @@
 class_name BattleCandidate
 extends RefCounted
-## @GenDomain: [30_BattleRoom][Combat][Transaction][Rev: 19] Isolate one attempt, its domain writes and causal identities
-## @GenChain: [Committed table and admitted input] -> (bind causal identities and record facts inside this candidate) -> [Isolated settlement and evidence]
+## @GenDomain: [30_BattleRoom][Combat][Transaction][Rev: 20] Isolate one attempt, its domain writes and causal identities
+## @GenChain: [Committed table and admitted input] -> (bind causal identities, record facts and stamp the active execution frame on trace rows) -> [Isolated settlement and evidence]
 ## @GenUnit: Return: Candidate and ordered records tied to one attempt
 ## @Invariant: Authority: Correlation IDs during an attempt | LegalPath: Capture reads and results at the producing operation | Never: Infer execution identity from the final table
 
@@ -181,12 +181,12 @@ func _admit(cause_id: String) -> bool:
 
 
 func record(stage: String, kind: String, details: Dictionary = {}, dimension: String = "logic", fact_sequence := 0) -> void:
-	input_record.append_trace(_execution_context(details), stage, kind, details, dimension, fact_sequence)
+	input_record.append_trace(_execution_context(details).merged(execution.trace_context()), stage, kind, details, dimension, fact_sequence)
 
 
 func add_fact(fact: Dictionary, stage: String = "", event_details: Dictionary = {}) -> Dictionary:
 	var fact_stage := _event_stage if stage.is_empty() else stage
-	return input_record.append_fact(_execution_context(fact), fact, fact_stage, event_details)
+	return input_record.append_fact(_execution_context(fact), fact, fact_stage, event_details, execution.trace_context())
 
 
 func _execution_context(details: Dictionary) -> Dictionary:

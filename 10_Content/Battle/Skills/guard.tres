@@ -1,20 +1,20 @@
 [gd_resource type="Resource" script_class="BattleSkill" format=3 uid="uid://bpx7menp7dltw"]
 
 [ext_resource type="Resource" uid="uid://bsk0ovar2uwg4" path="res://10_Content/Battle/Powers/guard_cover.tres" id="GuardPower"]
+[ext_resource type="Script" uid="uid://8s2vm0hckwab" path="res://10_Content/Battle/Definitions/Ops/OpApplyPower.gd" id="OpApplyPower"]
+[ext_resource type="Script" uid="uid://cjegtfqxcxu43" path="res://10_Content/Battle/Definitions/Ops/OpChangeEnergy.gd" id="OpChangeEnergy"]
 [ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="OpSpec"]
 [ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillDef"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpChangeEnergy.gd" id="OpChangeEnergy"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpApplyPower.gd" id="OpApplyPower"]
 
 [sub_resource type="Resource" id="Op_1"]
 script = ExtResource("OpChangeEnergy")
-target = "action.actor"
 amount = 10
+target = "action.actor"
 
 [sub_resource type="Resource" id="Op_2"]
 script = ExtResource("OpApplyPower")
-target = "action.selected_target"
 power = ExtResource("GuardPower")
+target = "action.selected_target"
 
 [resource]
 script = ExtResource("SkillDef")

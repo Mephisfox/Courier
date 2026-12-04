@@ -1,7 +1,7 @@
 class_name InputRecord
 extends RefCounted
-## @GenDomain: [30_BattleRoom][Combat][Record][Rev: 3] Collect ordered facts and trace rows for publication
-## @GenChain: [Execution identity captured at the write] -> (stamp local sequences and link facts) -> [Publication evidence]
+## @GenDomain: [30_BattleRoom][Combat][Record][Rev: 4] Collect ordered facts and trace rows for publication
+## @GenChain: [Execution identity captured at the write] -> (stamp local sequences, link facts and attach frame identity to trace rows) -> [Publication evidence]
 ## @GenUnit: Return: Ordered facts and execution trace
 ## @Invariant: Authority: Per-input sequences | LegalPath: Stamp rows at their producer | Never: Run reactions or observe future state
 
@@ -18,14 +18,15 @@ func append_trace(fields: Dictionary, stage: String, kind: String, details: Dict
 	trace.append(fields)
 
 
-func append_fact(fields: Dictionary, fact: Dictionary, stage: String, event_details: Dictionary = {}) -> Dictionary:
+func append_fact(fields: Dictionary, fact: Dictionary, stage: String, event_details: Dictionary = {},
+		trace_context: Dictionary = {}) -> Dictionary:
 	var row := fact.duplicate(true)
 	row.merge(fields, true)
 	row["fact_sequence"] = facts.size() + 1
 	row["stage"] = stage
 	facts.append(row)
 	if not event_details.is_empty():
-		append_trace(fields, stage, "event", event_details, "communication", row.fact_sequence)
+		append_trace(fields.merged(trace_context), stage, "event", event_details, "communication", row.fact_sequence)
 	return row
 
 

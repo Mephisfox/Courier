@@ -5,10 +5,6 @@ extends RefCounted
 ## @GenUnit: Return: Source-specific contribution
 ## @Invariant: Authority: Value supplied by this verb | LegalPath: Evaluated at its declared opening | Never: Consume or write while collecting
 
-const OPENING := {"event": "healing_received", "target": "power.holder", "verb": "modify_healing_received", "combine": "factor",
-	"spending": ["none"]}
-
-
 static func valid(spec: BattleOperationSpec, _valid_value: Callable) -> bool:
 	var configured := spec as OpModifyHealingReceived
 	return configured != null and configured.percent >= 0 and configured.percent <= 10000

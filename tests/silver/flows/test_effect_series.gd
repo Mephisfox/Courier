@@ -4,7 +4,7 @@ extends GutTest
 ## @GenUnit: Return: Domain facts and limits checked against precomputed outcomes
 ## @Invariant: Authority: Series, per-recipient writes and operand identity assertions | LegalPath: Exercise the production flow and schema | Never: Mutate shared content resources
 ## @TestTier: silver
-## @TestBasis: BattleRoom 解析器重写方案.md
+## @TestBasis: 战斗玩法讨论记录.md#行动与技能
 
 const Fixture := preload("res://tests/support/battle_test_content.gd")
 const HEAL := preload("res://10_Content/Battle/Skills/group_restore.tres")

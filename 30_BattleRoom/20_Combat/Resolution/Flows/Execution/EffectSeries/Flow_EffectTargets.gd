@@ -1,6 +1,6 @@
 class_name Flow_EffectTargets
 extends RefCounted
-## @GenDomain: [30_BattleRoom][Combat][Targeting][Rev: 2] Sample one current segment a visit at a time
+## @GenDomain: [30_BattleRoom][Combat][Targeting][Rev: 3] Check current target availability and sample one segment a visit at a time
 ## @GenChain: [Bound primary, segment and live formation] -> (take a segment snapshot or sample after the previous visit) -> [One visit or exhaustion]
 ## @GenUnit: Return: Recipient, availability, sampling evidence and role at this instant
 ## @Invariant: Authority: Target distribution and live eligibility | LegalPath: Read bounce and splash after the previous visit | Never: Precompute the remaining segments
@@ -20,6 +20,16 @@ var _finished := false
 
 static func segment_count(effect: ES_BoundEffect) -> int:
 	return effect.spec.segments
+
+
+static func has_unit_target(table: Dictionary, effect: ES_BoundEffect) -> bool:
+	if effect.spec.distribution == BattleOperationSpec.Distribution.GROUP:
+		return not group(table, effect.target).is_empty()
+	return _unit_available(table, effect.target)
+
+
+static func _unit_available(table: Dictionary, recipient: String) -> bool:
+	return BattleFormation.seated(table, recipient) and BattleUnitState.alive(table, recipient)
 
 
 func _init(run: BattleCandidate, effect: ES_BoundEffect) -> void:
@@ -42,7 +52,7 @@ func next(run: BattleCandidate) -> Visit:
 	visit.sample = sample
 	visit.available = true
 	if _effect.visits_units():
-		visit.available = BattleFormation.seated(run.table, visit.recipient) and BattleUnitState.alive(run.table, visit.recipient)
+		visit.available = _unit_available(run.table, visit.recipient)
 	if not visit.available and _effect.spec.distribution != BattleOperationSpec.Distribution.GROUP:
 		_finished = true
 	return visit

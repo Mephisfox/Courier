@@ -1,7 +1,7 @@
 class_name FlowManager_PowerResponses
 extends EX_Frame
-## @GenDomain: [30_BattleRoom][Combat][Settlement][Rev: 3] Resolve one frozen fact against its captured participants
-## @GenChain: [Published fact] -> (capture, recheck the live instance, claim, charge, await effect) -> [Parent resumes]
+## @GenDomain: [30_BattleRoom][Combat][Settlement][Rev: 4] Resolve one frozen fact against its captured participants
+## @GenChain: [Published fact] -> (recheck the mount, bind the effect, confirm a required target, claim, spend, await effect) -> [Parent resumes]
 ## @GenUnit: Return: All eligible synchronous responses completed
 ## @Invariant: Authority: Response eligibility and costs | LegalPath: Bind the accepted effect before its last layer disappears | Never: Open a producer's fact
 
@@ -40,13 +40,18 @@ func next_participant() -> void:
 	if admitted == null or not Flow_ResponseAdmission.conditions_pass(run, fact, admitted):
 		advance(next_participant)
 		return
+	var origin := Flow_ResponseAdmission.origin(run, fact, admitted, participant.reaction_index)
+	var effect := Ctx_BindEffect.from_response(run, admitted.reaction, fact.fields, admitted.power, origin, fact.contract.stage)
+	if effect.visits_units() and not Flow_EffectTargets.has_unit_target(run.table, effect):
+		run.record(fact.contract.stage, "reaction_ineligible", admitted.info.merged({
+			"reason": "target_unavailable", "target_selector": effect.spec.target, "effect_target": effect.target}))
+		advance(next_participant)
+		return
 	if not run.begin_response(admitted.info):
 		finish()
 		return
 	entered_response = true
 	Resolve_ConsumePower.claim_trigger(run, admitted, fact.contract.stage)
-	var origin := Flow_ResponseAdmission.origin(run, fact, admitted, participant.reaction_index)
-	var effect := Ctx_BindEffect.from_response(run, admitted.reaction, fact.fields, admitted.power, origin, fact.contract.stage)
 	if admitted.reaction.spend_when == "triggered":
 		var cost := admitted.info.merged({"spend_layers": admitted.reaction.spend_layers})
 		Resolve_ConsumePower.spend_layer(run, cost, fact.contract.stage, origin)

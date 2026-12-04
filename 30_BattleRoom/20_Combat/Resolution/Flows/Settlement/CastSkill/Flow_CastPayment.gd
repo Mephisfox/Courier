@@ -12,11 +12,7 @@ var energy_delta: int
 var before: Dictionary
 
 
-static func resource_error(catalog: BattleCatalog, table: Dictionary, actor: String, costs: Dictionary,
-		action_powers: Dictionary = {}) -> String:
-	if costs.energy > 0 and OpOffer_NullifyOp.denies_energy(catalog, table, actor, action_powers):
-		return "energy_payment_nullified"
-	var unit: Dictionary = table.units[actor]
+static func resource_error(unit: Dictionary, costs: Dictionary) -> String:
 	return "not_enough_resources" if unit.energy < costs.energy or unit.charge < costs.charge else ""
 
 

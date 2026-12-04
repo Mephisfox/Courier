@@ -4,7 +4,7 @@ extends GutTest
 ## @GenUnit: Return: Recorded Flat GUT assertions
 ## @Invariant: Authority: Core behavior assertions | LegalPath: Read production content and create isolated sessions | Never: Write the player archive
 ## @TestTier: silver
-## @TestBasis: BattleRoom Resolution 完整重写计划.md
+## @TestBasis: 战斗玩法讨论记录.md#伤害与承伤
 
 const ENCOUNTER_PATH := "res://10_Content/Battle/Encounters/GuardDemo/guard_demo.tres"
 const STARTER_PATH := "res://10_Content/NewGame/defaults.tres"

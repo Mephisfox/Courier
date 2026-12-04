@@ -11,10 +11,13 @@ class Admission:
 	var power: Dictionary
 	var info: Dictionary
 	var reaction: BattleOperationSpec
-	var slot: String
-	var group: String
-	var seen: Array
-	var trigger_id: String
+	var operation_limit_key: String
+	var scope_id: String
+	var history_after_claim: Dictionary
+
+	func action_claim_key() -> Array:
+		# A remount in the same Action keeps the same holder, Power key and Op slot.
+		return [holder, info.power_key, operation_limit_key]
 
 
 static func recheck(run: BattleCandidate, fact: PR_PublishedFact, participant: Dictionary) -> Admission:
@@ -25,45 +28,48 @@ static func recheck(run: BattleCandidate, fact: PR_PublishedFact, participant: D
 		power = participant.departed.duplicate(true)
 	else:
 		power = BattlePowerInstance.active_at(run, participant.ownership, holder, participant.power_key, participant.instance_id)
-	var info := _reaction_info(participant, fact.fields)
+	var admitted := Admission.new()
+	admitted.holder = holder
+	admitted.power = power
+	admitted.info = _reaction_info(participant, fact.fields)
+	admitted.reaction = reaction
 	var reason := Flow_ResponseParticipants.scope_error(reaction.scope, holder, run.table, fact.fields, fact.contract.target_field)
 	if power.is_empty():
 		reason = "power_no_longer_active"
 	elif reaction.spend_layers > int(power.layers):
 		reason = "insufficient_layers"
-	var limit := reaction.once_per
-	var trigger_id := _trigger_key(run, limit) if limit != "none" else ""
-	var slot := "%d/%s" % [int(participant.reaction_index), limit]
-	var group := trigger_id
-	if limit in ["action", "damage"]:
-		group = run.attempt_id
-	elif limit == "turn":
-		group = run.table.round_id
-	var seen: Array = []
-	if limit != "none" and reason.is_empty():
-		var previous: Dictionary = power.triggers.get(slot, {})
-		if limit == "action" and run.action != null and run.action.claimed_operations.has([holder, participant.power_key, slot]):
-			reason = "trigger_limit_reached"
-		if previous.get("group_id") == group:
-			seen = previous.ids
-		if trigger_id.is_empty():
-			reason = "trigger_scope_unavailable"
-		elif trigger_id in seen:
-			reason = "trigger_limit_reached"
+	elif reason.is_empty():
+		reason = _check_trigger_limit(run, admitted)
 	if not reason.is_empty():
-		run.record(fact.contract.stage, "reaction_ineligible", info.merged({"reason": reason, "filter": "before_evaluation",
+		run.record(fact.contract.stage, "reaction_ineligible", admitted.info.merged({"reason": reason, "filter": "before_evaluation",
 			"holder_hp": run.table.units[holder].hp}))
 		return null
-	var admitted := Admission.new()
-	admitted.holder = holder
-	admitted.power = power
-	admitted.info = info
-	admitted.reaction = reaction
-	admitted.slot = slot
-	admitted.group = group
-	admitted.seen = seen
-	admitted.trigger_id = trigger_id
 	return admitted
+
+
+static func _check_trigger_limit(run: BattleCandidate, admitted: Admission) -> String:
+	var limit := admitted.reaction.once_per
+	if limit == "none":
+		return ""
+	admitted.scope_id = _current_scope_id(run, limit)
+	if admitted.scope_id.is_empty():
+		return "trigger_scope_unavailable"
+
+	admitted.operation_limit_key = "%d/%s" % [admitted.info.reaction_index, limit]
+	if limit == "action" and run.action.claimed_operations.has(admitted.action_claim_key()):
+		return "trigger_limit_reached"
+
+	var history_group_id := admitted.scope_id
+	if limit in ["action", "damage"]:
+		history_group_id = run.attempt_id
+	elif limit == "turn":
+		history_group_id = run.table.round_id
+	var history: Dictionary = admitted.power.triggers.get(admitted.operation_limit_key, {})
+	var used_scope_ids: Array = history.ids if history.get("group_id") == history_group_id else []
+	if admitted.scope_id in used_scope_ids:
+		return "trigger_limit_reached"
+	admitted.history_after_claim = {"group_id": history_group_id, "ids": used_scope_ids + [admitted.scope_id]}
+	return ""
 
 
 static func conditions_pass(run: BattleCandidate, fact: PR_PublishedFact, admitted: Admission) -> bool:
@@ -86,7 +92,7 @@ static func origin(run: BattleCandidate, fact: PR_PublishedFact, admitted: Admis
 		"event_id": run.current_event_id(), "action_id": run.current_action_id(), "damage_id": run.current_damage_id()})
 
 
-static func _trigger_key(run: BattleCandidate, limit: String) -> String:
+static func _current_scope_id(run: BattleCandidate, limit: String) -> String:
 	match limit:
 		"cycle": return str(BattleRoundState.cycle(run.table)) if not str(run.table["round_id"]).is_empty() else ""
 		"round": return run.table["round_id"]

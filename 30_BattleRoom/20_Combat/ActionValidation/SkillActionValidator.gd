@@ -55,7 +55,7 @@ func check_start(table: Dictionary, action: Ctx_ActionInstance) -> Dictionary:
 	elif not action.counter_source.is_empty():
 		return {"error": "wrong_skill_route"}
 	var payment := _payment(skill)
-	var payment_error := _payment_error(table, unit, payment, action.kind == "enemy", action.powers)
+	var payment_error := _payment_error(table, unit, payment, action.kind == "enemy")
 	if not payment_error.is_empty():
 		return {"error": payment_error, "payment": payment}
 	var targets := _targets(table, actor, skill)
@@ -68,9 +68,8 @@ func _payment(skill: BattleSkill) -> Dictionary:
 	return {"energy": skill.energy_cost, "charge": skill.charge_cost}
 
 
-func _payment_error(table: Dictionary, unit: Dictionary, payment: Dictionary, regular_enemy: bool,
-		action_powers: Dictionary = {}) -> String:
-	var error := Flow_CastPayment.resource_error(_catalog, table, unit.id, payment, action_powers)
+func _payment_error(table: Dictionary, unit: Dictionary, payment: Dictionary, regular_enemy: bool) -> String:
+	var error := Flow_CastPayment.resource_error(unit, payment)
 	if not error.is_empty():
 		return error
 	return BattleEnemyRoundBudget.payment_error(table, unit, payment["energy"]) if regular_enemy else ""

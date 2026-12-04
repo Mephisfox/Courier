@@ -1,6 +1,6 @@
 class_name Flow_DamageSettlement
 extends RefCounted
-## @GenDomain: [30_BattleRoom][Combat][DamageFlow][Rev: 1] Bind one hit and select its payable allocations and adopted uses
+## @GenDomain: [30_BattleRoom][Combat][DamageFlow][Rev: 2] Bind one hit and select its participating shares and accepted cover
 ## @GenChain: [Request and current formation] -> (admit, bind origin, select real shares and Power costs) -> [Inputs to hit settlement]
 ## @GenUnit: Return: Admitted identity, participating shares and exact costs
 ## @Invariant: Authority: Participation and lifetime of one hit | LegalPath: Restore the parent identity on every return | Never: Execute another domain
@@ -44,21 +44,6 @@ static func participating(shares: Array[DD_Share]) -> Array[DD_Share]:
 		if share.weight > 0:
 			participants.append(share)
 	return participants
-
-static func adopted_uses(losses: Array[DD_ShareResult], attack: DD_Attack) -> Array[Dictionary]:
-	var uses: Array[Dictionary] = []
-	var seen := {}
-	for loss in losses:
-		_include_uses(loss.uses, seen, uses)
-	_include_uses(attack.adopted, seen, uses)
-	return uses
-
-static func _include_uses(reads: Array[Dictionary], seen: Dictionary, uses: Array[Dictionary]) -> void:
-	for read in reads:
-		var id := [read.power_instance_id, read.operation_slot]
-		if read.power_ownership == "unit" and not seen.has(id):
-			seen[id] = true
-			uses.append(read)
 
 class EnergyPass:
 	var _receipts: Dictionary[DD_Share, EC_ActualChange] = {}

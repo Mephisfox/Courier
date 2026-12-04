@@ -9,7 +9,7 @@ static var CONTRACT: Dictionary:
 	get:
 		return {
 			"event": "power_expired", "stage": "power_expiry", "delivery_unit": "expired_instance", "target_field": "target",
-			"detached_participant": "before", "scopes": ["expired_instance"],
+			"detached_participant": "before", "scopes": ["expired_instance"], "spending": ["none"],
 			"fields": ["source", "target", "clock", "power_key", "power_instance_id"],
 			"identities": {"required": []},
 			"operations": {"change_energy": OpEffect_ChangeEnergy, "restore_health": OpEffect_RestoreHealth, "deal_damage": OpEffect_DealDamage, "apply_power": OpEffect_ApplyPower, "request_action": OpEffect_RequestAction, "request_turn": OpEffect_RequestTurn},

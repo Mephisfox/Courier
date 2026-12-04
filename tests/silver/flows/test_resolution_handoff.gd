@@ -4,7 +4,7 @@ extends GutTest
 ## @GenUnit: Return: Exact opportunity and first-zero provenance assertions
 ## @Invariant: Authority: Expected public combat outcomes | LegalPath: Use Session casting and playback completion | Never: Schedule a requested turn in a fixture
 ## @TestTier: silver
-## @TestBasis: BattleRoom Resolution 完整重写计划.md
+## @TestBasis: 30_BattleRoom/20_Combat/Resolution/README.md#从一招找到本击的顺序
 
 const Fixture := preload("res://tests/support/battle_test_content.gd")
 const DEFAULTS := preload("res://10_Content/NewGame/defaults.tres")

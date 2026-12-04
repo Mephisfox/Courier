@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="BattleLoadout" format=3 uid="uid://ocd11n1bae57"]
 
+[ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="7_cvxfq"]
 [ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillType"]
 [ext_resource type="Resource" uid="uid://c6n8ye6byflsr" path="res://10_Content/Battle/Skills/flurry.tres" id="skill_flurry"]
 [ext_resource type="Resource" uid="uid://cwy4vayset722" path="res://10_Content/Battle/Skills/power_ultimate.tres" id="skill_power_ultimate"]

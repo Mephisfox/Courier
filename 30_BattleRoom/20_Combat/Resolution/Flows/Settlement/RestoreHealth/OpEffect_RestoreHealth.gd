@@ -16,4 +16,4 @@ static func valid(spec: BattleOperationSpec, _valid_value: Callable) -> bool:
 
 static func issue(run: BattleCandidate, effect: ES_BoundEffect, recipient: String, flank: bool, _sequence: int) -> EX_Frame:
 	var percent := Ctx_BindEffect.healing_percent(effect, flank)
-	return FlowManager_RestoreHealth.task(run, effect.source, recipient, percent, effect.stage)
+	return FlowManager_RestoreHealth.task(run, effect.source, recipient, percent)

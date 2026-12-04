@@ -22,7 +22,6 @@ var valid_fields: bool
 var payment: Dictionary = {}
 var powers: Dictionary = {}
 var claimed_operations: Dictionary = {}
-var adopted_operations: Dictionary = {}
 
 
 func _init(action_id: String, current_turn_id: String, request: Dictionary) -> void:

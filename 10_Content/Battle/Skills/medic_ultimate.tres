@@ -1,19 +1,19 @@
 [gd_resource type="Resource" script_class="BattleSkill" format=3 uid="uid://cnmv48gb3h2nv"]
 
+[ext_resource type="Script" uid="uid://cjegtfqxcxu43" path="res://10_Content/Battle/Definitions/Ops/OpChangeEnergy.gd" id="OpChangeEnergy"]
+[ext_resource type="Script" uid="uid://d2k1f1e1l0b1d" path="res://10_Content/Battle/Definitions/Ops/OpRestoreHealth.gd" id="OpRestoreHealth"]
 [ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="OpSpec"]
 [ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillDef"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpChangeEnergy.gd" id="OpChangeEnergy"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpRestoreHealth.gd" id="OpRestoreHealth"]
 
 [sub_resource type="Resource" id="RecoverEnergy"]
 script = ExtResource("OpChangeEnergy")
-target = "action.selected_target"
 amount = 25
+target = "action.selected_target"
 
 [sub_resource type="Resource" id="Op_1"]
 script = ExtResource("OpRestoreHealth")
-target = "action.selected_target"
 power_percent = 145
+target = "action.selected_target"
 
 [resource]
 script = ExtResource("SkillDef")

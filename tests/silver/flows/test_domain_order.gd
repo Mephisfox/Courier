@@ -4,12 +4,11 @@ extends GutTest
 ## @GenUnit: Return: Order-sensitive outcomes and a repeatable author prediction
 ## @Invariant: Authority: Expected results from authored rules | LegalPath: Run production admissions and settlement | Never: Mock a write or infer its timing from final HP
 ## @TestTier: silver
-## @TestBasis: BattleRoom 领域函数内核治理方案.md
+## @TestBasis: 30_BattleRoom/20_Combat/Resolution/README.md#从一招找到本击的顺序
 
 const Fixture := preload("res://tests/support/battle_test_content.gd")
 const DEFAULTS := preload("res://10_Content/NewGame/defaults.tres")
 const CHARM := preload("res://10_Content/Battle/Powers/return_breath.tres")
-const NULLIFY_ENERGY := preload("res://tests/fixtures/shared_ops/nullify_energy.tres")
 const ENCOUNTER := "res://10_Content/Battle/Encounters/regular.tres"
 const BREAKER := "a:breaker"
 const BOSS := "e:boss"
@@ -123,60 +122,57 @@ func test_recursive_damage_failure_unwinds_without_completing_the_hit() -> void:
 	assert_eq(run.current_damage_id(), "")
 
 
-func test_opening_mounts_veto_signed_energy_and_keep_authored_charge_independent() -> void:
+func test_opening_applies_signed_energy_and_authored_charge_independently() -> void:
 	var party := DEFAULTS.party.map(func(member: CharacterDefinition): return member.resource_path)
 	var breaker: CharacterDefinition = DEFAULTS.party.filter(func(member): return member.id == "breaker").front()
 	for change: int in [-7, 7]:
-		for veto: bool in [false, true]:
-			var values := {"opening_energy_delta": change, "opening_charge_delta": 2}
-			var prepared := BattlePrepareRoom.prepare("opening_energy", ENCOUNTER,
-				{"party": party, "modifiers": {"units": {breaker.resource_path: values}}})
-			assert_eq(prepared.error, "")
-			if not prepared.error.is_empty():
-				return
-			var entry: BattleEntry = prepared.entry
-			entry.initial.units[BREAKER].energy = 20
-			entry.initial.units[BREAKER].charge = 0
-			if veto:
-				Fixture.give_power(entry.catalog, entry.catalog.unit("breaker"), NULLIFY_ENERGY)
-			var started := BattleSession.new(entry.initial, entry.catalog).begin()
-			assert_eq(started.error, "")
-			var rows := started.trace.filter(func(row): return row.kind == "opening_modifier" and row.details.target == BREAKER)
-			assert_eq(rows.size(), 1)
-			if rows.size() != 1:
-				return
-			assert_eq(rows[0].details.requested, values)
-			assert_eq(rows[0].details.before, {"energy": 20, "charge": 0})
-			assert_eq(rows[0].details.after, {"energy": 20 if veto else 20 + change, "charge": 2})
-			var changes := started.facts.filter(func(fact): return fact.kind == "energy_changed" and fact.recipient == BREAKER)
-			assert_true(changes.is_empty(), "Starting adjustments set opening values without opening an energy response")
+		var values := {"opening_energy_delta": change, "opening_charge_delta": 2}
+		var prepared := BattlePrepareRoom.prepare("opening_energy", ENCOUNTER,
+			{"party": party, "modifiers": {"units": {breaker.resource_path: values}}})
+		assert_eq(prepared.error, "")
+		if not prepared.error.is_empty():
+			return
+		var entry: BattleEntry = prepared.entry
+		entry.initial.units[BREAKER].energy = 20
+		entry.initial.units[BREAKER].charge = 0
+		var started := BattleSession.new(entry.initial, entry.catalog).begin()
+		assert_eq(started.error, "")
+		var rows := started.trace.filter(func(row): return row.kind == "opening_modifier" and row.details.target == BREAKER)
+		assert_eq(rows.size(), 1)
+		if rows.size() != 1:
+			return
+		assert_eq(rows[0].details.requested, values)
+		assert_eq(rows[0].details.before, {"energy": 20, "charge": 0})
+		assert_eq(rows[0].details.after, {"energy": 20 + change, "charge": 2})
+		var changes := started.facts.filter(func(fact): return fact.kind == "energy_changed" and fact.recipient == BREAKER)
+		assert_true(changes.is_empty(), "Starting adjustments set opening values without opening an energy response")
 
 
 func test_admitted_payment_checks_both_resources_before_debiting_either() -> void:
 	var entry := _entry()
-	for reason: String in ["energy_payment_nullified", "not_enough_resources", ""]:
+	for balances: Array in [[10, 10], [40, 1], [40, 10]]:
 		var run := Fixture.candidate(entry.initial, entry.catalog)
 		var unit: Dictionary = run.table.units[BREAKER]
-		unit.energy = 40
-		unit.charge = 1 if reason == "not_enough_resources" else 10
+		unit.energy = balances[0]
+		unit.charge = balances[1]
+		var before_energy: int = unit.energy
 		var before_charge: int = unit.charge
 		var hp_before: int = run.table.units[BOSS].hp
-		if reason == "energy_payment_nullified":
-			Fixture.mount(run, BREAKER, BREAKER, NULLIFY_ENERGY)
 		# Authored skills currently price one resource. Exercise the resolution handoff with both costs.
 		run.begin_action({"kind": "shot", "actor": BREAKER, "skill": "breaker_hit", "selected_target": BOSS})
 		run.action.payment = {"energy": 20, "charge": 2}
 		var result := BattleResolution.cast_skill(run, CS_AdmittedCast.new(run.action))
-		assert_eq(result.error, reason)
+		var payable := before_energy >= 20 and before_charge >= 2
+		assert_eq(result.error, "" if payable else "not_enough_resources")
 		assert_true(result.turn_requests.is_empty())
 		var started := run.input_record.facts.filter(func(fact): return fact.kind == "action_started")
-		if reason.is_empty():
+		if payable:
 			assert_eq(started.size(), 1)
 			assert_eq(unit.energy, 20)
 			assert_eq(unit.charge, before_charge - 2 + 20)
 			assert_true(run.table.units[BOSS].hp < hp_before)
 		else:
 			assert_true(started.is_empty())
-			assert_eq(unit.energy, 40)
+			assert_eq(unit.energy, before_energy)
 			assert_eq(unit.charge, before_charge)
 			assert_eq(run.table.units[BOSS].hp, hp_before)

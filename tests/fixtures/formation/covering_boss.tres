@@ -2,28 +2,29 @@
 
 [ext_resource type="Resource" uid="uid://bsk0ovar2uwg4" path="res://10_Content/Battle/Powers/guard_cover.tres" id="Cover"]
 [ext_resource type="Script" uid="uid://clqki25p5vspl" path="res://10_Content/Characters/BattleLoadout.gd" id="Loadout"]
+[ext_resource type="Script" uid="uid://8s2vm0hckwab" path="res://10_Content/Battle/Definitions/Ops/OpApplyPower.gd" id="OpApplyPower"]
 [ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Operation"]
 [ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="Power"]
 [ext_resource type="Resource" uid="uid://btkgnnf5g4vel" path="res://10_Content/Battle/Skills/single.tres" id="Single"]
 [ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillType"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpApplyPower.gd" id="OpApplyPower"]
 
 [sub_resource type="Resource" id="GiveCover"]
-script = ExtResource("OpApplyPower")
-target = "event.requested_target"
-power = ExtResource("Cover")
 resource_name = "fixture_cover_left_hit"
+script = ExtResource("OpApplyPower")
+power = ExtResource("Cover")
 timing = "hit_confirmed"
 conditions = Array[Dictionary]([{
 "compare": "eq",
 "left": "event.requested_target",
 "right": "e:left"
 }])
+target = "event.requested_target"
 
 [sub_resource type="Resource" id="StartingPower"]
 script = ExtResource("Power")
 id = "fixture_cover_left"
 display_name = "保护格里姆"
+power_type = PackedStringArray()
 operations = Array[ExtResource("Operation")]([SubResource("GiveCover")])
 
 [resource]

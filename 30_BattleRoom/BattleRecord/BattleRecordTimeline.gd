@@ -1,18 +1,18 @@
 class_name BattleRecordTimeline
 extends RefCounted
-## @GenDomain: [30_BattleRoom][Combat][RecordTimeline][Rev: 3] Project published inputs into chronological battle items and ordered settlement evidence
-## @GenChain: [Commands, publications and room records] -> (index trace ranges, counter sources and request handoffs) -> [Observer and JSON transcript]
-## @GenUnit: Return: Battle items with resolvable raw records, receipts and outcomes
+## @GenDomain: [30_BattleRoom][Combat][RecordTimeline][Rev: 5] Project published inputs into battle items, execution routes and step details
+## @GenChain: [Commands, publications and room records] -> (index trace ranges, execution frames and request handoffs) -> [Observer and JSON transcript]
+## @GenUnit: Return: Battle items and routes with resolvable raw records, receipts and outcomes
 ## @Invariant: Authority: Read-only diagnostic projection | LegalPath: Preserve recorded order within each attempt | Never: Publish rolled-back work as a fact
 
-const FORMAT_VERSION := 6
+const FORMAT_VERSION := 7
 const ITEM_KINDS := ["round_started", "turn_started", "turn_ended", "action_started", "ultimate_reserved",
 	"replacement_reserved", "ultimate_inserted", "reserve_entered", "ultimate_resumed", "replacement_resumed",
 	"ultimate_rejected", "replacement_rejected", "battle_finished"]
 const HANDOFFS := ["ultimate_reserved", "ultimate_inserted", "ultimate_resumed", "ultimate_rejected",
 	"replacement_reserved", "reserve_entered", "replacement_resumed", "replacement_rejected",
-	"action_request_enqueued", "action_request_taken", "request_checked", "turn_damage_request_enqueued",
-	"turn_damage_batch_taken", "turn_request_enqueued", "turn_request_rejected", "turn_scheduled"]
+	"action_request_enqueued", "action_request_taken", "request_checked",
+	"turn_request_enqueued", "turn_request_rejected", "turn_scheduled"]
 
 var scenario: String
 var configuration: Dictionary
@@ -51,10 +51,16 @@ func record_step(intent: Dictionary, result: Dictionary) -> void:
 	var attempt := str(result.get("attempt_id", ""))
 	var first := items.size()
 	var current: Dictionary = {}
+	var frame_entries := {}
+	var frame_returns := {}
 	# Prefix reads (admission, payment) belong to the first semantic boundary.
 	var start := 0
 	for i in trace.size():
 		var row: Dictionary = trace[i]
+		if row.kind == "route_enter":
+			frame_entries[int(row.frame_id)] = i
+		elif row.kind == "route_resume":
+			frame_returns[int(row.details.child_frame_id)] = i
 		if failed or row.kind not in ITEM_KINDS:
 			continue
 		if not current.is_empty():
@@ -69,7 +75,8 @@ func record_step(intent: Dictionary, result: Dictionary) -> void:
 	_append_rows(current, trace, start, trace.size())
 	if result.has("window") and not failed:
 		current["next_window"] = result.window.get("kind", "")
-	_by_attempt[attempt] = {"first": first, "last": items.size() - 1, "step": steps.size() - 1}
+	_by_attempt[attempt] = {"first": first, "last": items.size() - 1, "step": steps.size() - 1,
+		"frame_entries": frame_entries, "frame_returns": frame_returns}
 	for index: int in _pending_room.get(attempt, []):
 		_attach_room(index)
 	_pending_room.erase(attempt)
@@ -113,6 +120,8 @@ func _append_rows(item: Dictionary, trace: Array, start: int, end: int) -> void:
 				style = "fact" if not fact.is_empty() else "candidate"
 			"operation", "request_checked", "resolution_limit", "action_started":
 				style = "operation"
+			"route_enter", "route_resume", "route_exit", "route_root_end":
+				style = "route"
 		var counter_receipt: bool = (raw.kind == "ultimate_checked" and fields.get("accepted", false)
 			and fields.get("request", {}).has("counter_source")) or (raw.kind == "ultimate_counter_changed"
 			and not str(fields.get("successful_action_id", "")).is_empty())
@@ -121,6 +130,8 @@ func _append_rows(item: Dictionary, trace: Array, start: int, end: int) -> void:
 			style = "handoff"
 		var row := {"trace_index": index, "sequence": raw.get("sequence", index + 1), "kind": raw.kind,
 			"style": style, "title": BattleRecordText.trace_title(raw, fact, _names)}
+		if style == "route":
+			row.title = BattleRecordText.route_title(raw, str(row.title), _names)
 		if not fact.is_empty():
 			row["fact_sequence"] = seq
 		var trigger_event := str(raw.get("event_id", "")) if fields.has("trigger_fact_sequence") else str(origin.get("event_id", ""))
@@ -198,6 +209,141 @@ func item_for(id: String) -> Dictionary:
 
 func actor_name(id: String) -> String:
 	return _names.get(id, id)
+
+
+## The left-side items split at gameplay boundaries. A task can enter before its
+## boundary row and return in a later item, so scope by actual frame ancestry.
+func route_for(item: Dictionary) -> Array[Dictionary]:
+	var output: Array[Dictionary] = []
+	if item.is_empty() or item.step_index < 0:
+		return output
+	var bounds: Dictionary = _by_attempt.get(item.attempt_id, {})
+	if bounds.is_empty():
+		return output
+	var attempt_rows: Array[Dictionary] = []
+	var parents: Dictionary = {}
+	var selected_roots: Dictionary = {}
+	var anchor_frame := 0
+	for item_index in range(bounds.first, bounds.last + 1):
+		var owner := items[item_index]
+		for stored: Dictionary in owner.rows:
+			var raw := raw_record(owner, stored)
+			var route := stored.duplicate()
+			var frame_id := int(raw.get("frame_id", 0))
+			var root_id := int(raw.get("root_id", 0))
+			var data: Dictionary = raw.details
+			var event := "evidence"
+			match raw.kind:
+				"route_enter":
+					event = "enter"
+					parents[frame_id] = int(data.parent_frame_id)
+				"route_resume":
+					event = "resume"
+					route["child_frame_id"] = int(data.child_frame_id)
+				"route_exit":
+					event = "failure"
+					parents[frame_id] = int(data.parent_frame_id)
+				"route_root_end":
+					event = "exit" if data.status == "settled" else "failure"
+			route.merge({"item_id": owner.id, "step_index": owner.step_index, "frame_id": frame_id,
+				"root_id": root_id, "event": event, "title": BattleRecordText.route_title(raw, str(stored.title), _names)}, true)
+			attempt_rows.append(route)
+			if owner.id == item.id and root_id != 0:
+				selected_roots[root_id] = true
+				if frame_id != 0 and raw.kind == item.kind:
+					anchor_frame = frame_id
+	if selected_roots.is_empty():
+		return output
+	for route in attempt_rows:
+		var frame_id: int = route.frame_id
+		var included: bool = route.item_id == item.id if frame_id == 0 else selected_roots.has(route.root_id)
+		if anchor_frame != 0 and frame_id != 0:
+			included = _is_within_frame(frame_id, anchor_frame, parents)
+			if route.event == "resume" and int(route.child_frame_id) == anchor_frame:
+				included = true
+		if included:
+			route["parent_frame_id"] = int(parents.get(frame_id, 0))
+			output.append(route)
+	return output
+
+
+static func _is_within_frame(frame_id: int, anchor: int, parents: Dictionary) -> bool:
+	while frame_id != 0:
+		if frame_id == anchor:
+			return true
+		frame_id = int(parents.get(frame_id, 0))
+	return false
+
+
+## Both ends of a handoff share the child's frame identity inside this input.
+## A declared continuation only becomes a detail node once it actually resumes.
+func detail_nodes(row: Dictionary) -> Array[Dictionary]:
+	var nodes: Array[Dictionary] = []
+	var owner := item_for(row.item_id)
+	var trace: Array = steps[owner.step_index].result.trace
+	var raw: Dictionary = trace[row.trace_index]
+	var frames: Dictionary = _by_attempt[owner.attempt_id]
+	if row.event in ["enter", "resume"]:
+		var child: int = raw.frame_id if row.event == "enter" else raw.details.child_frame_id
+		var entry_index: int = frames.frame_entries.get(child, -1)
+		if entry_index >= 0:
+			var entry: Dictionary = trace[entry_index].details
+			_append_node(nodes, trace, frames.frame_entries, entry.parent_frame_id, entry.caller_step,
+				"交付", entry_index, false)
+			_append_node(nodes, trace, frames.frame_entries, child, entry.step,
+				"接手", entry_index, row.event == "enter")
+		var return_index: int = frames.frame_returns.get(child, -1)
+		if return_index >= 0:
+			var resumed: Dictionary = trace[return_index]
+			_append_node(nodes, trace, frames.frame_entries, resumed.frame_id, resumed.details.step,
+				"实际返回", return_index, row.event == "resume")
+	else:
+		var role := "最后执行" if row.event in ["exit", "failure"] else "所在步骤"
+		_append_node(nodes, trace, frames.frame_entries, row.frame_id, raw.get("frame_step", ""),
+			role, row.trace_index, true)
+	return nodes
+
+
+func _append_node(nodes: Array[Dictionary], trace: Array, entries: Dictionary, frame_id: int,
+		method: String, role: String, record_index: int, current: bool) -> void:
+	if method.is_empty() or not entries.has(frame_id):
+		return
+	var entry: Dictionary = trace[entries[frame_id]].details
+	var path := str(entry.get("frame_script", ""))
+	# Older traces and anonymous inner scripts can still name the recorded node.
+	var script := ResourceLoader.get_cached_ref(path) as Script if not path.is_empty() else null
+	while script != null and not script.has_script_method(method):
+		script = script.get_base_script()
+	nodes.append({"path": script.resource_path if script != null else "", "method": method, "role": role,
+		"task": entry.task, "frame_id": frame_id, "record_index": record_index,
+		"sequence": trace[record_index].sequence, "current": current})
+
+
+func route_detail(row: Dictionary, record_index := -1) -> String:
+	var owner := item_for(str(row.item_id))
+	if owner.is_empty():
+		return ""
+	var trace: Array = steps[owner.step_index].result.trace
+	if record_index < 0:
+		record_index = row.trace_index
+	var raw: Dictionary = trace[record_index]
+	var text := row_detail(owner, raw)
+	if raw.kind != "route_resume":
+		return text
+	var child_id := int(raw.details.child_frame_id)
+	# The actual returned receipt is part of the resume record. Child calculation
+	# and the parent's immediate receipt writes remain linked to their own records.
+	for evidence: Dictionary in trace:
+		if int(evidence.get("frame_id", 0)) == child_id and evidence.kind in [
+				"damage_written", "energy_damage_written", "damage_share_allocated", "operation"]:
+			text += "\n\n子任务记录 #%d\n%s" % [evidence.sequence, row_detail(owner, evidence)]
+	for index in range(record_index + 1, trace.size()):
+		var next: Dictionary = trace[index]
+		if next.get("frame_id", 0) != raw.frame_id or next.get("frame_step", "") != raw.details.step or next.get("dimension") == "route":
+			break
+		if next.kind in ["energy_damage_written", "turn_energy_recovery", "damage_written"]:
+			text += "\n\n恢复步骤记录 #%d\n%s" % [next.sequence, row_detail(owner, next)]
+	return text
 
 
 func raw_record(item: Dictionary, row: Dictionary) -> Dictionary:

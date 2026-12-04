@@ -11,7 +11,7 @@ Tree/constants/v_separation = 7
 oversampling_override = 1.0
 title = "战斗观察窗"
 size = Vector2i(860, 420)
-visible = true
+visible = false
 wrap_controls = false
 exclusive = true
 min_size = Vector2i(860, 420)
@@ -22,10 +22,10 @@ script = ExtResource("1")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 856.0
+offset_bottom = 416.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_left = 24
@@ -61,7 +61,7 @@ layout_mode = 2
 disabled = true
 text = "最新"
 
-[node name="Export" type="Button" parent="Margin/Layout/Header"]
+[node name="Export" type="Button" parent="Margin/Layout/Header" unique_id=1848768803]
 unique_name_in_owner = true
 layout_mode = 2
 text = "导出实录"
@@ -76,85 +76,136 @@ layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 20
 
-[node name="History" type="VBoxContainer" parent="Margin/Layout/Split"]
+[node name="History" type="VBoxContainer" parent="Margin/Layout/Split" unique_id=1040082666]
+custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(180, 0)
 
-[node name="Heading" type="Label" parent="Margin/Layout/Split/History"]
-text = "战斗经过"
+[node name="Heading" type="Label" parent="Margin/Layout/Split/History" unique_id=102297902]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.83, 0.76, 1)
+text = "战斗经过"
 
-[node name="Timeline" type="Tree" parent="Margin/Layout/Split/History"]
+[node name="Timeline" type="Tree" parent="Margin/Layout/Split/History" unique_id=1646075442]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 hide_root = true
 
-[node name="Inspector" type="HSplitContainer" parent="Margin/Layout/Split"]
+[node name="Inspector" type="HSplitContainer" parent="Margin/Layout/Split" unique_id=826161997]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 2.9
 theme_override_constants/separation = 16
 
-[node name="Detail" type="VBoxContainer" parent="Margin/Layout/Split/Inspector"]
+[node name="Detail" type="VBoxContainer" parent="Margin/Layout/Split/Inspector" unique_id=296712627]
 custom_minimum_size = Vector2(268, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 1.45
 theme_override_constants/separation = 8
 
-[node name="Heading" type="Label" parent="Margin/Layout/Split/Inspector/Detail"]
-text = "结算实录"
-theme_override_colors/font_color = Color(0.62, 0.83, 0.76, 1)
+[node name="RouteControls" type="HBoxContainer" parent="Margin/Layout/Split/Inspector/Detail" unique_id=285682223]
+layout_mode = 2
 
-[node name="DetailTitle" type="Label" parent="Margin/Layout/Split/Inspector/Detail"]
+[node name="RouteMode" type="Button" parent="Margin/Layout/Split/Inspector/Detail/RouteControls" unique_id=1946104556]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "切换结算路线与逐条实录"
+toggle_mode = true
+button_pressed = true
+text = "结算路线"
+
+[node name="IndexToggle" type="Button" parent="Margin/Layout/Split/Inspector/Detail/RouteControls" unique_id=1463030735]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+button_pressed = true
+text = "节点索引"
+
+[node name="DetailTitle" type="Label" parent="Margin/Layout/Split/Inspector/Detail" unique_id=689604727]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "选择一项战斗经过"
 autowrap_mode = 3
 
-[node name="Details" type="RichTextLabel" parent="Margin/Layout/Split/Inspector/Detail"]
+[node name="Details" type="RichTextLabel" parent="Margin/Layout/Split/Inspector/Detail" unique_id=1078517527]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+tooltip_text = "点选步骤在右侧查看原始字段，点选请求跳到对应输入。"
+focus_mode = 2
+theme_override_constants/line_separation = 6
+selection_enabled = true
+
+[node name="Route" type="Tree" parent="Margin/Layout/Split/Inspector/Detail" unique_id=858762348]
 unique_name_in_owner = true
 layout_mode = 2
-tooltip_text = "点选步骤在右侧查看原始字段，点选请求跳到对应输入。"
 size_flags_vertical = 3
-focus_mode = 2
-selection_enabled = true
-theme_override_constants/line_separation = 6
+tooltip_text = "展开子任务，点选接手、返回或裁决步骤查看详情。"
+hide_root = true
 
-[node name="Fields" type="VBoxContainer" parent="Margin/Layout/Split/Inspector"]
+[node name="Evidence" type="HSplitContainer" parent="Margin/Layout/Split/Inspector" unique_id=769678052]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.25
+theme_override_constants/separation = 12
+
+[node name="Fields" type="VBoxContainer" parent="Margin/Layout/Split/Inspector/Evidence" unique_id=591046169]
 custom_minimum_size = Vector2(210, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="Heading" type="Label" parent="Margin/Layout/Split/Inspector/Fields"]
-text = "原始字段"
+[node name="Heading" type="Label" parent="Margin/Layout/Split/Inspector/Evidence/Fields" unique_id=1045022613]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.83, 0.76, 1)
+text = "步骤详情"
 
-[node name="FieldTitle" type="Label" parent="Margin/Layout/Split/Inspector/Fields"]
+[node name="FieldTitle" type="Label" parent="Margin/Layout/Split/Inspector/Evidence/Fields" unique_id=2092062275]
 unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
 
-[node name="RawFields" type="RichTextLabel" parent="Margin/Layout/Split/Inspector/Fields"]
+[node name="RawFields" type="RichTextLabel" parent="Margin/Layout/Split/Inspector/Evidence/Fields" unique_id=1164323375]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 focus_mode = 2
-selection_enabled = true
 theme_override_font_sizes/normal_font_size = 16
+selection_enabled = true
 
-[node name="SaveDialog" type="FileDialog" parent="."]
+[node name="IndexPanel" type="VBoxContainer" parent="Margin/Layout/Split/Inspector/Evidence" unique_id=1048020948]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.65
+theme_override_constants/separation = 8
+
+[node name="Heading" type="Label" parent="Margin/Layout/Split/Inspector/Evidence/IndexPanel" unique_id=102550515]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.83, 0.76, 1)
+text = "步骤节点"
+
+[node name="NodeIndex" type="Tree" parent="Margin/Layout/Split/Inspector/Evidence/IndexPanel" unique_id=1430622934]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+tooltip_text = "当前步骤涉及的文件和方法。点选节点查看对应的交接记录。"
+theme_override_font_sizes/font_size = 16
+hide_root = true
+
+[node name="SaveDialog" type="FileDialog" parent="." unique_id=1612302336]
 unique_name_in_owner = true
 title = "导出战斗实录"
-file_mode = 4
 access = 2
 filters = PackedStringArray("*.json ; JSON")
 
-[node name="ExportError" type="AcceptDialog" parent="."]
+[node name="ExportError" type="AcceptDialog" parent="." unique_id=1905907756]
 unique_name_in_owner = true
 title = "导出实录"
 
@@ -163,5 +214,9 @@ title = "导出实录"
 [connection signal="pressed" from="Margin/Layout/Header/Export" to="." method="_export_requested"]
 [connection signal="pressed" from="Margin/Layout/Header/Close" to="." method="hide"]
 [connection signal="item_selected" from="Margin/Layout/Split/History/Timeline" to="." method="_show_selection"]
+[connection signal="toggled" from="Margin/Layout/Split/Inspector/Detail/RouteControls/RouteMode" to="." method="_route_mode_changed"]
+[connection signal="toggled" from="Margin/Layout/Split/Inspector/Detail/RouteControls/IndexToggle" to="." method="_index_toggled"]
 [connection signal="meta_clicked" from="Margin/Layout/Split/Inspector/Detail/Details" to="." method="_detail_clicked"]
+[connection signal="item_selected" from="Margin/Layout/Split/Inspector/Detail/Route" to="." method="_route_item_selected"]
+[connection signal="item_selected" from="Margin/Layout/Split/Inspector/Evidence/IndexPanel/NodeIndex" to="." method="_node_selected"]
 [connection signal="file_selected" from="SaveDialog" to="." method="_export_to"]

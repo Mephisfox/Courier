@@ -1,14 +1,13 @@
 [gd_resource type="Resource" script_class="BattlePowerDefinition" format=3 uid="uid://bsk0ovar2uwg4"]
 
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Op"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpShareDamage.gd" id="ShareDamage"]
+[ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Op"]
 [ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="Power"]
+[ext_resource type="Script" uid="uid://j0svx4ecnqk6" path="res://10_Content/Battle/Definitions/Ops/OpShareDamage.gd" id="ShareDamage"]
 
 [sub_resource type="Resource" id="Share"]
 script = ExtResource("ShareDamage")
 timing = "damage_allocation"
 target = "power.source"
-percent = 50
 spend_when = "adopted"
 spend_layers = 1
 
@@ -16,6 +15,7 @@ spend_layers = 1
 script = ExtResource("Power")
 id = "guard_cover"
 display_name = "受到援护"
-per_source = true
 presentation = "guard"
+power_type = PackedStringArray()
+per_source = true
 operations = Array[ExtResource("Op")]([SubResource("Share")])

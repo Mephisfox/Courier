@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BattleEncounter" format=3]
+[gd_resource type="Resource" script_class="BattleEncounter" format=3 uid="uid://8atm1th8ch1u"]
 
 [ext_resource type="Script" uid="uid://difag2rcebwc0" path="res://10_Content/Characters/CharacterDefinition.gd" id="CharacterDef"]
 [ext_resource type="Script" uid="uid://b7dk4x6ibcgcp" path="res://10_Content/Battle/Definitions/Encounter/BattleEncounter.gd" id="EncounterDef"]

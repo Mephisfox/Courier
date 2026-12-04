@@ -1,7 +1,7 @@
 class_name FlowManager_DealDamage
 extends EX_Frame
 ## @GenDomain: [30_BattleRoom][Combat][DealDamage][Rev: 2] Settle all shares and synchronously deliver the facts of one hit
-## @GenChain: [One hit] -> (contact, allocate, debit all, write all life, consume, publish, respond) -> [Completed hit identity]
+## @GenChain: [One hit] -> (contact, allocate and spend cover, debit all, write all life, publish, respond) -> [Completed hit identity]
 ## @GenUnit: Return: DD_HitIdentity after all nested tasks finish, null for an unavailable target
 ## @Invariant: Authority: Order within this hit | LegalPath: Life takes DD_PaidShare after the complete debit pass | Never: Compute a domain's share or formula
 
@@ -53,7 +53,7 @@ func _next_debit() -> void:
 		return
 	var share := participants[share_index]
 	call_child(FlowManager_EnergyChange.task(run, request.source, share.recipient,
-		share.energy_delta(), "energy_damage_applied", false), _receive_debit)
+		share.energy_delta(), "energy_damage_applied", FlowManager_EnergyChange.Delivery.BY_PARENT), _receive_debit)
 
 
 func _receive_debit() -> void:
@@ -69,8 +69,6 @@ func _settle_life() -> void:
 		if not run.failure.is_empty():
 			return
 		losses.append(loss)
-	for adopted in Flow_DamageSettlement.adopted_uses(losses, attack):
-		Resolve_ConsumePower.spend_hit_use(run, adopted, "damage_applied")
 	advance(_freeze_shares)
 
 

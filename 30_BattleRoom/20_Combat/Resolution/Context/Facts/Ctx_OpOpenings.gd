@@ -3,30 +3,32 @@ class_name Ctx_OpOpenings
 extends RefCounted
 ## @GenDomain: [30_BattleRoom][Combat][Openings][Rev: 1] Expose the exact attachments owned by cast, facts and domains
 ## @GenChain: [Opening and verb] -> (query its owning contract) -> [Same implementation for editor, load and runtime]
-## @GenUnit: Return: A declared implementation or an unavailable placement
+## @GenUnit: Return: The implementation and legal spending modes for one placement, or an empty binding
 ## @Invariant: Authority: Read-only projection | LegalPath: Reference the actual point's declarations | Never: Supply a fallback operation or order
 
-static var FORMULAS: Array[Script]:
+static var FORMULAS: Dictionary:
 	get:
-		return [OpStat_ModifyAttack, OpStat_ModifyDefense, OpStat_ModifyDamageTaken,
-			OpStat_ModifyHealingReceived, OpOffer_ShareDamage, OpOffer_NullifyOp]
+		return {
+			Resolve_Attack.OPENING.event: Resolve_Attack.OPENING,
+			Hook_DamageTaken.DEFENSE.event: Hook_DamageTaken.DEFENSE,
+			Hook_DamageTaken.MITIGATION.event: Hook_DamageTaken.MITIGATION,
+			Resolve_Healing.OPENING.event: Resolve_Healing.OPENING,
+			Hook_Allocation.OPENING.event: Hook_Allocation.OPENING,
+		}
 
 
-static func formula(timing: String) -> Script:
-	for implementation: Script in FORMULAS:
-		if implementation.OPENING.event == timing:
-			return implementation
-	return null
-
-
-static func binding(timing: String, verb: String) -> Script:
+static func binding(timing: String, verb: String) -> Dictionary:
 	if timing == "on_cast":
-		return Flow_CastOpenings.binding(verb)
-	var provider := formula(timing)
-	if provider != null:
-		return provider if provider.OPENING.verb == verb else null
+		var cast := Flow_CastOpenings.binding(verb)
+		return {} if cast == null else {"implementation": cast, "spending": ["none"]}
+	var formula: Dictionary = FORMULAS.get(timing, {})
+	if not formula.is_empty():
+		return formula.operations.get(verb, {})
 	var point := Ctx_FactContractIndex.get_contract(timing)
-	return point.get("operations", {}).get(verb)
+	var effect: Script = point.get("operations", {}).get(verb)
+	if effect == null:
+		return {}
+	return {"implementation": effect, "spending": Ctx_FactContractIndex.spending(point)}
 
 
 static func timings(verb: String, owner: String) -> PackedStringArray:
@@ -34,9 +36,9 @@ static func timings(verb: String, owner: String) -> PackedStringArray:
 	if owner != "power" and Flow_CastOpenings.binding(verb) != null:
 		result.append("on_cast")
 	if owner != "skill":
-		for provider: Script in FORMULAS:
-			if provider.OPENING.verb == verb:
-				result.append(provider.OPENING.event)
+		for point: Dictionary in FORMULAS.values():
+			if point.operations.has(verb):
+				result.append(point.event)
 		for point: Dictionary in Ctx_FactContractIndex.CONTRACTS.values() + Flow_BoundaryFacts.CONTRACTS.values():
 			if point.operations.has(verb):
 				result.append(point.event)
@@ -46,9 +48,8 @@ static func timings(verb: String, owner: String) -> PackedStringArray:
 static func targets(timing: String) -> PackedStringArray:
 	if timing == "on_cast":
 		return PackedStringArray(["action.actor", "action.selected_target"])
-	var provider := formula(timing)
-	if provider != null:
-		return PackedStringArray([provider.OPENING.target])
+	if FORMULAS.has(timing):
+		return PackedStringArray([FORMULAS[timing].target])
 	var point := Ctx_FactContractIndex.get_contract(timing)
 	if point.is_empty():
 		return PackedStringArray()

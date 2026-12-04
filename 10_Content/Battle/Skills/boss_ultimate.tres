@@ -1,15 +1,15 @@
 [gd_resource type="Resource" script_class="BattleSkill" format=3 uid="uid://dbynr8ca0uutu"]
 
+[ext_resource type="Script" uid="uid://ijhn6hgcawjt" path="res://10_Content/Battle/Definitions/Ops/OpDealDamage.gd" id="OpDealDamage"]
 [ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="OpSpec"]
 [ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillDef"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpDealDamage.gd" id="OpDealDamage"]
 
 [sub_resource type="Resource" id="Op_1"]
 script = ExtResource("OpDealDamage")
+power_percent = 108
+pose_damage = 18
 target = "action.selected_target"
 distribution = 2
-pose_damage = 18
-power_percent = 108
 
 [resource]
 script = ExtResource("SkillDef")

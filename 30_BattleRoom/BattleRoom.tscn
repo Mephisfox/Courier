@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://cud2mj6xc8kmm" path="res://30_BattleRoom/BattleRoom.gd" id="1_room"]
 [ext_resource type="PackedScene" uid="uid://boibwm6rb4rcb" path="res://30_BattleRoom/View/BattleView.tscn" id="2_view"]
-
 [ext_resource type="PackedScene" path="res://30_BattleRoom/View/ResultPanel/BattleResultPanel.tscn" id="3_panel"]
 
 [node name="BattleRoom" type="Control" unique_id=124275279]
@@ -25,6 +24,6 @@ unique_name_in_owner = true
 [connection signal="leave_requested" from="BattleView" to="." method="_leave_requested"]
 [connection signal="observer_window_requested" from="BattleView" to="." method="_observer_window_requested"]
 [connection signal="playback_finished" from="BattleView" to="." method="_playback_finished"]
-[connection signal="playback_retry_requested" from="BattleView" to="." method="_retry_playback"]
 [connection signal="playback_record" from="BattleView" to="." method="_playback_record"]
+[connection signal="playback_retry_requested" from="BattleView" to="." method="_retry_playback"]
 [connection signal="action_requested" from="ResultPanel" to="." method="_result_button_pressed"]

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="BattleLoadout" format=3 uid="uid://diahas5rf8tyn"]
 
+[ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="7_f23ba"]
 [ext_resource type="Resource" uid="uid://buott878hltbr" path="res://10_Content/Battle/Skills/group_restore.tres" id="GroupRestore"]
 [ext_resource type="Resource" uid="uid://cwyvqa5mnaya0" path="res://10_Content/Battle/Skills/power_hit.tres" id="PowerHit"]
 [ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillType"]

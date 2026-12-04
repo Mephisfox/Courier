@@ -2,7 +2,7 @@ class_name ResolveManager_HealthLoss
 extends RefCounted
 ## @GenDomain: [30_BattleRoom][Combat][DomainOrder][Rev: 1] Connect the recipient's mitigation opening, formula and actual write
 ## @GenChain: [Allocation and completed energy pass] -> (read mitigation, calculate, write life) -> [Fixed receipt]
-## @GenUnit: Return: Committed recipient loss and adopted sources
+## @GenUnit: Return: Committed recipient loss
 ## @Invariant: Authority: Health-domain order | LegalPath: Require actual energy before calculating life | Never: Settle a resource or Power domain
 
 static func settle(run: BattleCandidate, damage: DD_HitIdentity, attack: DD_Attack,
@@ -13,5 +13,5 @@ static func settle(run: BattleCandidate, damage: DD_HitIdentity, attack: DD_Atta
 	var defense := Hook_DamageTaken.mitigation(run, damage, attack, paid.share, paid.debit, paid.energy_after_all)
 	if not run.failure.is_empty():
 		return null
-	var calculated := Resolve_HealthLoss.calculate(run, defense)
-	return Resolve_HealthLoss.write(run, damage, paid.share, paid.debit, calculated)
+	var pending := Resolve_HealthLoss.calculate(run, defense)
+	return Resolve_HealthLoss.write(run, damage, paid.share, paid.debit, pending)

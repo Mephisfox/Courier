@@ -29,7 +29,7 @@ static func from_response(run: BattleCandidate, spec: BattleOperationSpec, fact:
 static func _bind(spec: BattleOperationSpec, issuer: String, names: Dictionary,
 		origin: Dictionary, stage: String) -> ES_BoundEffect:
 	var bound := ES_BoundEffect.new(spec, issuer, names.get(spec.target, ""), stage, origin)
-	bound.implementation = Ctx_OpOpenings.binding(spec.timing, spec.op)
+	bound.implementation = Ctx_OpOpenings.binding(spec.timing, spec.op).get("implementation")
 	if bound.implementation == null:
 		bound.skip_reason = "unavailable_opening"
 		return bound

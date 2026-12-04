@@ -1,13 +1,13 @@
 [gd_resource type="Resource" script_class="BattleSkill" format=3 uid="uid://4s2pjc20ms8k"]
 
+[ext_resource type="Script" uid="uid://cjegtfqxcxu43" path="res://10_Content/Battle/Definitions/Ops/OpChangeEnergy.gd" id="OpChangeEnergy"]
 [ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="OpSpec"]
 [ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillDef"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpChangeEnergy.gd" id="OpChangeEnergy"]
 
 [sub_resource type="Resource" id="Op_1"]
 script = ExtResource("OpChangeEnergy")
-target = "action.actor"
 amount = 10
+target = "action.actor"
 
 [resource]
 script = ExtResource("SkillDef")

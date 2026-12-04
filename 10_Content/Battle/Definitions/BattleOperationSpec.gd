@@ -19,7 +19,7 @@ enum Distribution { NONE, SPLASH, GROUP, BOUNCE }
 @export var target := ""
 @export_group("Limit and cost")
 @export_enum("none", "cycle", "round", "turn", "action", "damage") var once_per := "none"
-@export_enum("none", "triggered", "adopted", "damage_adopted", "action_adopted") var spend_when := "none"
+@export var spend_when := "none"
 @export_range(0, 1024, 1, "or_greater") var spend_layers := 0
 @export_group("Visits")
 @export_range(1, 1024, 1, "or_greater") var segments := 1
@@ -42,6 +42,12 @@ func _validate_property(property: Dictionary) -> void:
 	if property.name == "target":
 		property.hint = PROPERTY_HINT_ENUM
 		property.hint_string = ",".join(Ctx_OpOpenings.targets(timing))
+	if property.name == "spend_when":
+		var choices := PackedStringArray(Ctx_OpOpenings.binding(timing, op).get("spending", []))
+		property.hint = PROPERTY_HINT_ENUM
+		property.hint_string = ",".join(choices)
+		if choices.size() == 1 and spend_when == choices[0]:
+			property.usage |= PROPERTY_USAGE_READ_ONLY
 
 
 func _init(verb := "", opening := "", receiver := "power.holder") -> void:

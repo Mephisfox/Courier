@@ -1,22 +1,21 @@
 [gd_resource type="Resource" script_class="BattleSkill" format=3 uid="uid://btyddy4mj10xj"]
 
+[ext_resource type="Script" uid="uid://8s2vm0hckwab" path="res://10_Content/Battle/Definitions/Ops/OpApplyPower.gd" id="OpApplyPower"]
+[ext_resource type="Script" uid="uid://ijhn6hgcawjt" path="res://10_Content/Battle/Definitions/Ops/OpDealDamage.gd" id="OpDealDamage"]
 [ext_resource type="Resource" uid="uid://g8ptdr1g5l7q" path="res://tests/fixtures/combat_rewrite/vulnerability.tres" id="Power"]
 [ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="Skill"]
 [ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Spec"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpDealDamage.gd" id="OpDealDamage"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpApplyPower.gd" id="OpApplyPower"]
 
 [sub_resource type="Resource" id="Damage"]
 script = ExtResource("OpDealDamage")
+power_percent = 30
 target = "action.selected_target"
 segments = 2
-power_percent = 30
 
 [sub_resource type="Resource" id="Mount"]
 script = ExtResource("OpApplyPower")
-target = "action.selected_target"
-cast_placement = "after"
 power = ExtResource("Power")
+target = "action.selected_target"
 
 [resource]
 script = ExtResource("Skill")

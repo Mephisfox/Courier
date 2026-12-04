@@ -22,13 +22,14 @@ static func damage(run: BattleCandidate, request: DD_Request) -> String:
 
 
 static func change_energy(run: BattleCandidate, source: String, recipient: String, amount: int) -> Dictionary:
-	var frame := FlowManager_EnergyChange.task(run, source, recipient, amount, "fixture")
+	var frame := FlowManager_EnergyChange.task(run, source, recipient, amount, "fixture",
+		FlowManager_EnergyChange.Delivery.BY_ENERGY_FLOW)
 	run.execution.settle(run, frame)
 	return frame.result.fields()
 
 
 static func heal(run: BattleCandidate, source: String, recipient: String, power_percent: int) -> Dictionary:
-	var frame := FlowManager_RestoreHealth.task(run, source, recipient, power_percent, "fixture")
+	var frame := FlowManager_RestoreHealth.task(run, source, recipient, power_percent)
 	run.execution.settle(run, frame)
 	return frame.result.fields()
 
@@ -51,7 +52,6 @@ static var _op_types := {
 	"request_action": OpRequestAction,
 	"request_turn": OpRequestTurn,
 	"change_charge": OpChangeCharge,
-	"nullify_op": OpNullifyOp,
 	"share_damage": OpShareDamage,
 	"modify_attack": OpModifyAttack,
 	"modify_defense": OpModifyDefense,

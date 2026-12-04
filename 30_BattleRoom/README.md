@@ -5,34 +5,58 @@
 ## BattleRoom 外层路线图
 
 ```mermaid
-flowchart TD
-    World["World 交付遭遇与编队"] --> Prep["准备入场局面，建立 Session"]
-    Prep --> Input["开战／玩家或 AI 提交选择／演出完成回执"]
-    Input --> Session["Session 建立本次候选局面，校验输入"]
-    Session -->|输入有效| P["Progression 从当前推进位置接手"]
+---
+config:
+  themeCSS: |
+    /* Mermaid 按闭合顺序绘制三个框：opt、内圈、外圈。 */
+    g:has(.loopLine) ~ g .loopLine { stroke: #E58A24 !important; stroke-dasharray: 6 4 !important; }
+---
+sequenceDiagram
+    participant Room as 房间
+    participant S as Session
+    participant P as Progression
+    participant R as Resolution
 
-    P -->|已选择技能，资格复核通过| R[["Resolution<br/>结清一次施放或一个战斗边界"]]
-    P -->|开战、周期或轮边界、Turn 开始或结束、单位入场| R
-    R -->|根结算成功，交回 RS_Result| H["Progression 在原交接点继续<br/>处理本次结果及追加 Turn 请求"]
+    loop 外圈 · 每收到一次输入
+        Room->>S: 开战、提交选择或确认演出完成
+        S->>P: 输入有效，交入本次候选局面
 
-    P -->|认负，或在演出窗口登记预约| H
-    H --> D{"Progression 决定下一步"}
+        loop 内圈 · 仍有可以自动推进的步骤
+            P->>P: 推进当前步骤
+            opt 本步需要结算已获准的施放或战斗边界
+                P->>R: 交入本次结算
+                R-->>P: 结清后回到原调用点，交回结果与追加 Turn 请求
+            end
+        end
 
-    D -->|仍有自动步骤| P
-    D -->|大招可立即执行，或演出回执后预约复核通过| Insert["保留原 Turn，开启插入 Turn<br/>Prepare 边界结清后复核施放"]
-    Insert -->|已获准的插入施放| R
-    H -->|插入 Turn 的 Finish 边界已结清| Resume["关闭并弹出插入 Turn<br/>恢复先前记住的位置"]
-    Resume --> D
-
-    D -->|到达窗口或终局| Stop["交回明确的停止结果<br/>选招／最后补位／等待演出回执／战斗结束"]
-    Stop --> Publish["Session 提交候选，发布局面、事实与停止结果"]
-    Publish -->|下一次选择或演出回执| Input
-    Publish -->|战斗结束| Result["房间交付结果给 World"]
+        P-->>S: 到达选招、最后补位、演出窗口或终局
+        S-->>Room: 提交候选，发布局面、事实与窗口
+    end
 ```
 
 一次输入可以穿过多次内核结算。派生 Action 在 Resolution 内兑现，追加 Turn 随成功的 `RS_Result` 交给 Progression 安排。Progression 走到下一窗口或终局才交回 Session。观察窗只读取房间记录。[推进和停止位置](./20_Combat/Progress/ProgressManager_Progression.gd) · [提交与失败回滚](./20_Combat/Session/BattleSession.gd) · [终局交付](./30_ResultDelivery/BattleResultDelivery.gd)
 
-图中展开成功路径。输入过期或候选结算失败时，Session 保留上次发布的状态与窗口。成功的插入施放先开放自己的演出窗口，收到回执并处理完该窗口的预约后才结束插入 Turn。若 Prepare 后施放复核未通过，则直接走该 Turn 的 Finish 边界并恢复原位置。[插入施放与收尾](./20_Combat/Progress/Insertion/Turn/Progress_InsertUltimate.gd) · [演出回执与预约队列](./20_Combat/Progress/Insertion/ProgressManager_Insertions.gd)
+输入过期或候选结算失败时，Session 保留上次发布的状态与窗口。
+
+### 演出回执后从哪里继续
+
+行动空档获准的大招立即进入插入 Turn。常规施放和插入施放成功后都打开演出窗口。这次施放使另一个计数器就绪时，推进器会在新窗口受理它，把预约排入该窗口的队尾。玩家也可以在这里预约大招或补位。[常规施放](./20_Combat/Progress/Action/ProgressManager_RegularAction.gd) · [计数器受理与预约](./20_Combat/Progress/Insertion/ProgressManager_Insertions.gd)
+
+```mermaid
+flowchart TD
+    Receipt["收到当前演出的回执<br/>记住本窗口的预约队列和待结束的插入 Turn"] --> Next{"本窗口还有预约？"}
+    Next -->|有| Check["取队首，用当前局面复核"]
+    Check -->|失效，或补位已结清| Next
+    Check -->|大招获准| Cast["进入插入 Turn，结清 Prepare 后复核施放"]
+    Cast -->|复核未通过，结束该 Turn| Next
+    Cast -->|施放成功| Child["打开子演出窗口，保留父队列<br/>等待子窗口回执"]
+    Child -->|收到回执| Receipt
+    Next -->|已取完| Finish["若本窗口属于插入 Turn，结清其 Finish 并弹出该 Turn"]
+    Finish -->|还有父队列，接回其队首| Next
+    Finish -->|所有队列已结清| Advance["Progression 继续推进原回合或下一边界"]
+```
+
+同一演出里依次预约甲、乙，甲的演出里又预约丙。甲施放后，先处理丙及其演出，再结束甲的插入 Turn，最后才轮到乙复核。[窗口保存的队列与 Turn](./20_Combat/BattleData/BattleState/Progression/InsertionState.gd) · [回执与父队列恢复](./20_Combat/Progress/Insertion/ProgressManager_Insertions.gd) · [插入 Turn 的 Prepare 与 Finish](./20_Combat/Progress/Insertion/Turn/Progress_InsertUltimate.gd)
 
 ## 词条
 
@@ -40,7 +64,7 @@ flowchart TD
 | --- | --- |
 | 周期（Cycle）／阵营轮（Round） | 我方一轮、敌方一轮构成一个周期。每个阵营轮安排本方角色的常规个人回合。 |
 | 个人回合（Turn） | 一名角色从 Prepare 到 Finish 的一次行动机会。即时技能结清后可继续选招，切回角色时沿用原回合。 |
-| 追加常规回合 | 同一阵营轮内，为已结束个人回合的在场存活角色再开一个常规 Turn。重新选招，完整走 Prepare 和 Finish，照常推进按个人回合计的 Buff 时长。 |
+| 追加常规回合 | 推进到本阵营轮的个人回合阶段，才可为本轮已有排期、且该 Turn 已关闭的在场存活角色追加常规 Turn。角色重新选招，完整走 Prepare 和 Finish，照常推进按个人回合计的 Buff 时长。[追加资格](./20_Combat/Progress/Turn/Progress_ScheduleRequestedTurns.gd) |
 | 插入回合（插入额外回合） | 在允许的时点暂停当前推进，施放者开启独立 Turn 执行已选大招。结清后回到插入处，进出均不推进按常规 Turn 计的 Buff 时长。 |
 | 后置额外回合（后置插入回合，待定） | 当前回合结清后再进入，沿用常规选招和结束规则，可与同阵营尚未结束的常规 Turn 来回切换。 |
 | 推进（Progression）／窗口（Window） | 推进流程安排轮、回合与插入。窗口标明当前允许的输入，如选招、预约插入或确认演出完成。 |
@@ -56,4 +80,4 @@ flowchart TD
 | 请求（Request） | 提出请求后原流程即可继续。接收方到约定边界按当时局面复核，例如派生施放复核费用与目标，追加 Turn 由 Progression 受理。 |
 | 大招（ultimate） | 敌我共用装配槽和插入 Turn。玩家预约的大招在施放时付充能。计数大招免费，主技能及派生结清后恢复计数。 |
 | 独立计数器 | 伤害 Flow 显式交付每份正数失血，Progress 在常规 Turn 实际关闭时交付完成事实。计数首次归零留下来源。Progress 在机会点复核，主施放和派生成功结清后重置。 |
-| 观察（Observation）／观察窗（ObserverWindow） | 战斗事实随结算产生，房间另记输入、发布与播放经过。观察窗只读展示这些记录，关闭后求解结果相同。 |
+| 观察（Observation）／观察窗（ObserverWindow） | 战斗事实随结算产生，房间另记输入、发布与播放经过。关窗时按收到的顺序暂存实录，开窗或导出时再整理。左栏选战斗经过，中栏选结算路线中的一步，也可切回逐条实录。最右栏按脚本列出当前步骤的节点，点选调用、接手或实际返回的位置，在第三栏查看对应记录。 |

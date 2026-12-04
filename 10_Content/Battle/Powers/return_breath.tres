@@ -1,22 +1,22 @@
 [gd_resource type="Resource" script_class="BattlePowerDefinition" format=3 uid="uid://t86kcr7w0i4d"]
 
 [ext_resource type="Script" uid="uid://rcgcotlp7e5k" path="res://10_Content/Battle/Definitions/BattleOperationSpec.gd" id="Op"]
+[ext_resource type="Script" uid="uid://cjegtfqxcxu43" path="res://10_Content/Battle/Definitions/Ops/OpChangeEnergy.gd" id="OpChangeEnergy"]
 [ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="Power"]
-[ext_resource type="Script" path="res://10_Content/Battle/Definitions/Ops/OpChangeEnergy.gd" id="OpChangeEnergy"]
 
 [sub_resource type="Resource" id="Recover"]
-script = ExtResource("OpChangeEnergy")
-target = "power.holder"
-amount = 4
 resource_name = "回气"
+script = ExtResource("OpChangeEnergy")
+amount = 4
 timing = "health_lost"
 scope = "target"
-once_per = "action"
 conditions = Array[Dictionary]([{
 "compare": "ne",
 "left": "event.caster_side",
 "right": "power.holder_side"
 }])
+target = "power.holder"
+once_per = "action"
 spend_when = "triggered"
 spend_layers = 1
 
@@ -24,7 +24,8 @@ spend_layers = 1
 script = ExtResource("Power")
 id = "return_charm"
 display_name = "回气符"
-stack_layers = true
+power_type = PackedStringArray()
 initial_layers = 3
 max_layers = 3
+stack_layers = true
 operations = Array[ExtResource("Op")]([SubResource("Recover")])
