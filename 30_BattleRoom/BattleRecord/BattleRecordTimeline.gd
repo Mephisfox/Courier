@@ -6,10 +6,11 @@ extends RefCounted
 ## @Invariant: Authority: Read-only diagnostic projection | LegalPath: Preserve recorded order within each attempt | Never: Publish rolled-back work as a fact
 
 const FORMAT_VERSION := 7
-const ITEM_KINDS := ["round_started", "turn_started", "turn_ended", "action_started", "ultimate_reserved",
-	"replacement_reserved", "ultimate_inserted", "reserve_entered", "ultimate_resumed", "replacement_resumed",
-	"ultimate_rejected", "replacement_rejected", "battle_finished"]
-const HANDOFFS := ["ultimate_reserved", "ultimate_inserted", "ultimate_resumed", "ultimate_rejected",
+const ITEM_KINDS := ["round_started", "turn_started", "turn_ended", "action_started", "insertion_reserved",
+	"replacement_reserved", "insertion_inserted", "reserve_entered", "insertion_resumed", "replacement_resumed",
+	"insertion_rejected", "insertion_no_action", "replacement_rejected", "battle_finished"]
+const HANDOFFS := ["insertion_reserved", "insertion_inserted", "insertion_resumed", "insertion_rejected",
+	"insertion_charge_paid", "insertion_no_action",
 	"replacement_reserved", "reserve_entered", "replacement_resumed", "replacement_rejected",
 	"action_request_enqueued", "action_request_taken", "request_checked",
 	"turn_request_enqueued", "turn_request_rejected", "turn_scheduled"]
@@ -85,7 +86,7 @@ func record_step(intent: Dictionary, result: Dictionary) -> void:
 func _input_title(intent: Dictionary) -> String:
 	var actor := str(intent.get("actor", ""))
 	var labels := {"begin": "战斗开始", "complete_playback": "演出回执", "end_turn": "结束回合",
-		"accept_defeat": "接受败北", "replace": "请求补位", "ultimate": "请求大招", "enemy": "敌方选招", "shot": "选择技能"}
+		"accept_defeat": "接受败北", "replace": "请求补位", "insertion": "申请插入回合", "enemy": "敌方选招", "shot": "选择技能"}
 	return ("%s %s %s" % [_names.get(actor, actor), labels.get(intent.get("type"), "结算尝试"), intent.get("skill", "")]).strip_edges()
 
 
@@ -122,9 +123,9 @@ func _append_rows(item: Dictionary, trace: Array, start: int, end: int) -> void:
 				style = "operation"
 			"route_enter", "route_resume", "route_exit", "route_root_end":
 				style = "route"
-		var counter_receipt: bool = (raw.kind == "ultimate_checked" and fields.get("accepted", false)
+		var counter_receipt: bool = (raw.kind == "insertion_checked" and fields.get("accepted", false)
 			and fields.get("request", {}).has("counter_source")) or (raw.kind == "ultimate_counter_changed"
-			and not str(fields.get("successful_action_id", "")).is_empty())
+			and not str(fields.get("request_id", "")).is_empty())
 		var handoff: bool = raw.kind in HANDOFFS or counter_receipt
 		if handoff:
 			style = "handoff"

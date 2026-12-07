@@ -9,14 +9,7 @@ const VISITS_UNITS := true
 const DISTRIBUTION := "series"
 
 
-static func valid(spec: BattleOperationSpec, valid_value: Callable) -> bool:
-	var configured := spec as OpChangeEnergy
-	if configured == null:
-		return false
-	if configured.amount_from == "fixed":
-		return true
-	return configured.amount_from in ["event.actual_damage", "event.actual_pose_damage", "event.actual_energy", "event.actual_healing"] \
-		and valid_value.call(configured.amount_from)
+static var spec_type: Script = OpChangeEnergy
 
 
 static func issue(run: BattleCandidate, effect: ES_BoundEffect, recipient: String, _flank: bool, _sequence: int) -> EX_Frame:

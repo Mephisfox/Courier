@@ -13,6 +13,12 @@ extends Resource
 @export var base_defense := 0
 @export var max_energy := BattleResourceScale.DEFAULT_MAX_ENERGY
 @export var energy_unit := BattleResourceScale.DEFAULT_ENERGY_UNIT
+@export_storage var insertion_mode := "none"
+@export_storage var max_charge := 0
+@export_storage var counter_type := ""
+@export_storage var counter_count := 0
+@export_storage var counter_skill: BattleSkill
+@export_storage var inserted_turn_power: BattlePowerDefinition
 @export_storage var skills: Array[BattleSkill] = []
 @export var starting_powers: Array[String] = []
 @export_storage var loadout_path := ""

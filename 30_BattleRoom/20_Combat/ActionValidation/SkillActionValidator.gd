@@ -14,24 +14,33 @@ func _init(catalog: BattleCatalog) -> void:
 	_catalog = catalog
 
 
-func skill_for(table: Dictionary, actor: String, slot: String) -> BattleSkill:
-	if not table["units"].has(actor):
-		return null
+func equipped_options(table: Dictionary, actor: String, inserted: bool) -> Dictionary:
 	var definition := _catalog.unit(table["units"][actor]["definition"])
-	return definition.equipped_skill(slot)
+	var choices := {}
+	for skill: BattleSkill in definition.skills:
+		var option := skill_options(table, actor, skill)
+		if not inserted and not BattleTurnState.can_choose(table, actor, skill):
+			option.targets = []
+			option.reason = "skill_unavailable_in_turn"
+		option["skill"] = skill
+		choices[skill.slot()] = option
+	return choices
 
 
 func skill_options(table: Dictionary, actor: String, skill: BattleSkill, regular_enemy: bool = false) -> Dictionary:
 	if skill == null:
-		return {"targets": []}
+		return {"targets": [], "energy_cost": 0, "reason": "unknown_skill"}
 	var unit: Dictionary = table["units"][actor]
-	var payment := _payment(skill)
-	var available := _payment_error(table, unit, payment, regular_enemy).is_empty()
-	return {"targets": _targets(table, actor, skill) if available else [], "energy_cost": payment["energy"]}
+	var payment := Flow_CastPayment.quote(unit, skill)
+	var reason := _payment_error(table, unit, payment, regular_enemy)
+	var targets := _targets(table, actor, skill) if reason.is_empty() else []
+	if targets.is_empty() and reason.is_empty():
+		reason = "target_ineligible"
+	return {"targets": targets, "energy_cost": payment.energy, "reason": reason}
 
 
 func check_start(table: Dictionary, action: Ctx_ActionInstance) -> Dictionary:
-	if not action.valid_fields or action.kind not in ["shot", "enemy", "ultimate", "derived"]:
+	if not action.valid_fields or action.kind not in ["shot", "enemy", "insertion", "derived"]:
 		return {"error": "invalid_fields"}
 	var actor := action.actor
 	if not BattleFormation.seated(table, actor):
@@ -43,18 +52,20 @@ func check_start(table: Dictionary, action: Ctx_ActionInstance) -> Dictionary:
 	var skill := _catalog.skill(action.skill)
 	if skill == null:
 		return {"error": "unknown_skill"}
-	if action.kind != "derived" and definition.equipped_skill(skill.slot()) != skill:
+	if action.kind == "insertion":
+		var turn := BattleTurnState.active(table)
+		if turn.get("kind") != BattleTurnState.INSERTED or turn.status != BattleTurnState.OPEN \
+				or turn.actor != actor or turn.id != action.turn_id or action.request_id.is_empty() \
+				or turn.get("request_id") != action.request_id or turn.get("counter_source", {}) != action.counter_source:
+			return {"error": "wrong_insertion_turn"}
+	if not action.counter_source.is_empty():
+		if action.kind != "insertion" or definition.counter_skill != skill:
+			return {"error": "wrong_counter_skill"}
+	elif action.kind == "derived" and skill.is_ultimate():
+		return {"error": "wrong_skill_route"}
+	elif action.kind != "derived" and definition.equipped_skill(skill.slot()) != skill:
 		return {"error": "skill_not_equipped"}
-	if (action.kind == "ultimate") != skill.is_ultimate():
-		return {"error": "wrong_skill_route"}
-	if skill.uses_counter():
-		var counter: Dictionary = unit.get("ultimate_counter", {})
-		if counter.get("remaining", -1) != 0 or counter.get("skill") != skill.id or action.counter_source.is_empty() \
-				or counter.ready_source != action.counter_source:
-			return {"error": "counter_not_ready"}
-	elif not action.counter_source.is_empty():
-		return {"error": "wrong_skill_route"}
-	var payment := _payment(skill)
+	var payment := Flow_CastPayment.quote(unit, skill)
 	var payment_error := _payment_error(table, unit, payment, action.kind == "enemy")
 	if not payment_error.is_empty():
 		return {"error": payment_error, "payment": payment}
@@ -62,10 +73,6 @@ func check_start(table: Dictionary, action: Ctx_ActionInstance) -> Dictionary:
 	if action.selected_target in targets:
 		return {"error": "", "payment": payment}
 	return {"error": "target_ineligible", "payment": payment}
-
-
-func _payment(skill: BattleSkill) -> Dictionary:
-	return {"energy": skill.energy_cost, "charge": skill.charge_cost}
 
 
 func _payment_error(table: Dictionary, unit: Dictionary, payment: Dictionary, regular_enemy: bool) -> String:

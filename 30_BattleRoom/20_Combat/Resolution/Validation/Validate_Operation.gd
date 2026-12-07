@@ -1,80 +1,40 @@
 class_name Validate_Operation
 extends RefCounted
-## @GenDomain: [30_BattleRoom][Combat][Validation][Rev: 3] Admit operations through their real cast, response or formula opening
-## @GenChain: [Resource, owning declaration and available operands] -> (check attachment and order) -> [Diagnostic]
+## @GenDomain: [30_BattleRoom][Combat][Validation][Rev: 4] Admit operations through their real cast, response or formula opening
+## @GenChain: [Resource and owning definition] -> (check authoring choices, operands and settlement order) -> [Diagnostic]
 ## @GenUnit: Return: First invalid selector, operand, placement or unresolved combination
 ## @Invariant: Authority: Static configuration checks | LegalPath: Use the same binding as settlement | Never: Maintain a separate vocabulary or grant a missing point
-
-const IDENTITIES := ["none", "cycle", "round", "turn", "action", "damage"]
-
 
 static func error(spec: BattleOperationSpec, power: BattlePowerDefinition = null) -> String:
 	if spec == null:
 		return "空 Op 配置"
-	var binding := Ctx_OpOpenings.binding(spec.timing, spec.op)
-	if binding.is_empty():
-		return "时点 %s 没有接入动词 %s" % [spec.timing, spec.op]
-	if spec.target not in Ctx_OpOpenings.targets(spec.timing):
-		return "时点 %s 没有目标 %s" % [spec.timing, spec.target]
-	if spec.spend_when not in binding.spending:
-		return "%s 的 spend_when 不能为 %s，可选 %s" % [spec.timing, spec.spend_when, ", ".join(binding.spending)]
-	if power == null:
-		if spec.timing != "on_cast" or spec.scope != "field" or not spec.conditions.is_empty() or spec.once_per != "none" or spec.spend_layers != 0:
-			return "Skill 的施放配置或触发耗用无效"
-		return _effect_error(spec, binding.implementation, [])
-	if spec.timing == "on_cast":
-		return "Power 需要一个实际开放的条件或公式时点"
-	if spec.spend_layers < 0 or (spec.spend_when == "none") != (spec.spend_layers == 0) or spec.spend_layers > power.max_layers:
-		return "耗层无效"
-	var formula: Dictionary = Ctx_OpOpenings.FORMULAS.get(spec.timing, {})
-	if not formula.is_empty():
-		return _formula_error(spec, binding.implementation, power, formula)
-	var point := Ctx_FactContractIndex.get_contract(spec.timing)
-	if spec.scope not in Ctx_FactContractIndex.scopes(point):
-		return "时点 %s 没有开放范围 %s" % [spec.timing, spec.scope]
-	if spec.scope == "source" and "source" not in point.fields or spec.scope == "target" and str(point.target_field).is_empty():
-		return "时点没有所选的来源或目标"
-	if spec.once_per not in IDENTITIES or spec.once_per != "none" and not Ctx_FactContractIndex.provides_identity(point, spec.once_per):
-		return "时点缺少限次身份 %s" % spec.once_per
-	if spec.scope == "expired_instance" and power.duration_clock == "battle":
-		return "响应期限或耗层无效"
-	var linked := spec.linked_resource() as BattlePowerDefinition
-	if linked != null and linked.ownership == "action" and not Ctx_FactContractIndex.provides_identity(point, "action"):
-		return "挂载 Action Power 缺少行动上下文"
-	return _effect_error(spec, binding.implementation, point.fields)
+	var owner := "skill" if power == null else "power"
+	var choices := Ctx_OpOpenings.form(spec.op, spec.timing, owner, power)
+	if choices.is_empty():
+		return "%s 的 timing = %s 未开放给 %s，可选 %s" % [owner, spec.timing, spec.op,
+				", ".join(Ctx_OpOpenings.timings(spec.op, owner, power))]
+	var field_error := Ctx_OpOpenings.field_error(spec, choices)
+	if field_error.is_empty():
+		field_error = operand_error(spec, choices)
+	return "" if field_error.is_empty() else "%s：%s" % [spec.timing, field_error]
 
 
-static func _effect_error(spec: BattleOperationSpec, implementation: Script, fields: Array) -> String:
-	if not _conditions_valid(spec, fields):
-		return "条件引用了该时点不提供的字段"
-	if spec.segments < 1 or spec.distribution not in BattleOperationSpec.Distribution.values() or spec.bounce_count < 0:
-		return "段数或分发规则无效"
-	if (spec.distribution == BattleOperationSpec.Distribution.BOUNCE) != (spec.bounce_count > 0):
-		return "弹射次数无效"
-	if implementation.DISTRIBUTION == "group" and (spec.segments != 1 or spec.distribution not in [BattleOperationSpec.Distribution.NONE, BattleOperationSpec.Distribution.GROUP]):
-		return "该 Op 只接受单段单体或群体"
-	if implementation.DISTRIBUTION == "single" and (spec.segments != 1 or spec.distribution != BattleOperationSpec.Distribution.NONE):
-		return "该 Op 只接受单段单体"
-	return "" if implementation.valid(spec, func(value): return Ctx_ConditionEvaluator.value_is_valid(value, fields)) else "动词参数无效"
-
-
-static func _formula_error(spec: BattleOperationSpec, implementation: Script, power: BattlePowerDefinition, point: Dictionary) -> String:
-	if spec.scope != "field" or spec.once_per != "none" or spec.segments != 1 or spec.distribution != BattleOperationSpec.Distribution.NONE or spec.bounce_count != 0:
-		return "公式范围、限次或分发无效"
-	if power.ownership == "action" and (spec.spend_layers > 0 or point.combine == "share"):
-		return "公式耗用或归属无效"
-	if not _conditions_valid(spec, point.get("fields", [])):
-		return "公式条件引用了该读点不提供的字段"
-	return "" if implementation.valid(spec, Callable()) else "贡献或提议参数无效"
-
-
-static func _conditions_valid(spec: BattleOperationSpec, fields: Array) -> bool:
-	for condition: Dictionary in spec.conditions:
-		if condition.get("compare") not in Ctx_ConditionEvaluator.COMPARISONS:
-			return false
-		if not Ctx_ConditionEvaluator.value_is_valid(condition.get("left"), fields) or not Ctx_ConditionEvaluator.value_is_valid(condition.get("right"), fields):
-			return false
-	return true
+static func operand_error(spec: BattleOperationSpec, choices: Dictionary) -> String:
+	for field: String in choices.operand_ranges:
+		var bounds: Array = choices.operand_ranges[field]
+		var value: int = spec.get(field)
+		if value < bounds[0]:
+			return "%s = %d，最小为 %d" % [field, value, bounds[0]]
+		if bounds.size() == 2 and value > bounds[1]:
+			return "%s = %d，最大为 %d" % [field, value, bounds[1]]
+	for field: String in choices.operand_choices:
+		var available: Array = choices.operand_choices[field]
+		if spec.get(field) not in available:
+			return "%s = %s，可选 %s" % [field, spec.get(field), ", ".join(available)]
+	var implementation: Script = choices.implementation
+	if implementation.has_method("operand_error"):
+		return implementation.operand_error(spec)
+	return ""
 
 
 static func order_error(specs: Array[BattleOperationSpec], cast: bool) -> String:

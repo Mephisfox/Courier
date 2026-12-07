@@ -6,12 +6,15 @@ extends BattleOperationSpec
 ## @GenUnit: Return: Named inputs for modify_attack
 ## @Invariant: Authority: Static modify_attack parameters | LegalPath: Resolve through the owning battle rule | Never: Write battle state here
 
-@export_group("Operation")
-@export var bonus := 0
+@export_storage var bonus := 0
 
 
 func _init() -> void:
 	super("modify_attack", "read_attack")
+
+
+func effect_fields(view: InspectorForm, _options: Dictionary) -> void:
+	view.field("bonus", TYPE_INT)
 
 
 func operands() -> Dictionary:

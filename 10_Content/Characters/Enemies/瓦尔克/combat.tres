@@ -7,10 +7,21 @@
 [ext_resource type="Resource" uid="uid://btkgnnf5g4vel" path="res://10_Content/Battle/Skills/single.tres" id="skill_single"]
 [ext_resource type="Script" uid="uid://clqki25p5vspl" path="res://10_Content/Characters/BattleLoadout.gd" id="type"]
 [ext_resource type="Resource" uid="uid://dbynr8ca0uutu" path="res://10_Content/Battle/Skills/boss_ultimate.tres" id="Ultimate"]
+[ext_resource type="Script" path="res://10_Content/Stats/StatBlock.gd" id="StatBlock"]
+[ext_resource type="Resource" path="res://10_Content/Battle/Powers/inserted_turn.tres" id="EntryPower"]
+
+[sub_resource type="Resource" id="BaseStats"]
+script = ExtResource("StatBlock")
+max_hp = 320
+attack = 73
 
 [resource]
 script = ExtResource("type")
-hp = 320
-base_attack = 73
-skills = Array[ExtResource("SkillType")]([ExtResource("skill_single"), ExtResource("skill_flurry"), ExtResource("Ultimate")])
+stats = SubResource("BaseStats")
+insertion_mode = "counter"
+inserted_turn_power = ExtResource("EntryPower")
+counter_type = "own_regular_turn_finished"
+counter_count = 3
+counter_skill = ExtResource("Ultimate")
+skills = Array[ExtResource("SkillType")]([ExtResource("skill_single"), ExtResource("skill_flurry")])
 enemy_policy = ExtResource("policy")

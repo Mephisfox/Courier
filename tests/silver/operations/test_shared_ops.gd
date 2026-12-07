@@ -23,18 +23,17 @@ class FlatAttackBonus extends BattleOperationSpec:
 
 
 class FlatAttackContribution:
-	static func valid(spec: BattleOperationSpec, _valid_value: Callable) -> bool:
-		return spec is FlatAttackBonus
+	static var spec_type: Script = FlatAttackBonus
 
 	static func contribution(_spec: BattleOperationSpec) -> int:
 		return 7
 
 
-func _inspector_choices(spec: BattleOperationSpec, field: String) -> PackedStringArray:
+func _editor_field(spec: BattleOperationSpec, field: String) -> Dictionary:
 	for property: Dictionary in spec.get_property_list():
-		if property.name == field and property.hint == PROPERTY_HINT_ENUM:
-			return String(property.hint_string).split(",", false)
-	return PackedStringArray()
+		if property.name == field and int(property.usage) & PROPERTY_USAGE_EDITOR:
+			return property
+	return {}
 
 
 func test_formula_spending_matches_inspector_and_catalog() -> void:
@@ -42,9 +41,9 @@ func test_formula_spending_matches_inspector_and_catalog() -> void:
 	var panel := PANEL.duplicate(true) as BattlePowerDefinition
 	var attack := panel.operations[0] as OpModifyAttack
 	entry.catalog.add_power(panel)
-	assert_eq(_inspector_choices(attack, "spend_when"), PackedStringArray(["none"]))
-	assert_eq(_inspector_choices(COVER.operations[0], "spend_when"), PackedStringArray(["none", "adopted"]))
-	assert_eq(_inspector_choices(CHARM.operations[0], "spend_when"), PackedStringArray(["none", "triggered"]))
+	assert_true(_editor_field(attack, "form_spend_when").is_empty())
+	assert_eq(COVER.operations[0].get("form_spend_when"), "adopted")
+	assert_eq(CHARM.operations[0].get("form_spend_when"), "triggered")
 	assert_eq(entry.catalog.validation_error(), "")
 	attack.spend_when = "triggered"
 	attack.spend_layers = 1
@@ -69,8 +68,9 @@ func test_two_verbs_at_read_attack_in_either_registration_order() -> void:
 	for bindings: Dictionary in [regular.merged(extra), extra.merged(regular)]:
 		Resolve_Attack.OPENING.operations = bindings
 		for spec in power.operations:
-			assert_eq(_inspector_choices(spec, "timing"), PackedStringArray(["read_attack"]))
-			assert_eq(_inspector_choices(spec, "spend_when"), PackedStringArray(["none"]))
+			assert_eq(spec.get("form_timing"), "read_attack")
+			assert_true(bool(_editor_field(spec, "form_timing").get("usage", 0) & PROPERTY_USAGE_READ_ONLY))
+			assert_true(_editor_field(spec, "form_spend_layers").is_empty())
 		assert_eq(entry.catalog.validation_error(), "")
 		var attack := Resolve_Attack.for_heal(run, HOLDER)
 		assert_eq(attack.value, 67)
@@ -209,6 +209,34 @@ func test_charm_ablation_and_independent_action_claims() -> void:
 		assert_eq(run.input_record.trace.filter(func(row): return row.kind == "power_trigger_marked").size(), int(enabled))
 
 
+func test_expiry_timing_round_trip_preserves_authored_response_restrictions() -> void:
+	var power := BattlePowerDefinition.new()
+	power.duration_clock = "round_finish"
+	power.duration = 1
+	var gain := OpChangeEnergy.new()
+	gain.timing = "health_lost"
+	gain.target = "power.holder"
+	power.op_list = [gain]
+	for restriction: Dictionary in [{"scope": "target"}, {"target": "event.recipient"},
+			{"once_per": "action"}, {"conditions": CHARM.operations[0].conditions}]:
+		var field: String = restriction.keys()[0]
+		var original: Variant = gain.get(field)
+		gain.set(field, restriction[field])
+		var before := gain.describe()
+		var timings: String = _editor_field(gain, "form_timing").get("hint_string", "")
+		assert_false("power_expired" in timings.split(","), field)
+		gain.set("form_timing", "power_expired")
+		assert_eq(gain.describe(), before, field)
+		gain.set(field, original)
+
+	gain.get_property_list()
+	gain.set("form_timing", "power_expired")
+	assert_eq([gain.timing, gain.scope, gain.target], ["power_expired", "expired_instance", "power.holder"])
+	assert_eq(Validate_Operation.error(gain, power), "")
+	gain.set("form_timing", "health_lost")
+	assert_eq([gain.timing, gain.scope, gain.target], ["health_lost", "field", "power.holder"])
+
+
 func test_distinct_requests_at_one_fact_diagnose_both_orders() -> void:
 	var entry := _room()
 	var skill := entry.catalog.skill("single")
@@ -231,7 +259,8 @@ func test_charge_skill_and_loss_response_share_signed_and_bounded_writes() -> vo
 	assert_eq(author_skill.get_script(), author_power.get_script())
 	assert_eq(author_skill.amount, 2)
 	assert_eq(author_power.amount, 2)
-	for pair in [[2, 0], [2, 99], [-2, 1]]:
+	var capacity := _room().catalog.unit("striker").max_charge
+	for pair in [[2, 0], [2, capacity - 1], [-2, 1]]:
 		for enabled in [false, true]:
 			var skill_entry := _room()
 			var skill := CHARGE_SKILL.duplicate(true) as BattleSkill
@@ -251,7 +280,7 @@ func test_charge_skill_and_loss_response_share_signed_and_bounded_writes() -> vo
 			assert_eq(update.error, "")
 			if not update.error.is_empty():
 				return
-			var expected := clampi(pair[1] + pair[0], 0, BattleResourceScale.MAX_CHARGE) if enabled else int(pair[1])
+			var expected := clampi(pair[1] + pair[0], 0, capacity) if enabled else int(pair[1])
 			assert_eq(update.state.units[HOLDER].charge, expected, "skill charge")
 			assert_true(update.state.units[HOLDER].hp > 10, "removing charge preserves healing")
 			var power_entry := _room()
@@ -260,19 +289,20 @@ func test_charge_skill_and_loss_response_share_signed_and_bounded_writes() -> vo
 			if not enabled:
 				_omit(power.operations, "change_charge")
 			var hit := F.damage_skill("charge_response_hit", 1, 100)
-			F.equip(power_entry.catalog, power_entry.catalog.unit("striker"), hit)
-			F.give_power(power_entry.catalog, power_entry.catalog.unit("boss"), power)
-			power_entry.initial.units[ENEMY].charge = pair[1]
-			power_entry.initial.units[ENEMY].energy = 0
+			hit.target_rule = BattleSkill.Target.ALLY
+			F.equip(power_entry.catalog, power_entry.catalog.unit("breaker"), hit)
+			F.give_power(power_entry.catalog, power_entry.catalog.unit("striker"), power)
+			power_entry.initial.units[HOLDER].charge = pair[1]
+			power_entry.initial.units[HOLDER].energy = 0
 			assert_eq(power_entry.catalog.validation_error(), "")
 			session = BattleSession.new(power_entry.initial, power_entry.catalog)
 			opening = session.begin()
-			update = session.submit(BattleIntent.action(session.current_opportunity(), HOLDER, hit.id, ENEMY))
+			update = session.submit(BattleIntent.action(session.current_opportunity(), "a:breaker", hit.id, HOLDER))
 			assert_eq(update.error, "")
 			if not update.error.is_empty():
 				return
-			assert_true(update.facts.any(func(f): return f.kind == "health_lost" and f.recipient == ENEMY))
-			assert_eq(update.state.units[ENEMY].charge, expected, "Power charge")
+			assert_true(update.facts.any(func(f): return f.kind == "health_lost" and f.recipient == HOLDER))
+			assert_eq(update.state.units[HOLDER].charge, expected, "Power charge")
 
 
 func test_insufficient_energy_rejects_paid_cast_and_allows_free_cast() -> void:
@@ -368,6 +398,14 @@ func test_full_energy_still_claims_and_spends_the_last_recovery_layer() -> void:
 	assert_eq(attempts.size(), 1)
 	if attempts.size() == 1:
 		assert_eq(attempts[0].details.visits.map(func(write): return [write.requested, write.actual]), [[4, 0]])
+		var origin: Dictionary = attempts[0].operation_source
+		assert_eq([origin.reaction_id, str(origin.reaction_name), origin.power_instance_id, origin.reaction_index],
+			["change_energy", "OpChangeEnergy", mount.after.instance_id, 0])
+		var steps := run.input_record.trace.filter(func(row):
+			return row.cause_id == attempts[0].cause_id and row.kind in [
+				"power_trigger_marked", "power_use_consumed", "effect_target", "operation"])
+		assert_eq(steps.map(func(row): return row.kind),
+			["power_trigger_marked", "power_use_consumed", "effect_target", "operation"])
 	assert_false(unit.powers.has(mount.key))
 	assert_eq(unit.charge, 0)
 
@@ -425,7 +463,7 @@ func test_action_power_before_or_after_is_independent_of_inspector_order() -> vo
 			var boost := BattlePowerDefinition.new()
 			boost.id = "cast_attack"
 			boost.display_name = boost.id
-			boost.ownership = "action"
+			boost.mount_location = "action"
 			boost.operations = [F.operation("modify_attack", "power.holder", {"bonus": 40})]
 			var skill := F.damage_skill("timed_hit", 1, 100)
 			var grant := F.operation("apply_power", "action.actor", {"cast_placement": position}, boost)

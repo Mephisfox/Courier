@@ -38,7 +38,7 @@ func _start_round() -> void:
 
 
 func _prepare_follow_ups() -> void:
-	call_child(FlowManager_FollowUps.task(run), _publish_budget)
+	call_child(FlowManager_DerivedActions.task(run), _publish_budget)
 
 
 func _publish_budget() -> void:
@@ -50,7 +50,7 @@ func _finish_response() -> void:
 	if boundary.contract.event == "cycle_ended":
 		due = Resolve_PowerClock.capture(run, Flow_BoundaryRules.all_members(run), "cycle")
 	else:
-		due = Resolve_PowerClock.capture(run, Flow_BoundaryRules.faction_members(run, boundary), "round")
+		due = Resolve_PowerClock.capture(run, Flow_BoundaryRules.faction_members(run, boundary), "round_finish")
 	call_child(FlowManager_Boundaries.response(run, boundary), _finish_clock)
 
 
@@ -59,4 +59,4 @@ func _finish_clock() -> void:
 
 
 func _finish_follow_ups() -> void:
-	call_child(FlowManager_FollowUps.task(run), finish)
+	call_child(FlowManager_DerivedActions.task(run), finish)

@@ -3,10 +3,10 @@
 [ext_resource type="Script" uid="uid://bk3uci7ruvcnj" path="res://30_BattleRoom/View/HUD/BattleEnergyBar.gd" id="1_energy"]
 
 [sub_resource type="StyleBoxFlat" id="EnergyBackground"]
-bg_color = Color(0.3215686, 0.2666667, 0.2392157, 1)
+bg_color = Color(0.3608, 0.3176, 0.2471, 1)
 
 [sub_resource type="StyleBoxFlat" id="EnergyFill"]
-bg_color = Color(0.9254902, 0.5960784, 0.3686275, 1)
+bg_color = Color(0.8627, 0.7059, 0.3137, 1)
 
 [sub_resource type="Theme" id="EnergyTheme"]
 ProgressBar/styles/background = SubResource("EnergyBackground")
@@ -17,5 +17,5 @@ offset_right = 101.0
 offset_bottom = 7.0
 mouse_filter = 2
 theme = SubResource("EnergyTheme")
-theme_override_constants/separation = 3
+theme_override_constants/separation = 2
 script = ExtResource("1_energy")

@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="Power"]
 [ext_resource type="Resource" uid="uid://btkgnnf5g4vel" path="res://10_Content/Battle/Skills/single.tres" id="Single"]
 [ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillType"]
+[ext_resource type="Script" path="res://10_Content/Stats/StatBlock.gd" id="StatBlock"]
 
 [sub_resource type="Resource" id="GiveCover"]
 resource_name = "fixture_cover_left_hit"
@@ -27,8 +28,13 @@ display_name = "保护格里姆"
 power_type = PackedStringArray()
 operations = Array[ExtResource("Operation")]([SubResource("GiveCover")])
 
+[sub_resource type="Resource" id="BaseStats"]
+script = ExtResource("StatBlock")
+max_hp = 1
+attack = 73
+
 [resource]
 script = ExtResource("Loadout")
-base_attack = 73
+stats = SubResource("BaseStats")
 skills = Array[ExtResource("SkillType")]([ExtResource("Single")])
 starting_powers = Array[ExtResource("Power")]([SubResource("StartingPower")])

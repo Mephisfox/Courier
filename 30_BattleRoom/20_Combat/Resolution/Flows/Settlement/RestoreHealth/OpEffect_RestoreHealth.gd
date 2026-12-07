@@ -9,9 +9,8 @@ const VISITS_UNITS := true
 const DISTRIBUTION := "series"
 
 
-static func valid(spec: BattleOperationSpec, _valid_value: Callable) -> bool:
-	var configured := spec as OpRestoreHealth
-	return configured != null and configured.power_percent >= 0 and configured.splash_power_percent >= 0
+static var spec_type: Script = OpRestoreHealth
+const OPERAND_RANGES := {"power_percent": [0], "splash_power_percent": [0]}
 
 
 static func issue(run: BattleCandidate, effect: ES_BoundEffect, recipient: String, flank: bool, _sequence: int) -> EX_Frame:

@@ -4,12 +4,21 @@
 [ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillType"]
 [ext_resource type="Resource" uid="uid://4hto5rmiv0yw" path="res://10_Content/Battle/Skills/breaker_hit.tres" id="skill_breaker_hit"]
 [ext_resource type="Resource" uid="uid://bebqngrqvsj76" path="res://10_Content/Battle/Skills/breaker_single.tres" id="skill_breaker_single"]
-[ext_resource type="Resource" uid="uid://cwy4vayset722" path="res://10_Content/Battle/Skills/power_ultimate.tres" id="skill_power_ultimate"]
 [ext_resource type="Resource" uid="uid://4s2pjc20ms8k" path="res://10_Content/Battle/Skills/recover.tres" id="skill_recover"]
+[ext_resource type="Resource" uid="uid://cwy4vayset722" path="res://10_Content/Battle/Skills/power_ultimate.tres" id="skill_power_ultimate"]
 [ext_resource type="Script" uid="uid://clqki25p5vspl" path="res://10_Content/Characters/BattleLoadout.gd" id="type"]
+[ext_resource type="Script" path="res://10_Content/Stats/StatBlock.gd" id="StatBlock"]
+[ext_resource type="Resource" path="res://10_Content/Battle/Powers/inserted_turn.tres" id="EntryPower"]
+
+[sub_resource type="Resource" id="BaseStats"]
+script = ExtResource("StatBlock")
+max_hp = 150
+attack = 54
 
 [resource]
 script = ExtResource("type")
-hp = 150
-base_attack = 54
+stats = SubResource("BaseStats")
+insertion_mode = "charge"
+inserted_turn_power = ExtResource("EntryPower")
+max_charge = 95
 skills = Array[ExtResource("SkillType")]([ExtResource("skill_breaker_single"), ExtResource("skill_breaker_hit"), ExtResource("skill_recover"), ExtResource("skill_power_ultimate")])

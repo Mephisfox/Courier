@@ -1,7 +1,7 @@
 class_name BattleTurnState
 extends RefCounted
 ## @GenDomain: [30_BattleRoom][Combat][State][Rev: 8] Own scheduled and inserted personal turn identities
-## @GenChain: [Faction round schedule or ultimate insertion] -> (enter, record used skills and close) -> [Personal turn eligibility and stable identity]
+## @GenChain: [Faction round schedule or skill insertion] -> (enter, record used skills and close) -> [Personal turn eligibility and stable identity]
 ## @GenUnit: Return: Turn records, skill use and active identity
 ## @Invariant: Authority: Personal turn identity and skill use | LegalPath: Select eligibility from the existing actor turn | Never: Expose a paused personal identity during system insertion
 

@@ -9,9 +9,7 @@ const VISITS_UNITS := false
 const DISTRIBUTION := "single"
 
 
-static func valid(spec: BattleOperationSpec, _valid_value: Callable) -> bool:
-	var configured := spec as OpRequestTurn
-	return configured != null
+static var spec_type: Script = OpRequestTurn
 
 
 static func issue(run: BattleCandidate, effect: ES_BoundEffect, recipient: String, _flank: bool, _sequence: int) -> EX_Frame:

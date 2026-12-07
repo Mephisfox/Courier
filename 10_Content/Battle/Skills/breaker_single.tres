@@ -11,6 +11,6 @@ target = "action.selected_target"
 
 [resource]
 script = ExtResource("SkillDef")
+effects = Array[ExtResource("OpSpec")]([SubResource("Op_1")])
 id = "breaker_single"
 display_name = "技能 1"
-effects = Array[ExtResource("OpSpec")]([SubResource("Op_1")])

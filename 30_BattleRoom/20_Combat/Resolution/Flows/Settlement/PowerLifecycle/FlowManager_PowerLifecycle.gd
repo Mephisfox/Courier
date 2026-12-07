@@ -7,8 +7,8 @@ extends RefCounted
 
 
 static func application_task(run: BattleCandidate, source: String, holder: String,
-		definition: BattlePowerDefinition, stage: String, temporary := false) -> EX_Frame:
-	return EX_Frame.leaf(&"apply_power", Resolve_InstallPower.apply.bind(run, source, holder, definition, stage, temporary))
+		definition: BattlePowerDefinition, stage: String) -> EX_Frame:
+	return EX_Frame.leaf(&"apply_power", Resolve_InstallPower.apply.bind(run, source, holder, definition, stage))
 
 
 static func starting_task(run: BattleCandidate) -> EX_Frame:

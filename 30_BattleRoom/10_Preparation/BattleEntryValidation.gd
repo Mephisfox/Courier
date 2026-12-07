@@ -34,6 +34,8 @@ static func check(party: Array, table_id: String, catalog: BattleCatalog,
 			var amount: Variant = unit_modifiers[id][key]
 			if key not in ["opening_energy_delta", "opening_charge_delta"] or not amount is int:
 				return "角色 %s 的开场修正无效" % id
-			if key == "opening_charge_delta" and (amount < -BattleResourceScale.MAX_CHARGE or amount > BattleResourceScale.MAX_CHARGE):
-				return "角色 %s 的开场修正超出范围" % id
+			if key == "opening_charge_delta":
+				var limit := catalog.unit(id).max_charge
+				if amount < -limit or amount > limit:
+					return "角色 %s 的开场充能修正超出个人上限" % id
 	return ""

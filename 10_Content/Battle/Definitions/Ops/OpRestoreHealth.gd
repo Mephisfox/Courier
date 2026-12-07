@@ -6,13 +6,20 @@ extends BattleOperationSpec
 ## @GenUnit: Return: Named inputs for restore_health
 ## @Invariant: Authority: Static restore_health parameters | LegalPath: Resolve through the owning battle rule | Never: Write battle state here
 
-@export_group("Operation")
-@export var power_percent := 0
-@export var splash_power_percent := 0
+@export_storage var power_percent := 0
+@export_storage var splash_power_percent := 0
 
 
 func _init() -> void:
 	super("restore_health")
+
+
+func effect_fields(view: InspectorForm, options: Dictionary) -> void:
+	view.operand_number("power_percent")
+	if distribution == Distribution.SPLASH and Distribution.SPLASH in options.distribution:
+		view.operand_number("splash_power_percent")
+	elif splash_power_percent != 0:
+		view.correct_number("splash_power_percent", 0, splash_power_percent)
 
 
 func operands() -> Dictionary:

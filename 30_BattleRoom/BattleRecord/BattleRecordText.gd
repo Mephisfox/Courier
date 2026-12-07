@@ -14,7 +14,7 @@ const STAGE_LABELS := {
 	"round_preparation": "阵营回合准备", "turn_handoff": "行动窗口",
 	"round_end": "阵营回合结清", "turn_preparation": "个人回合准备", "turn_end": "个人回合结清",
 	"cycle_preparation": "敌我周期开始", "cycle_end": "敌我周期结清",
-	"ultimate_insertion": "大招插入回合", "ultimate_counter": "大招计数",
+	"turn_insertion": "插入回合", "ultimate_counter": "插入计数",
 	"enemy_action_selection": "敌方选招", "action_validation": "行动校验",
 	"action_start": "付费并开始", "action_effect": "执行行动效果",
 	"action_finish": "行动结束", "derived_actions": "额外行动调度",
@@ -41,8 +41,9 @@ const RECORD_LABELS := {
 	"opening_modifier": "应用进场修正", "enemy_skipped": "跳过敌方行动",
 	"window_opened": "开放行动窗口", "replacement_reserved": "预约补位", "replacement_rejected": "补位预约未执行",
 	"reserve_entered": "替补入场", "replacement_resumed": "补位后恢复推进", "battle_finished": "局内终局",
-	"ultimate_checked": "复核大招", "ultimate_reserved": "预约大招", "ultimate_rejected": "预约未兑现",
-	"ultimate_inserted": "大招插入", "ultimate_resumed": "大招后恢复推进",
+	"insertion_checked": "复核插入资格", "insertion_reserved": "预约插入回合", "insertion_rejected": "预约未兑现",
+	"insertion_charge_paid": "支付入场充能", "insertion_no_action": "插入回合无可用行动",
+	"insertion_inserted": "开始插入回合", "insertion_resumed": "插入后恢复推进",
 	"playback_opened": "开放演出窗口", "playback_consumed": "关闭演出窗口",
 	"damage_inputs_prepared": "攻击读数与基础伤害", "damage_formula_inputs": "承伤者公式输入",
 	"damage_calculated": "公式结果与待扣生命",
@@ -68,7 +69,8 @@ const RECORD_LABELS := {
 const OUTCOMES := {"write": "即时写入", "settled": "同步结清", "request": "提交请求",
 	"skipped": "跳过", "unchanged": "零变更"}
 const REASONS := {"trigger_limit_reached": "已达触发次数上限", "trigger_scope_unavailable": "当前上下文缺少限次身份",
-	"not_enough_resources": "资源不足", "actor_defeated": "施放者已阵亡"}
+	"not_enough_resources": "精力不足", "missing_power_cost": "缺少本人施加的费用 Power",
+	"target_ineligible": "没有合法目标", "no_legal_action": "没有可用技能", "actor_defeated": "施放者已阵亡"}
 const FACTS := {"action_started": "行动开始", "action_finished": "施放结束", "hit_confirmed": "确认命中",
 	"damage_finished": "本笔伤害结清", "unit_defeated": "阵亡", "unit_entered": "替补入场",
 	"round_started": "阵营回合开始", "round_ended": "阵营回合结束", "turn_started": "个人回合开始",
@@ -112,9 +114,21 @@ static func fact_title(fact: Dictionary, names: Dictionary) -> String:
 	var target := str(fact.get("recipient", fact.get("target", "")))
 	var unit := str(names.get(target, target))
 	match fact.get("kind", ""):
+		"power_changed", "power_expired":
+			var before: Dictionary = fact.get("before", {})
+			var after: Dictionary = fact.get("after", {})
+			var instance := before if after.is_empty() else after
+			var power := str(instance.get("display_name", instance.get("definition", "")))
+			if fact.get("reason") == "skill_cost":
+				return "%s施放「%s」消耗「%s」" % [unit, fact.get("skill_name", fact.get("skill", "")), power]
+			if fact.kind == "power_expired":
+				return "%s的「%s」到期" % [unit, power]
+			if before.is_empty():
+				return "%s获得「%s」" % [unit, power]
+			return "%s · %s变化" % [unit, power]
 		"ultimate_counter_changed":
 			var state := "就绪" if fact.remaining == 0 else ("复位" if fact.before == 0 else "计数")
-			return "%s · 大招%s %d → %d" % [unit, state, fact.before, fact.remaining]
+			return "%s · 插入%s %d → %d" % [unit, state, fact.before, fact.remaining]
 		"turn_finished":
 			return "%s · 个人回合完成" % names.get(fact.actor, fact.actor)
 		"energy_changed":
@@ -138,10 +152,17 @@ static func trace_title(row: Dictionary, fact: Dictionary, names: Dictionary) ->
 	match kind:
 		"ultimate_counter_changed":
 			return fact_title(data, names)
+		"power_changed":
+			return fact_title(data, names)
+		"insertion_no_action":
+			var reason := str(data.get("reason", ""))
+			return "%s · %s" % [RECORD_LABELS[kind], REASONS.get(reason, reason)] if not reason.is_empty() else RECORD_LABELS[kind]
+		"insertion_charge_paid":
+			return "%s 入场 · 充能 %d → %d" % [names.get(data.actor, data.actor), data.before, data.after]
 		"effect_target":
 			var target := str(data.get("requested_target", data.get("target", "")))
 			if origin.get("kind") == "reaction":
-				return "%s · %s → %s" % [origin.get("reaction_name", "同步响应"), data.get("operation", ""), names.get(target, target)]
+				return "%s → %s" % [origin.get("reaction_name", data.get("operation", "")), names.get(target, target)]
 			var text := "第 %s 段 · 第 %s 个目标 · %s" % [data.segment, data.target_index, names.get(target, target)]
 			return text + (" · 目标已失效" if data.get("reason") == "target_unavailable" else "")
 		"event":
@@ -154,18 +175,20 @@ static func trace_title(row: Dictionary, fact: Dictionary, names: Dictionary) ->
 			return "%s · %s" % [data.get("reaction_name", data.get("reaction_id", "")), outcome]
 		"operation":
 			return "%s · %s" % [data.get("operation", ""), OUTCOMES.get(data.get("outcome"), data.get("outcome", ""))]
-		"request_checked":
-			return "请求复核通过" if data.get("accepted") else "请求复核拒绝 · %s" % data.get("reason", "")
+		"request_checked", "action_checked":
+			var label := "请求复核" if kind == "request_checked" else "行动校验"
+			var reason := str(data.get("reason", ""))
+			return label + "通过" if data.get("accepted") else "%s拒绝 · %s" % [label, REASONS.get(reason, reason)]
 		"skill_effect_started":
 			return "效果 %s · %s" % [data.get("effect_index", ""), data.get("operation", "")]
 		"action_started":
 			var action: Dictionary = data.get("action", {})
 			return "%s 施放「%s」" % [names.get(action.get("source", ""), action.get("source", "")), action.get("name", action.get("skill", ""))]
-		"ultimate_reserved", "replacement_reserved", "ultimate_inserted", "reserve_entered":
+		"insertion_reserved", "replacement_reserved", "insertion_inserted", "reserve_entered":
 			var request: Dictionary = data.get("request", {})
 			var actor := str(data.get("entered_unit", data.get("actor", request.get("actor", request.get("fallen_unit", "")))))
 			return ("%s %s" % [names.get(actor, actor), RECORD_LABELS[kind]]).strip_edges()
-		"ultimate_resumed", "replacement_resumed":
+		"insertion_resumed", "replacement_resumed":
 			var turn := str(data.get("resume_turn_id", ""))
 			return "恢复个人回合 %s" % turn.get_file() if not turn.is_empty() else "恢复战斗推进"
 		"power_trigger_marked":

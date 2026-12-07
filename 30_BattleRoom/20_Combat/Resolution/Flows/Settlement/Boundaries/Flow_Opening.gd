@@ -24,4 +24,4 @@ func _apply_values() -> void:
 		var energy := Resolve_Energy.apply(run, values.recipient, values.energy_delta)
 		var charge := Resolve_Charge.add(run, values.recipient, values.charge_delta)
 		Flow_BoundaryRules.record_opening_values(run, values, energy, charge)
-	call_child(FlowManager_FollowUps.task(run), finish)
+	call_child(FlowManager_DerivedActions.task(run), finish)

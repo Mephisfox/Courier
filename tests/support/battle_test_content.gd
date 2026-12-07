@@ -9,10 +9,9 @@ static func candidate(initial: Dictionary, catalog: BattleCatalog) -> BattleCand
 	return BattleCandidate.new(initial, catalog, "test/command", "test/attempt")
 
 
-static func mount(run: BattleCandidate, holder: String, source: String, definition: BattlePowerDefinition,
-		temporary: bool = false) -> Dictionary:
+static func mount(run: BattleCandidate, holder: String, source: String, definition: BattlePowerDefinition) -> Dictionary:
 	run.catalog.add_power(definition)
-	return Resolve_InstallPower.apply(run, source, holder, definition, "fixture", temporary).attachment
+	return Resolve_InstallPower.apply(run, source, holder, definition, "fixture").attachment
 
 
 static func damage(run: BattleCandidate, request: DD_Request) -> String:

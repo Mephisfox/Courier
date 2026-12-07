@@ -6,12 +6,15 @@ extends BattleOperationSpec
 ## @GenUnit: Return: Named inputs for share_damage
 ## @Invariant: Authority: Static share_damage parameters | LegalPath: Resolve through the owning battle rule | Never: Write battle state here
 
-@export_group("Operation")
-@export var percent := 50
+@export_storage var percent := 50
 
 
 func _init() -> void:
 	super("share_damage", "damage_allocation", "power.source")
+
+
+func effect_fields(view: InspectorForm, _options: Dictionary) -> void:
+	view.operand_number("percent")
 
 
 func operands() -> Dictionary:

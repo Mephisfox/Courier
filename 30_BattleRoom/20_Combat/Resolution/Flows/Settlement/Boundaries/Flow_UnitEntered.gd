@@ -21,4 +21,4 @@ func _respond() -> void:
 
 
 func _follow_ups() -> void:
-	call_child(FlowManager_FollowUps.task(run), finish)
+	call_child(FlowManager_DerivedActions.task(run), finish)

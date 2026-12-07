@@ -6,19 +6,20 @@ extends BattleOperationSpec
 ## @GenUnit: Return: Named inputs for apply_power
 ## @Invariant: Authority: Static apply_power parameters | LegalPath: Resolve through the owning battle rule | Never: Write battle state here
 
-@export_group("Operation")
-@export_enum("before", "after") var cast_placement := "after"
-@export var power: BattlePowerDefinition
+@export_storage var cast_placement := "after"
+@export_storage var power: BattlePowerDefinition
 
 
 func _init() -> void:
 	super("apply_power")
 
 
-func _validate_property(property: Dictionary) -> void:
-	super._validate_property(property)
-	if property.name == "cast_placement" and (inspector_owner == "power" or timing != "on_cast"):
-		property.usage &= ~PROPERTY_USAGE_EDITOR
+func effect_fields(view: InspectorForm, options: Dictionary) -> void:
+	if options.form == "cast":
+		view.operand_enum("cast_placement", cast_placement)
+	elif cast_placement != "after":
+		view.enum_field("cast_placement", PackedStringArray(["after"]), cast_placement)
+	view.field("power", TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE, "BattlePowerDefinition")
 
 
 func linked_resource() -> Resource:

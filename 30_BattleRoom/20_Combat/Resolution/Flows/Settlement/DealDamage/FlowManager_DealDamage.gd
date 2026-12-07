@@ -40,7 +40,7 @@ func _contact() -> void:
 
 func _allocate() -> void:
 	attack = Resolve_Attack.for_hit(run, damage)
-	var allocations := ResolveManager_Allocation.settle(run, damage, attack)
+	var allocations := ResolveManager_DamageAllocation.settle(run, damage, attack)
 	for adopted in Flow_DamageSettlement.covered(allocations):
 		Resolve_ConsumePower.spend_layer(run, adopted.guard_contribution, "damage_allocation", adopted.correlation(damage))
 	participants = Flow_DamageSettlement.participating(allocations)

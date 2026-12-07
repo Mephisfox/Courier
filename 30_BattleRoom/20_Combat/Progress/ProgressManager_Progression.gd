@@ -40,18 +40,22 @@ func submit(context: BattleCandidate, window: BattleWindow, intent: BattleIntent
 
 
 func complete_playback(context: BattleCandidate) -> Stop:
-	context.failure = _insertions.complete_playback(context)
+	_insertions.complete_playback(context)
 	return _advance(context)
 
 
 func _apply_choice(context: BattleCandidate, window: BattleWindow, intent: BattleIntent) -> String:
-	if intent.kind == "ultimate" and window.allows_insertions:
-		return _insertions.request_ultimate(context, intent)
+	if intent.kind == "insertion" and window.allows_insertions:
+		return _insertions.request_skill_turn(context, intent)
 	if intent.kind == "replacement" and (window.allows_insertions or window.kind == "last_chance"):
 		return _insertions.request_replacement(context, intent.fallen_unit)
 	if intent.kind == "accept_defeat" and window.kind == "last_chance":
 		Progress_FinishBattle.accept_defeat(context)
 		return ""
+	if window.kind == "action" and window.turn_kind == BattleTurnState.INSERTED:
+		if intent.kind == "action" and intent.actor in window.actors:
+			return _insertions.choose(context, intent)
+		return "插入回合由当前角色选择一次行动"
 	if intent.kind == "end_turn" and window.kind == "action" and window.side == "ally" and intent.actor in window.actors:
 		return Progress_Turn.end_by_choice(context, intent.actor)
 	if intent.kind == "action" and window.kind == "action":
@@ -68,6 +72,9 @@ func opportunity(table: Dictionary) -> BattleWindow:
 		return BattleWindow.new(table, "playback", side, [], replacements)
 	if not replacements.is_empty() and BattleFormation.living(table, "ally").is_empty():
 		return BattleWindow.new(table, "last_chance", side, [], replacements)
+	if not table.insert_turns.is_empty():
+		var actor: String = BattleTurnState.active(table).actor
+		return BattleWindow.new(table, "action", table.units[actor].side, [actor], replacements)
 	if table["advance_point"] == BattleRoundState.Point.TURNS:
 		var actors := Progress_Turn.open_actors(table)
 		if side == "enemy":
@@ -77,28 +84,19 @@ func opportunity(table: Dictionary) -> BattleWindow:
 
 
 func _advance(context: BattleCandidate) -> Stop:
-	var previous_gap: BattleWindow = null
-	var offered_in_gap: Array[String] = []
+	var table := context.table
 	while context.failure.is_empty():
 		_advance_to_window(context)
 		if not context.failure.is_empty():
 			break
-		var window := opportunity(context.table)
-		if not window.allows_insertions:
+		var window := opportunity(table)
+		if window.kind == "terminal":
 			return Stop.new(window)
-		if previous_gap == null or previous_gap.round_id != window.round_id \
-				or previous_gap.turn_id != window.turn_id or previous_gap.turn_ids != window.turn_ids:
-			offered_in_gap.clear()
-		previous_gap = window
-		var previous_turn_serial: int = context.table.turn_serial
-		_insertions.admit_ready_counters(context, offered_in_gap)
-		if not context.failure.is_empty():
-			break
-		if window.playback_id != context.table.playback_id:
-			return Stop.new(opportunity(context.table))
-		if not window.playback_id.is_empty() or context.table.turn_serial == previous_turn_serial:
+		if window.allows_insertions:
+			_insertions.enqueue_ready_counters(context)
+		if not table.playback_id.is_empty() or not table.insert_turns.is_empty() or table.insertion_requests.is_empty():
 			return Stop.new(window)
-		# Prepare closed an ineligible insertion without playback. Recheck the resulting field.
+		_insertions.enter_next(context)
 	return Stop.new()
 
 
@@ -107,7 +105,11 @@ func _advance_to_window(context: BattleCandidate) -> void:
 		var table := context.table
 		if not table["playback_id"].is_empty():
 			return
-		if Progress_FinishBattle.run_if_decided(context):
+		if not table.insert_turns.is_empty():
+			if _insertions.advance_open_turn(context):
+				return
+			continue
+		if Progress_FinishBattle.run_if_decided(context) or not table.insertion_requests.is_empty():
 			return
 		if BattleFormation.living(table, "ally").is_empty():
 			return # Leave the waiting reserve as the last choice before defeat.

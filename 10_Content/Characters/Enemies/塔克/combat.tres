@@ -4,9 +4,14 @@
 [ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillType"]
 [ext_resource type="Resource" uid="uid://btkgnnf5g4vel" path="res://10_Content/Battle/Skills/single.tres" id="skill_single"]
 [ext_resource type="Script" uid="uid://clqki25p5vspl" path="res://10_Content/Characters/BattleLoadout.gd" id="type"]
+[ext_resource type="Script" path="res://10_Content/Stats/StatBlock.gd" id="StatBlock"]
+
+[sub_resource type="Resource" id="BaseStats"]
+script = ExtResource("StatBlock")
+max_hp = 108
+attack = 31
 
 [resource]
 script = ExtResource("type")
-hp = 108
-base_attack = 31
+stats = SubResource("BaseStats")
 skills = Array[ExtResource("SkillType")]([ExtResource("skill_single")])

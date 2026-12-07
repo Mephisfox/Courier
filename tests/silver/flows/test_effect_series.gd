@@ -38,6 +38,28 @@ func _heal_rows(run: BattleCandidate) -> Array:
 	return run.input_record.facts.filter(func(f): return f.kind == "health_restored")
 
 
+func test_group_application_installs_once_on_each_living_ally() -> void:
+	var power := load("res://10_Content/Battle/Powers/guard_cover.tres") as BattlePowerDefinition
+	var grant := OpApplyPower.new()
+	grant.target = "action.selected_target"
+	grant.power = power
+	grant.distribution = BattleOperationSpec.Distribution.GROUP
+	var skill := BattleSkill.new()
+	skill.id = "group_cover"
+	skill.display_name = skill.id
+	skill.target_rule = BattleSkill.Target.ALLY
+	skill.effects = [grant]
+	var run := _candidate(skill)
+	assert_eq(run.catalog.validation_error(), "")
+	_use(run, skill, A, B)
+	for recipient: String in [A, B]:
+		var key := BattlePowerInstance.key(power, recipient, A)
+		assert_eq(run.table.units[recipient].powers[key].layers, 1)
+	var mounts := run.input_record.facts.filter(func(f):
+		return f.kind == "power_changed" and f.after.get("definition") == power.id)
+	assert_eq(mounts.map(func(f): return f.target), [B, A])
+
+
 func test_two_segments_finish_group_in_order_for_skill_and_power() -> void:
 	var run := _candidate(HEAL)
 	_use(run, HEAL, A, B)

@@ -23,7 +23,7 @@ script = ExtResource("PowerDef")
 id = "test_action_vulnerability"
 display_name = "本次行动易伤"
 power_type = PackedStringArray()
-ownership = "action"
+mount_location = "action"
 operations = Array[ExtResource("Spec")]([SubResource("Modifier")])
 
 [sub_resource type="Resource" id="Mount"]

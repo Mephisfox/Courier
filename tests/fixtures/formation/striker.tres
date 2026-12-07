@@ -7,9 +7,14 @@
 [ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="SkillType"]
 [ext_resource type="Resource" uid="uid://qxe0sav2mh4i" path="res://tests/fixtures/formation/splash.tres" id="Splash"]
 [ext_resource type="Resource" uid="uid://cwy4vayset722" path="res://10_Content/Battle/Skills/power_ultimate.tres" id="Ultimate"]
+[ext_resource type="Script" path="res://10_Content/Stats/StatBlock.gd" id="StatBlock"]
+
+[sub_resource type="Resource" id="BaseStats"]
+script = ExtResource("StatBlock")
+max_hp = 170
+attack = 86
 
 [resource]
 script = ExtResource("Loadout")
-hp = 170
-base_attack = 86
+stats = SubResource("BaseStats")
 skills = Array[ExtResource("SkillType")]([ExtResource("Splash"), ExtResource("Flurry"), ExtResource("Recover"), ExtResource("Ultimate")])

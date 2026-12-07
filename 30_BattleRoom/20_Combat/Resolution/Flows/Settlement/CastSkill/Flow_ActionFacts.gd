@@ -28,7 +28,7 @@ static func started(run: BattleCandidate, payment: Flow_CastPayment, energy: EC_
 	fields.name = payment.skill.display_name
 	var actor: Dictionary = run.table.units[payment.action.actor]
 	run.record(STARTED.stage, STARTED.event, {"action": fields, "before": payment.before,
-		"cost": {"energy": -payment.energy_delta, "charge": -payment.charge_delta, "immediate": payment.skill.immediate},
+		"cost": payment.action.payment.merged({"immediate": payment.skill.immediate}),
 		"energy_write": energy.fields(), "after": {"energy": actor.energy, "charge": actor.charge}})
 	return Ctx_FactRecorder.publish(run, STARTED, fields)
 

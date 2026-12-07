@@ -103,7 +103,7 @@ func _submit(intent: BattleIntent, target_source: String = "") -> bool:
 	intent.command_id = _next_command_id()
 	var command := intent.to_dictionary()
 	var update := _session.submit(intent)
-	if not target_source.is_empty() and command["type"] in ["shot", "ultimate"]:
+	if not target_source.is_empty() and command["type"] == "shot":
 		_record_target_confirmation(command, target_source, update.attempt_id)
 	_finish_command(command, update)
 	return update.error.is_empty()
@@ -129,7 +129,7 @@ func _finish_command(command: Dictionary, publication: BattleUpdate) -> void:
 		return
 	var window := publication.window
 	if publication.kind == "reservation":
-		_view.show_reservation(publication, "补位已预约。" if command["type"] == "replace" else "大招已预约。")
+		_view.show_reservation(publication, "补位已预约。" if command["type"] == "replace" else "插入回合已预约。")
 		return
 	_awaiting_playback_retry = false
 	_pending_playback = publication if window.kind == "playback" else null

@@ -13,9 +13,10 @@ spend_layers = 1
 
 [resource]
 script = ExtResource("Power")
+operations = Array[ExtResource("Op")]([SubResource("Share")])
 id = "guard_cover"
 display_name = "受到援护"
 presentation = "guard"
 power_type = PackedStringArray()
 per_source = true
-operations = Array[ExtResource("Op")]([SubResource("Share")])
+layers_per_reapply = null

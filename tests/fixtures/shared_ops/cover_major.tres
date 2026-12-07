@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://j0svx4ecnqk6" path="res://10_Content/Battle/Definitions/Ops/OpShareDamage.gd" id="ShareDamage"]
 [ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="Skill"]
 [ext_resource type="Resource" path="res://tests/fixtures/shared_ops/wave.tres" id="Wave"]
+[ext_resource type="Script" path="res://10_Content/Stats/StatBlock.gd" id="StatBlock"]
 
 [sub_resource type="Resource" id="Offer"]
 script = ExtResource("ShareDamage")
@@ -43,9 +44,13 @@ display_name = "受击时施加援护"
 power_type = PackedStringArray()
 operations = Array[ExtResource("Op")]([SubResource("Install")])
 
+[sub_resource type="Resource" id="BaseStats"]
+script = ExtResource("StatBlock")
+max_hp = 180
+attack = 15
+
 [resource]
 script = ExtResource("Loadout")
-hp = 180
-base_attack = 15
+stats = SubResource("BaseStats")
 skills = Array[ExtResource("Skill")]([ExtResource("Wave")])
 starting_powers = Array[ExtResource("Power")]([ExtResource("Panel"), SubResource("Grant")])

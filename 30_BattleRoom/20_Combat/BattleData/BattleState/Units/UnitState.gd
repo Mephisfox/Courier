@@ -16,12 +16,23 @@ static func create(id: String, definition: BattleUnitDefinition) -> Dictionary:
 		"energy": definition.max_energy, "charge": 0,
 		"powers": {},
 	}
-	UltimateCounter.configure(unit, definition.equipped_skill("ultimate"))
+	configure_insertion(unit, definition)
 	return unit
+
+
+static func configure_insertion(unit: Dictionary, definition: BattleUnitDefinition) -> void:
+	unit["insertion_mode"] = definition.insertion_mode
+	unit["max_charge"] = definition.max_charge
+	unit["charge"] = clampi(unit.get("charge", 0), 0, definition.max_charge)
+	UltimateCounter.configure(unit, definition)
 
 
 static func resource_values(unit: Dictionary) -> Dictionary:
 	return {"hp": unit["hp"], "energy": unit["energy"], "charge": unit["charge"]}
+
+
+static func charge_ready(unit: Dictionary) -> bool:
+	return unit.insertion_mode == "charge" and unit.max_charge > 0 and unit.charge == unit.max_charge
 
 
 static func alive(table: Dictionary, id: String) -> bool:

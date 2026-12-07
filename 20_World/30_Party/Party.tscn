@@ -3,13 +3,7 @@
 [ext_resource type="Script" uid="uid://oqhn74ej0afc" path="res://20_World/30_Party/Party.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://ve8nx7qn0706" path="res://20_World/30_Party/CharacterPicker.tscn" id="3"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_info"]
-bg_color = Color(0.093, 0.112, 0.152, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.19, 0.223, 0.28, 1)
+[ext_resource type="PackedScene" path="res://20_World/30_Party/CharacterEquipment.tscn" id="Equip"]
 
 [node name="Party" type="Control" unique_id=1005820356]
 layout_mode = 3
@@ -113,12 +107,9 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 36
 text = "1 号位 · 首发"
 
-[node name="InfoPanel" type="Panel" parent="Layout/Rows/Body" unique_id=1055420207]
-custom_minimum_size = Vector2(400, 800)
+[node name="CharacterEquipment" parent="Layout/Rows/Body" instance=ExtResource("Equip")]
+unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_info")
 
 [node name="Footer" type="HBoxContainer" parent="Layout/Rows" unique_id=1721666163]
 layout_mode = 2
@@ -136,7 +127,7 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(400, 108)
 layout_mode = 2
 theme_override_font_sizes/font_size = 36
-text = "保存编队"
+text = "保存编队与装备"
 
 [node name="CharacterPicker" parent="." unique_id=1177823705 instance=ExtResource("3")]
 unique_name_in_owner = true
@@ -149,3 +140,4 @@ unique_name_in_owner = true
 [connection signal="pressed" from="Layout/Rows/Body/Formation/Slot1" to="." method="_select_slot" binds= [0]]
 [connection signal="pressed" from="Layout/Rows/Footer/Save" to="." method="_save"]
 [connection signal="character_selected" from="CharacterPicker" to="." method="_assign"]
+[connection signal="edited" from="Layout/Rows/Body/CharacterEquipment" to="." method="_draft_changed"]

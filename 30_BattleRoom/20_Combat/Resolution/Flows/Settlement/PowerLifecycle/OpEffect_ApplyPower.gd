@@ -9,11 +9,14 @@ const VISITS_UNITS := true
 const DISTRIBUTION := "group"
 
 
-static func valid(spec: BattleOperationSpec, _valid_value: Callable) -> bool:
-	var configured := spec as OpApplyPower
-	return configured != null and configured.power != null and configured.cast_placement in ["before", "after"]
+static var spec_type: Script = OpApplyPower
+const OPERAND_CHOICES := {"cast_placement": ["before", "after"]}
+
+
+static func operand_error(spec: OpApplyPower) -> String:
+	return "power 需要引用 Power 定义" if spec.power == null else ""
 
 
 static func issue(run: BattleCandidate, effect: ES_BoundEffect, recipient: String, _flank: bool, _sequence: int) -> EX_Frame:
 	var definition := effect.spec.linked_resource() as BattlePowerDefinition
-	return FlowManager_PowerLifecycle.application_task(run, effect.source, recipient, definition, effect.stage, definition.ownership == "action")
+	return FlowManager_PowerLifecycle.application_task(run, effect.source, recipient, definition, effect.stage)

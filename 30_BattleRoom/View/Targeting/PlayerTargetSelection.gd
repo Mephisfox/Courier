@@ -1,7 +1,7 @@
 class_name PlayerTargetSelection
 extends RefCounted
-## @GenDomain: [30_BattleRoom][Combat][Interaction][Rev: 7] Prepare one player skill and remember primary targets per caster
-## @GenChain: [Published opportunity, skill ID, target mode, ordered targets and player choices] -> (prepare, select, confirm using the selected slot) -> [BattleIntent for that opportunity]
+## @GenDomain: [30_BattleRoom][Combat][Interaction][Rev: 8] Bind a skill and target to a regular or inserted action
+## @GenChain: [Published action mode, skill, ordered targets and player choices] -> (prepare, select and confirm) -> [BattleIntent for that opportunity]
 ## @GenUnit: Return: Pending preview and confirmed intent | SafeOverflow: Keep an unconfirmed action when no target is selected
 ## @Invariant: Authority: Pending selection and encounter-local target memory | LegalPath: Submit a confirmed choice through the room | Never: Write the combat table
 
@@ -59,10 +59,8 @@ func move(delta: int) -> void:
 func confirm(opportunity: BattleWindow, legal_targets: Array) -> BattleIntent:
 	if source.is_empty() or target not in legal_targets:
 		return null
-	if not side.is_empty():
+	if not side.is_empty() and source != "固定自身":
 		_remember()
-	if slot == "ultimate":
-		return BattleIntent.ultimate(opportunity, actor, skill_id, target)
 	return BattleIntent.action(opportunity, actor, skill_id, target)
 
 

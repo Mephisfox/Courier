@@ -1,6 +1,6 @@
 class_name BattlePlayback
 extends Node
-## @GenDomain: [30_BattleRoom][Combat][Playback][Rev: 15] Reveal committed resources and equipped ultimate counters and acknowledge playback
+## @GenDomain: [30_BattleRoom][Combat][Playback][Rev: 16] Reveal committed resources and insertion readiness and acknowledge playback
 ## @GenChain: [Committed checkpoints and facts] -> (project enemy seats and reveal resource, Power and formation changes in order) -> [Presentation frame, facts and completion signal]
 ## @GenUnit: Return: Presented frame or final committed frame on skip
 ## @Invariant: Authority: Presentation cursor and frame | LegalPath: Use checkpoint projection at rest and formation facts during playback | Never: Compact the frame from HP changes alone or write the table
@@ -13,6 +13,8 @@ var catalog: BattleCatalog
 var frame: Dictionary = {}
 var flash := ""
 var caption := ""
+var action_actor := ""
+var action_target := ""
 var playing := false
 
 var _final: Dictionary
@@ -71,7 +73,9 @@ func _reveal(fact: Dictionary) -> float:
 	flash = ""
 	match kind:
 		"action_started":
-			flash = fact["source"]
+			action_actor = fact["source"]
+			action_target = fact.get("selected_target", "")
+			flash = action_actor
 			caption = "%s · %s" % [frame["units"][flash]["name"], fact["name"]]
 			return 0.24
 		"power_changed", "power_expired":
@@ -91,8 +95,9 @@ func _reveal(fact: Dictionary) -> float:
 			var prior_charge: int = fact.get("charge_before", unit["charge"])
 			unit["energy"] = fact["energy"]
 			unit["charge"] = fact["charge"]
-			if fact.has("hp") and kind != "energy_changed":
+			if fact.has("hp"):
 				unit["hp"] = fact["hp"]
+			if kind in ["hit", "health_restored"]:
 				flash = id
 				if kind == "hit":
 					var label := "" if fact.get("confirms_hit", true) else "非命中伤害 · "
@@ -100,10 +105,9 @@ func _reveal(fact: Dictionary) -> float:
 				else:
 					caption = "%s 获得回复" % unit["name"]
 				return 0.28
-			if kind in ["resources", "energy_changed"] and unit["side"] == "ally" and prior_charge < unit.get("ultimate_cost", 0) \
-					and unit["charge"] >= unit["ultimate_cost"]:
+			if prior_charge < unit.charge and BattleUnitState.charge_ready(unit):
 				flash = id
-				caption = "%s · 大招就绪" % unit["name"]
+				caption = "%s · 插入就绪" % unit["name"]
 				return 0.24
 		"ultimate_counter_changed":
 			unit.ultimate_counter.remaining = fact.remaining
@@ -128,15 +132,13 @@ func _project_frame(table: Dictionary) -> Dictionary:
 	var result := table.duplicate(true)
 	if not result.is_empty():
 		result["enemy_seats"] = BattleFormation.living(table, "enemy")
-		for unit: Dictionary in result["units"].values():
-			var ultimate := catalog.unit(unit.definition).equipped_skill("ultimate") if catalog != null else null
-			if ultimate != null and not ultimate.uses_counter():
-				unit["ultimate_cost"] = ultimate.charge_cost
 	return result
 
 
 func _finish() -> void:
 	playing = false
+	action_actor = ""
+	action_target = ""
 	set_process(false)
 	flash = ""
 	frame = _final.duplicate(true)

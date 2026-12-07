@@ -38,11 +38,6 @@ func pay() -> void:
 	if not error.is_empty():
 		run.failure = error
 		return
-	if payment.pays_charge():
-		var paid := Resolve_Charge.change(run, payment.action.actor, payment.charge_delta, "action_start")
-		if paid.actual != payment.charge_delta:
-			run.failure = "施放充能实付不足"
-			return
 	call_child(FlowManager_EnergyChange.task(run, payment.action.actor, payment.action.actor,
 		payment.energy_delta, "action_start", FlowManager_EnergyChange.Delivery.BY_PARENT), energy_paid)
 
@@ -51,6 +46,11 @@ func energy_paid() -> void:
 	energy = returned as EC_ActualChange
 	if energy == null or energy.actual != payment.energy_delta:
 		run.failure = "施放精力实付不足"
+		return
+	var costs := payment.action.payment
+	if costs.has("power_cost") and not Resolve_ConsumePower.pay_skill_cost(run, payment.action.actor,
+			costs.power_key, costs.power_instance_id, "action_start"):
+		run.failure = "missing_power_cost"
 		return
 	payment.book(run, energy)
 	var fact := Flow_EnergyConsequences.publish(run, energy, "")
@@ -75,7 +75,7 @@ func close_action() -> void:
 	Resolve_ActionPowers.retire(run, admitted.action, "action_finish")
 	run.end_action()
 	if deliver_followups:
-		call_child(FlowManager_FollowUps.task(run), finish_cast)
+		call_child(FlowManager_DerivedActions.task(run), finish_cast)
 	else:
 		finish_cast()
 

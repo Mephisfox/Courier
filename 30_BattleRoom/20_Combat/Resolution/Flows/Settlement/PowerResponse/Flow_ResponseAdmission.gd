@@ -107,8 +107,8 @@ static func _reaction_info(callback: Dictionary, event: Dictionary) -> Dictionar
 	var info := {"trigger_fact_sequence": event["fact_sequence"],
 		"power_id": callback["power_id"], "power_resource_path": callback["power_resource_path"],
 		"power_key": callback["power_key"], "power_instance_id": callback["instance_id"], "power_ownership": callback["ownership"],
-		"holder": callback["holder"], "source": callback["source"], "reaction_id": reaction.resource_name if not reaction.resource_name.is_empty() else reaction.op,
-		"reaction_name": reaction.resource_name if not reaction.resource_name.is_empty() else reaction.op, "reaction_resource_path": reaction.resource_path,
+		"holder": callback["holder"], "source": callback["source"], "reaction_id": reaction.op,
+		"reaction_name": reaction.get_script().get_global_name(), "reaction_resource_path": reaction.resource_path,
 		"reaction_index": callback["reaction_index"], "scope": reaction.scope, "once_per": reaction.once_per, "operation": reaction.op}
 	for field in ["selected_target", "requested_target", "recipient",
 			"defeated_unit", "entered_unit", "displaced_unit", "share_id", "guard_share", "share_power_instance_id"]:

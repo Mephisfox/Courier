@@ -6,7 +6,7 @@ extends RefCounted
 ## @Invariant: Authority: Active stack and deferred work | LegalPath: Only the settlement authorizes dequeue | Never: Decide the next gameplay stage
 
 var _stack: Array[EX_Frame] = []
-var _actions: Array[FU_Request] = []
+var _actions: Array[DA_Request] = []
 var _turns: Array[RS_TurnRequest] = []
 var _serial := 0
 var _frame_serial := 0
@@ -136,7 +136,7 @@ func _receipt_fields(value: Variant) -> Dictionary:
 	return {}
 
 
-func submit_action(run: BattleCandidate, stage: String, request: FU_Request) -> Dictionary:
+func submit_action(run: BattleCandidate, stage: String, request: DA_Request) -> Dictionary:
 	request.request_id = _request_id(run)
 	run.register_request(request.request_id, "follow_up_skill", request.operation_source)
 	_actions.append(request)
@@ -145,10 +145,10 @@ func submit_action(run: BattleCandidate, stage: String, request: FU_Request) -> 
 	return fields
 
 
-func next_action(run: BattleCandidate) -> FU_Request:
+func next_action(run: BattleCandidate) -> DA_Request:
 	if _actions.is_empty():
 		return null
-	var request: FU_Request = _actions.pop_front()
+	var request: DA_Request = _actions.pop_front()
 	run.record("derived_actions", "action_request_taken", request.fields(), "communication")
 	return request
 

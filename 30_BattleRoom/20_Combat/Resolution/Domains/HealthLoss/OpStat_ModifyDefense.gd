@@ -5,9 +5,7 @@ extends RefCounted
 ## @GenUnit: Return: Source-specific contribution
 ## @Invariant: Authority: Value supplied by this verb | LegalPath: Evaluated at its declared opening | Never: Consume or write while collecting
 
-static func valid(spec: BattleOperationSpec, _valid_value: Callable) -> bool:
-	var configured := spec as OpModifyDefense
-	return configured != null
+static var spec_type: Script = OpModifyDefense
 
 
 static func contribution(spec: BattleOperationSpec) -> Variant:

@@ -370,8 +370,8 @@ func _render_nodes(row: Dictionary) -> void:
 		%RawFields.scroll_to_line(0)
 		return
 	var root := tree.create_item()
-	var group: TreeItem
-	var selected: TreeItem
+	var group: TreeItem = null
+	var selected: TreeItem = null
 	var previous_group := ""
 	for node in nodes:
 		var path: String = node.path

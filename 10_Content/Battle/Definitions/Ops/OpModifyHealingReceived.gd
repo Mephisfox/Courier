@@ -6,12 +6,15 @@ extends BattleOperationSpec
 ## @GenUnit: Return: Named inputs for modify_healing_received
 ## @Invariant: Authority: Static modify_healing_received parameters | LegalPath: Resolve through the owning battle rule | Never: Write battle state here
 
-@export_group("Operation")
-@export var percent := 100
+@export_storage var percent := 100
 
 
 func _init() -> void:
 	super("modify_healing_received", "healing_received")
+
+
+func effect_fields(view: InspectorForm, _options: Dictionary) -> void:
+	view.operand_number("percent")
 
 
 func operands() -> Dictionary:

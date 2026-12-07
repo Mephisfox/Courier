@@ -1,6 +1,6 @@
 class_name BattleCatalogValidation
 extends RefCounted
-## @GenDomain: [30_BattleRoom][Combat][CatalogValidation][Rev: 3] Check reachable content, including unresolved ordering within an opening
+## @GenDomain: [30_BattleRoom][Combat][CatalogValidation][Rev: 4] Validate reachable content and the combined character and equipment opening grants
 ## @GenChain: [Loaded catalog] -> (check IDs, references, content contracts, policies and seats) -> [Entry validation]
 ## @GenUnit: Return: Empty string or the first invalid definition
 ## @Invariant: Authority: Catalog consistency | LegalPath: Validate loaded references against the same catalog | Never: Mutate authored resources
@@ -14,6 +14,8 @@ static func check(catalog: BattleCatalog) -> String:
 				return "本场战斗存在空定义或重复 ID"
 			ids[definition.id] = true
 	for definition: BattleSkill in catalog.skills:
+		if definition.power_cost != null and catalog.power(definition.power_cost.id) != definition.power_cost:
+			return "技能 %s 的费用 Power 未载入" % definition.id
 		var config_error := definition.skill_type_error()
 		if not config_error.is_empty():
 			return "技能 %s (%s)：%s" % [definition.id, definition.skill_type, config_error]
@@ -23,8 +25,10 @@ static func check(catalog: BattleCatalog) -> String:
 		if not error.is_empty():
 			return error
 	for definition: BattlePowerDefinition in catalog.powers:
+		if definition.layers_per_reapply < 1:
+			return "Power %s 的 layers_per_reapply 必须至少为 1" % definition.id
 		if not _valid_power(definition):
-			return "Power %s 的归属、持续时间、次数、层数或数值定义无效" % definition.id
+			return "Power %s 的挂载位置、期限、层数或类型标签无效" % definition.id
 		var error := _operations(catalog, definition, definition.operations, definition)
 		if not error.is_empty():
 			return error
@@ -37,6 +41,8 @@ static func check(catalog: BattleCatalog) -> String:
 			if occupied.has(slot):
 				return "单位 %s 的 %s 类别冲突：%s、%s" % [definition.id, slot, occupied[slot], equipped.id]
 			occupied[slot] = equipped.id
+		if not _valid_insertion(catalog, definition):
+			return "单位 %s 的插入模式、入场 Power、充能上限、计数条件或固定技能无效" % definition.id
 		if definition.display_name.is_empty() or not _valid_unit(catalog, definition):
 			return "单位 %s 的属性、技能或开局 Power 引用无效" % definition.id
 		var combination_error := Validate_Operation.starting_powers_error(catalog, definition)
@@ -66,13 +72,13 @@ static func _operations(catalog: BattleCatalog, definition: Resource, entries: A
 static func _valid_power(definition: BattlePowerDefinition) -> bool:
 	if definition.display_name.is_empty() or definition.initial_layers < 1 or definition.max_layers < definition.initial_layers:
 		return false
-	if definition.ownership not in ["unit", "action"]:
+	if definition.mount_location not in BattlePowerDefinition.MOUNT_LOCATIONS:
 		return false
-	if definition.ownership == "action" and not Resolve_ActionPowers.accepts_lifetime(definition):
+	if definition.duration_clock not in BattlePowerDefinition.DURATION_CLOCKS:
 		return false
-	if definition.duration_clock not in ["battle", "cycle", "round", "turn_finish", "turn_prepare", "round_prepare"]:
+	if definition.mount_location == "action" and definition.has_duration_clock():
 		return false
-	if definition.duration < 0 or (definition.duration_clock == "battle") != (definition.duration == 0):
+	if definition.duration < 0 or definition.has_duration_clock() != (definition.duration > 0):
 		return false
 	var known_types := {}
 	for power_type in definition.power_type:
@@ -87,17 +93,29 @@ static func _valid_unit(catalog: BattleCatalog, definition: BattleUnitDefinition
 		return false
 	if definition.max_energy < 1 or definition.energy_unit < 1 or definition.energy_unit > definition.max_energy:
 		return false
-	if not definition.enemy and definition.skills.size() != BattleSkill.SLOTS.size():
+	if not definition.enemy and (definition.equipped_skill("skill_2") == null or definition.equipped_skill("defend") == null):
 		return false
 	if not _valid_enemy_policy(definition):
 		return false
-	var known_powers := {}
 	for id in definition.starting_powers:
 		var definition_power := catalog.power(id)
-		if definition_power == null or definition_power.ownership != "unit" or known_powers.has(id):
+		if definition_power == null or definition_power.mount_location != "unit":
 			return false
-		known_powers[id] = true
 	return true
+
+
+static func _valid_insertion(catalog: BattleCatalog, definition: BattleUnitDefinition) -> bool:
+	var power := definition.inserted_turn_power
+	if power != null and (definition.insertion_mode == "none" or power.mount_location != "unit" or catalog.power(power.id) != power):
+		return false
+	if definition.insertion_mode == "counter":
+		return definition.max_charge == 0 and definition.counter_count > 0 \
+				and definition.counter_type in ["own_regular_turn_finished", "own_health_lost"] \
+				and definition.counter_skill != null and catalog.skill(definition.counter_skill.id) == definition.counter_skill
+	if definition.counter_skill != null or definition.counter_count != 0 or not definition.counter_type.is_empty():
+		return false
+	return (definition.insertion_mode == "none" and definition.max_charge == 0) \
+			or (definition.insertion_mode == "charge" and definition.max_charge > 0)
 
 
 static func _valid_enemy_policy(definition: BattleUnitDefinition) -> bool:
@@ -109,7 +127,7 @@ static func _valid_enemy_policy(definition: BattleUnitDefinition) -> bool:
 	var seen := {}
 	for slot in policy.skill_order:
 		var selected := definition.equipped_skill(slot)
-		if selected == null or seen.has(slot) or selected.is_ultimate():
+		if selected == null or seen.has(slot):
 			return false
 		seen[slot] = true
 	return true

@@ -1,5 +1,5 @@
 extends Control
-## @GenDomain: [20_World][Party][View][Rev: 5] Party edits four starting slots and one reserve slot
+## @GenDomain: [20_World][Party][View][Rev: 6] Edit and save formation and gear together
 ## @GenChain: [Saved character paths and picker selections] -> (load character resources and edit a local draft) -> [Formation paths committed through Profile]
 ## @GenUnit: Return: Editable formation and save feedback | SafeOverflow: Retain the draft on save failure
 ## @Invariant: Authority: Unsaved formation draft | LegalPath: Submit the updated formation through Profile | Never: Change ownership or save directly from the page
@@ -13,6 +13,7 @@ var _selected_slot := 0
 
 func _ready() -> void:
 	var profile: Dictionary = Profile.snapshot()
+	%CharacterEquipment.setup(profile)
 	var read_character := func(path: String) -> CharacterDefinition:
 		return load(path) as CharacterDefinition if not path.is_empty() else null
 	_draft.assign(profile["party"].map(read_character))
@@ -65,15 +66,22 @@ func _assign_to_slot(slot: int, character: CharacterDefinition) -> void:
 	if previous_slot >= 0:
 		_draft[previous_slot] = _draft[slot]
 	_draft[slot] = character
-	%PartyStatus.text = "编队有未保存的改动" if _draft_paths() != Profile.snapshot()["party"] else ""
+	_draft_changed()
 	_refresh_slots()
+
+
+func _draft_changed() -> void:
+	var saved: Dictionary = Profile.snapshot()
+	var changed: bool = _draft_paths() != saved.party or %CharacterEquipment.inventory != saved.get("gear", {})
+	%PartyStatus.text = "有未保存的改动" if changed else ""
 
 
 func _save() -> void:
 	var candidate: Dictionary = Profile.snapshot()
 	candidate["party"] = _draft_paths()
+	candidate["gear"] = %CharacterEquipment.inventory
 	var error: String = Profile.commit(candidate)
-	%PartyStatus.text = "编队已保存" if error.is_empty() else error
+	%PartyStatus.text = "编队与装备已保存" if error.is_empty() else error
 
 
 func _refresh_slots() -> void:

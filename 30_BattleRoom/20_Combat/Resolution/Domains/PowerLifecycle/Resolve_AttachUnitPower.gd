@@ -8,7 +8,7 @@ extends RefCounted
 
 static func attach(run: BattleCandidate, holder: String, source: String,
 		definition: BattlePowerDefinition, stage: String = "") -> Dictionary:
-	assert(definition.ownership == "unit")
+	assert(definition.mount_location == "unit")
 	var powers: Dictionary = run.table["units"][holder]["powers"]
 	var power_key := BattlePowerInstance.key(definition, holder, source)
 	var previous: Dictionary = powers.get(power_key, {}).duplicate(true)

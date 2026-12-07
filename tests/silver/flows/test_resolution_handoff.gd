@@ -20,11 +20,16 @@ func _entry() -> BattleEntry:
 
 
 func _equip_counter(entry: BattleEntry, unit: String, condition: String, count: int) -> void:
+	var definition := entry.catalog.unit(unit)
 	var skill := Fixture.damage_skill(unit + "_counted_skill", 1, 1)
 	skill.skill_type = "ultimate"
-	skill.counter_type = condition
-	skill.counter_count = count
-	Fixture.equip(entry.catalog, entry.catalog.unit(unit), skill)
+	skill.power_cost = definition.inserted_turn_power
+	entry.catalog.add_skill(skill)
+	definition.insertion_mode = "counter"
+	definition.max_charge = 0
+	definition.counter_type = condition
+	definition.counter_count = count
+	definition.counter_skill = skill
 
 
 func test_each_actual_loss_counts_until_first_zero_in_one_action() -> void:
@@ -97,6 +102,85 @@ func test_requested_turn_is_admitted_after_regular_turn_closes_and_counts() -> v
 		assert_true(ACTOR in session.current_opportunity().actors, "External readers cannot edit the published stop")
 
 
+func test_counter_resets_at_entry_and_failed_prepare_finishes_until_a_new_zero() -> void:
+	var entry := _entry()
+	var boss := entry.catalog.unit("boss")
+	boss.counter_type = "own_health_lost"
+	boss.counter_count = 1
+	var follow := Fixture.damage_skill("counter_follow", 1, 1)
+	var fixed := Fixture.damage_skill("paid_counter", 1, 1)
+	fixed.energy_cost = 5
+	fixed.effects.append(Fixture.operation("request_action", "action.selected_target", {}, follow))
+	boss.counter_skill = fixed
+	entry.catalog.add_skill(fixed)
+	var drain := Fixture.event_power("first_prepare_drain", "turn_started", "target", [],
+		[Fixture.operation("change_energy", "power.holder", {"amount": -40})])
+	drain.operations[0].spend_when = "triggered"
+	drain.operations[0].spend_layers = 1
+	Fixture.give_power(entry.catalog, boss, drain)
+	var restore := BattleSkill.new()
+	restore.id = "restore_boss_energy"
+	restore.display_name = restore.id
+	restore.effects = [Fixture.operation("change_energy", "action.selected_target", {"amount": 20})]
+	Fixture.equip(entry.catalog, entry.catalog.unit("medic"), restore)
+	assert_eq(entry.catalog.validation_error(), "")
+
+	entry.initial.units["a:guard"].charge = entry.initial.units["a:guard"].max_charge
+	var session := BattleSession.new(entry.initial, entry.catalog)
+	var opened := session.begin()
+	var hit := session.submit(BattleIntent.action(opened.window, ACTOR, "breaker_single", TARGET))
+	assert_eq(hit.error, "")
+	var ready: Dictionary = hit.state.units[TARGET].ultimate_counter.ready_source
+	assert_eq(ready.get("kind"), "health_lost")
+	var queued := session.submit(BattleIntent.insertion(hit.window, "a:guard"))
+	assert_eq(queued.error, "")
+	var failed := session.complete_playback(hit.window.playback_id)
+	assert_eq(failed.error, "")
+	assert_eq(failed.state.units[TARGET].energy, 0)
+	assert_eq(failed.state.units[TARGET].ultimate_counter.remaining, 1)
+	assert_true(failed.state.units[TARGET].ultimate_counter.ready_source.is_empty())
+	var marker := Fixture.starting_power(failed.state.units[TARGET], "inserted_turn")
+	assert_eq([marker.get("layers"), marker.get("remaining_duration")], [1, 2])
+	assert_false(failed.facts.any(func(f): return f.kind == "action_started"))
+	var empty_turn := failed.facts.filter(func(f): return (f.kind == "ultimate_counter_changed" and f.target == TARGET) \
+		or (f.kind == "power_changed" and f.target == TARGET and f.after.get("definition") == "inserted_turn") \
+		or (f.kind in ["turn_started", "turn_finished"] and f.actor == TARGET))
+	assert_eq(empty_turn.map(func(f): return f.kind), ["ultimate_counter_changed", "power_changed", "turn_started", "turn_finished"])
+	if empty_turn.size() == 4:
+		assert_eq(empty_turn[0].source_fact, ready)
+		assert_eq(empty_turn[2].turn_id, empty_turn[3].turn_id)
+		assert_eq(empty_turn[2].turn_kind, "inserted")
+
+	assert_eq([failed.window.turn_kind, failed.window.actors], ["inserted", ["a:guard"]])
+	assert_eq(failed.state.insert_turns.size(), 1)
+	var defended := session.submit(BattleIntent.action(failed.window, "a:guard", "guard", "a:guard"))
+	assert_eq(defended.error, "")
+	var resumed := session.complete_playback(defended.window.playback_id)
+	assert_eq(resumed.window.turn_ids["a:medic"], opened.window.turn_ids["a:medic"])
+	var restored := session.submit(BattleIntent.action(resumed.window, "a:medic", restore.id, TARGET))
+	assert_eq(restored.error, "")
+	assert_true(restored.state.insertion_requests.is_empty())
+	var next := session.complete_playback(restored.window.playback_id)
+	assert_false(next.facts.any(func(f): return f.kind == "turn_started" and f.actor == TARGET))
+	var ordinary: Dictionary = next.player_options["a:guard"].skill_1
+	var new_hit := session.submit(BattleIntent.action(next.window, "a:guard", ordinary.skill_id, TARGET))
+	assert_eq(new_hit.error, "")
+	var new_source: Dictionary = new_hit.state.units[TARGET].ultimate_counter.ready_source
+	assert_eq(new_source.get("kind"), "health_lost")
+	assert_ne(new_source, ready)
+	var success := session.complete_playback(new_hit.window.playback_id)
+	assert_eq(success.error, "")
+	var results := success.facts.filter(func(f): return f.kind in ["action_finished", "ultimate_counter_changed"])
+	assert_eq(results.map(func(f): return f.kind), ["ultimate_counter_changed", "action_finished", "action_finished"])
+	if results.size() != 3:
+		return
+	assert_eq([results[1].skill, results[2].skill], [fixed.id, follow.id])
+	assert_eq(results[0].source_fact, new_source)
+	assert_false(str(results[0].request_id).is_empty())
+	assert_eq(success.state.units[TARGET].ultimate_counter.remaining, 1)
+	assert_true(success.state.units[TARGET].ultimate_counter.ready_source.is_empty())
+
+
 func test_cross_holder_refresh_cannot_replace_a_participant_of_the_already_open_loss() -> void:
 	var entry := _entry()
 	var run := Fixture.candidate(entry.initial, entry.catalog)
@@ -120,3 +204,65 @@ func test_cross_holder_refresh_cannot_replace_a_participant_of_the_already_open_
 	Fixture.damage(run, DD_Request.for_turn(TARGET, ACTOR, 100))
 	assert_eq(run.failure, "")
 	assert_eq(run.table.units[ACTOR].charge, 6, "The replacement instance participates in the next loss")
+
+
+func test_counter_turn_refuses_an_equipped_substitute_for_its_fixed_skill() -> void:
+	var entry := _entry()
+	var run := Fixture.candidate(entry.initial, entry.catalog)
+	var boss := entry.catalog.unit("boss")
+	Fixture.mount(run, TARGET, TARGET, boss.counter_skill.power_cost)
+	BattleTurnState.start_inserted(run.table, TARGET)
+	var turn := BattleTurnState.active(run.table)
+	turn.status = BattleTurnState.OPEN
+	turn.request_id = "counted_turn"
+	turn.counter_source = {"fact_sequence": 4}
+	var request := {"kind": "insertion", "actor": TARGET, "selected_target": ACTOR,
+		"request_id": turn.request_id, "counter_source": turn.counter_source, "skill": boss.counter_skill.id}
+	var validator := SkillActionValidator.new(entry.catalog)
+	run.begin_action(request)
+	assert_eq(validator.check_start(run.table, run.action).error, "")
+	run.end_action()
+	request.skill = boss.equipped_skill("skill_1").id
+	run.begin_action(request)
+	assert_eq(validator.check_start(run.table, run.action).error, "wrong_counter_skill")
+	run.end_action()
+
+
+func test_counter_preflight_leaves_rng_untouched_for_missing_marker_or_absent_target() -> void:
+	for reason: String in ["missing_power_cost", "target_ineligible"]:
+		var entry := _entry()
+		var boss := entry.catalog.unit("boss")
+		boss.counter_type = "own_health_lost"
+		boss.counter_count = 1
+		entry.initial.units[TARGET].ultimate_counter.remaining = boss.counter_count
+		var price := boss.counter_skill.power_cost
+		assert_eq(price, boss.inserted_turn_power)
+		if reason == "missing_power_cost":
+			boss.inserted_turn_power = null
+		else:
+			var fixed := boss.counter_skill.duplicate() as BattleSkill
+			fixed.id = "solo_boss_needs_ally"
+			fixed.target_rule = BattleSkill.Target.OTHER_ALLY
+			boss.counter_skill = fixed
+			entry.catalog.add_skill(fixed)
+			entry.initial.units["e:left"].hp = 0
+			entry.initial.units["e:right"].hp = 0
+		assert_eq(entry.catalog.validation_error(), "")
+		var session := BattleSession.new(entry.initial, entry.catalog)
+		var opened := session.begin()
+		var hit := session.submit(BattleIntent.action(opened.window, ACTOR, "breaker_single", TARGET))
+		assert_eq(hit.error, "")
+		assert_eq(hit.state.units[TARGET].ultimate_counter.remaining, 0)
+		var finished := session.complete_playback(hit.window.playback_id)
+		assert_eq(finished.error, "")
+		assert_eq(finished.state.rng, hit.state.rng)
+		assert_eq(finished.state.units[TARGET].ultimate_counter.remaining, 1)
+		assert_eq(finished.state.units[TARGET].energy, hit.state.units[TARGET].energy)
+		assert_true(finished.state.insert_turns.is_empty())
+		assert_false(finished.facts.any(func(f): return f.kind == "action_started" or f.get("reason") == "skill_cost"))
+		var closed := finished.facts.filter(func(f): return f.kind == "turn_finished" and f.actor == TARGET)
+		assert_eq(closed.size(), 1)
+		var marker := Fixture.starting_power(finished.state.units[TARGET], price.id)
+		assert_eq(marker.is_empty(), reason == "missing_power_cost")
+		var skipped := finished.trace.filter(func(row): return row.kind == "insertion_no_action")
+		assert_eq(skipped.map(func(row): return row.details.get("reason")), [reason])

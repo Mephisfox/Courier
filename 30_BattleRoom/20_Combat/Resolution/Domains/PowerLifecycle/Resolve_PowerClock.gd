@@ -24,16 +24,18 @@ static func advance(run: BattleCandidate, item: PL_DuePower, stage: String) -> P
 	var instance := BattlePowerInstance.active_at(run, "unit", holder, power_key, instance_id)
 	if instance.is_empty() or instance["remaining_duration"] <= 0:
 		return null
-	var before := instance.duplicate(true)
-	instance["remaining_duration"] -= 1
-	var expired: bool = instance["remaining_duration"] == 0
-	var after := instance
-	if expired:
-		run.table["units"][holder]["powers"].erase(power_key)
-		after = {}
+	var remaining: int = instance.remaining_duration - 1
+	var before: Dictionary
+	var after := {}
+	if remaining == 0:
+		before = BattlePowerInstance.detach(run, "unit", holder, power_key, instance_id)
+	else:
+		before = instance.duplicate(true)
+		instance.remaining_duration = remaining
+		after = instance
 	run.record(stage, "power_duration", {"power_key": power_key,
 		"power_instance_id": instance_id, "holder": holder, "before": before, "after": after})
-	if expired:
-		return PL_Departure.new(before, instance["remaining_duration"])
+	if remaining == 0:
+		return PL_Departure.new(before, remaining)
 	run.add_fact(BattlePowerInstance.change_fact(before, after), stage)
 	return null

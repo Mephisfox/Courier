@@ -6,12 +6,15 @@ extends BattleOperationSpec
 ## @GenUnit: Return: Named inputs for change_charge
 ## @Invariant: Authority: Static change_charge parameters | LegalPath: Resolve through the owning battle rule | Never: Write battle state here
 
-@export_group("Operation")
-@export var amount := 0
+@export_storage var amount := 0
 
 
 func _init() -> void:
 	super("change_charge")
+
+
+func effect_fields(view: InspectorForm, _options: Dictionary) -> void:
+	view.field("amount", TYPE_INT)
 
 
 func operands() -> Dictionary:

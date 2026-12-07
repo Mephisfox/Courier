@@ -4,9 +4,14 @@
 [ext_resource type="Script" uid="uid://clqki25p5vspl" path="res://10_Content/Characters/BattleLoadout.gd" id="Loadout"]
 [ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="Skill"]
 [ext_resource type="Resource" path="res://tests/fixtures/shared_ops/wave.tres" id="Wave"]
+[ext_resource type="Script" path="res://10_Content/Stats/StatBlock.gd" id="StatBlock"]
+
+[sub_resource type="Resource" id="BaseStats"]
+script = ExtResource("StatBlock")
+max_hp = 75
+attack = 20
 
 [resource]
 script = ExtResource("Loadout")
-hp = 75
-base_attack = 20
+stats = SubResource("BaseStats")
 skills = Array[ExtResource("Skill")]([ExtResource("Wave")])

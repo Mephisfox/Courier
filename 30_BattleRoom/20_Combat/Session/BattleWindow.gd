@@ -11,6 +11,7 @@ var table_id: String
 var step: int
 var round_id: String
 var turn_id: String
+var turn_kind: String
 var turn_ids: Dictionary = {}
 var playback_id: String
 var allows_insertions: bool
@@ -26,12 +27,14 @@ func _init(table: Dictionary = {}, window_kind: String = "", control_side: Strin
 	step = table.get("step", 0)
 	round_id = table.get("round_id", "")
 	if not table.is_empty():
-		turn_id = BattleTurnState.turn_id(table)
+		var turn := BattleTurnState.active(table)
+		turn_kind = turn.get("kind", "")
+		turn_id = turn.get("id", "")
 	playback_id = table.get("playback_id", "")
 	allows_insertions = kind == "action" or kind == "playback"
 	actors = action_actors.duplicate()
 	for actor: String in actors:
-		turn_ids[actor] = BattleTurnState.for_actor(table, actor).get("id", "")
+		turn_ids[actor] = turn_id if turn_kind == BattleTurnState.INSERTED else BattleTurnState.for_actor(table, actor).get("id", "")
 	replacement_choices = choices.duplicate()
 
 
@@ -43,6 +46,7 @@ func detached() -> BattleWindow:
 	copy.step = step
 	copy.round_id = round_id
 	copy.turn_id = turn_id
+	copy.turn_kind = turn_kind
 	copy.turn_ids = turn_ids.duplicate()
 	copy.playback_id = playback_id
 	copy.allows_insertions = allows_insertions
@@ -53,6 +57,6 @@ func detached() -> BattleWindow:
 
 func to_dictionary() -> Dictionary:
 	return {"kind": kind, "side": side, "table_id": table_id, "step": step, "round_id": round_id,
-		"turn_id": turn_id, "turn_ids": turn_ids.duplicate(), "playback_id": playback_id,
+		"turn_id": turn_id, "turn_kind": turn_kind, "turn_ids": turn_ids.duplicate(), "playback_id": playback_id,
 		"allows_insertions": allows_insertions, "actors": actors.duplicate(),
 		"replacement_choices": replacement_choices.duplicate()}

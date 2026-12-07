@@ -4,10 +4,32 @@
 [ext_resource type="PackedScene" uid="uid://cej7m8m4sv7aw" path="res://30_BattleRoom/View/HUD/BattleStatus.tscn" id="2_status"]
 [ext_resource type="Script" uid="uid://bhw3xi80o3d47" path="res://30_BattleRoom/View/Playback/BattlePlayback.gd" id="3"]
 [ext_resource type="PackedScene" uid="uid://cf7hlaudeuaw5" path="res://30_BattleRoom/View/HUD/BattleUnitView.tscn" id="4_unit"]
-[ext_resource type="PackedScene" uid="uid://dce3g2b7v75ru" path="res://30_BattleRoom/View/HUD/BattleEnemyMeters.tscn" id="5_meters"]
-[ext_resource type="PackedScene" uid="uid://bvr7gmewuyx5i" path="res://30_BattleRoom/View/HUD/BattleCrewCard.tscn" id="6_card"]
 [ext_resource type="PackedScene" uid="uid://yebko2ctfvg3" path="res://30_BattleRoom/View/HUD/BattleActionButton.tscn" id="7_action"]
 [ext_resource type="Script" uid="uid://dmtl066dybdvg" path="res://30_BattleRoom/View/HUD/BattleHistory.gd" id="8_history"]
+[ext_resource type="Theme" path="res://30_BattleRoom/View/HUD/BattleControls.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://30_BattleRoom/View/HUD/Leave.svg" id="leave"]
+[ext_resource type="Texture2D" path="res://30_BattleRoom/View/HUD/Observer.svg" id="observe"]
+
+[sub_resource type="Gradient" id="ArenaColor"]
+colors = PackedColorArray(0.9451, 0.9373, 0.9137, 1, 0.8902, 0.8745, 0.8392, 1)
+
+[sub_resource type="GradientTexture2D" id="ArenaTexture"]
+gradient = SubResource("ArenaColor")
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="ActorNamePlate"]
+bg_color = Color(0.071, 0.063, 0.047, 1)
+border_width_left = 2
+border_color = Color(0.79, 0.61, 0.27, 1)
+content_margin_left = 14.0
+content_margin_right = 14.0
+
+[sub_resource type="StyleBoxFlat" id="TargetNamePlate"]
+bg_color = Color(0.047, 0.063, 0.071, 1)
+border_width_right = 2
+border_color = Color(0.42, 0.65, 0.77, 1)
+content_margin_left = 14.0
+content_margin_right = 14.0
 
 [node name="BattleView" type="Control" unique_id=1972892628]
 layout_mode = 3
@@ -26,7 +48,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.96862745, 0.9647059, 0.9490196, 1)
+color = Color(0, 0, 0, 1)
 
 [node name="ReferenceFrame" type="Control" parent="." unique_id=156517347]
 unique_name_in_owner = true
@@ -36,252 +58,243 @@ offset_bottom = 720.0
 scale = Vector2(2, 2)
 mouse_filter = 2
 
-[node name="Status" parent="ReferenceFrame" unique_id=2140634767 instance=ExtResource("2_status")]
-unique_name_in_owner = true
-layout_mode = 1
-
-[node name="FieldUnits" type="Control" parent="ReferenceFrame" unique_id=1674459242]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Arena" type="TextureRect" parent="ReferenceFrame"]
+offset_left = 0
+offset_top = 43
+offset_right = 1280
+offset_bottom = 569
+texture = SubResource("ArenaTexture")
 mouse_filter = 2
 
-[node name="Ally4" parent="ReferenceFrame/FieldUnits" unique_id=1699262474 instance=ExtResource("4_unit")]
-layout_mode = 0
-offset_left = 131.0
-offset_top = 387.0
-offset_right = 177.0
-offset_bottom = 506.0
-
-[node name="Ally3" parent="ReferenceFrame/FieldUnits" unique_id=799924919 instance=ExtResource("4_unit")]
-layout_mode = 0
-offset_left = 210.0
-offset_top = 384.0
-offset_right = 258.0
-offset_bottom = 506.0
-
-[node name="Ally2" parent="ReferenceFrame/FieldUnits" unique_id=1074528617 instance=ExtResource("4_unit")]
-layout_mode = 0
-offset_left = 292.0
-offset_top = 386.0
-offset_right = 347.0
-offset_bottom = 506.0
-
-[node name="Ally1" parent="ReferenceFrame/FieldUnits" unique_id=1918137657 instance=ExtResource("4_unit")]
-layout_mode = 0
-offset_left = 382.0
-offset_top = 385.0
-offset_right = 442.0
-offset_bottom = 506.0
-
-[node name="Enemy1" parent="ReferenceFrame/FieldUnits" unique_id=561416151 node_paths=PackedStringArray("meters") instance=ExtResource("4_unit")]
-layout_mode = 0
-offset_left = 671.0
-offset_top = 404.0
-offset_right = 732.0
-offset_bottom = 506.0
-meters = NodePath("EnemyMeters")
-
-[node name="EnemyMeters" parent="ReferenceFrame/FieldUnits/Enemy1" unique_id=752126349 instance=ExtResource("5_meters")]
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -60.5
-offset_top = -39.0
-offset_right = 60.5
-offset_bottom = -14.0
-grow_horizontal = 2
-
-[node name="Enemy2" parent="ReferenceFrame/FieldUnits" unique_id=1706125150 node_paths=PackedStringArray("meters") instance=ExtResource("4_unit")]
-layout_mode = 0
-offset_left = 775.0
-offset_top = 261.0
-offset_right = 1011.0
-offset_bottom = 506.0
-meters = NodePath("EnemyMeters")
-
-[node name="EnemyMeters" parent="ReferenceFrame/FieldUnits/Enemy2" unique_id=161520065 instance=ExtResource("5_meters")]
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -127.0
-offset_top = -47.0
-offset_right = 127.0
-offset_bottom = -7.0
-grow_horizontal = 2
-
-[node name="Enemy3" parent="ReferenceFrame/FieldUnits" unique_id=28607150 node_paths=PackedStringArray("meters") instance=ExtResource("4_unit")]
-layout_mode = 0
-offset_left = 1055.0
-offset_top = 396.0
-offset_right = 1123.0
-offset_bottom = 506.0
-meters = NodePath("EnemyMeters")
-
-[node name="EnemyMeters" parent="ReferenceFrame/FieldUnits/Enemy3" unique_id=1946465070 instance=ExtResource("5_meters")]
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -60.0
-offset_top = -39.0
-offset_right = 61.0
-offset_bottom = -14.0
-grow_horizontal = 2
-
-[node name="CrewCards" type="Control" parent="ReferenceFrame" unique_id=1660287300]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Floor" type="ColorRect" parent="ReferenceFrame"]
+offset_left = 0
+offset_top = 487
+offset_right = 1280
+offset_bottom = 569
+color = Color(0.85, 0.835, 0.8, 0.55)
 mouse_filter = 2
 
-[node name="Card4" parent="ReferenceFrame/CrewCards" unique_id=1723077562 instance=ExtResource("6_card")]
-layout_mode = 0
-offset_left = 33.0
-offset_top = 574.0
-offset_right = 235.0
-offset_bottom = 676.0
-
-[node name="SeatNumber" parent="ReferenceFrame/CrewCards/Card4/SeatBadge" parent_id_path=PackedInt32Array(1723077562, 1892423908) index="0" unique_id=350269642]
-text = "4"
-
-[node name="Card3" parent="ReferenceFrame/CrewCards" unique_id=361366048 instance=ExtResource("6_card")]
-layout_mode = 0
-offset_left = 238.0
-offset_top = 574.0
-offset_right = 440.0
-offset_bottom = 676.0
-
-[node name="SeatNumber" parent="ReferenceFrame/CrewCards/Card3/SeatBadge" parent_id_path=PackedInt32Array(361366048, 1892423908) index="0" unique_id=350269642]
-text = "3"
-
-[node name="Card2" parent="ReferenceFrame/CrewCards" unique_id=1676426979 instance=ExtResource("6_card")]
-layout_mode = 0
-offset_left = 443.0
-offset_top = 574.0
-offset_right = 645.0
-offset_bottom = 676.0
-
-[node name="SeatNumber" parent="ReferenceFrame/CrewCards/Card2/SeatBadge" parent_id_path=PackedInt32Array(1676426979, 1892423908) index="0" unique_id=350269642]
-text = "2"
-
-[node name="Card1" parent="ReferenceFrame/CrewCards" unique_id=646080048 instance=ExtResource("6_card")]
-layout_mode = 0
-offset_left = 648.0
-offset_top = 574.0
-offset_right = 850.0
-offset_bottom = 676.0
-
-[node name="ShotControls" type="Control" parent="ReferenceFrame" unique_id=1784520486]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Baseline" type="ColorRect" parent="ReferenceFrame"]
+offset_left = 0
+offset_top = 486.5
+offset_right = 1280
+offset_bottom = 487.5
+color = Color(0.78, 0.76, 0.72, 0.58)
 mouse_filter = 2
 
-[node name="Skill1" parent="ReferenceFrame/ShotControls" unique_id=234097671 instance=ExtResource("7_action")]
+[node name="Status" parent="ReferenceFrame" instance=ExtResource("2_status")]
 unique_name_in_owner = true
-layout_mode = 0
-offset_left = 1088.0
-offset_top = 584.0
-offset_right = 1172.0
-offset_bottom = 668.0
 
-[node name="Skill2" parent="ReferenceFrame/ShotControls" unique_id=2130290476 instance=ExtResource("7_action")]
+[node name="FieldUnits" type="Control" parent="ReferenceFrame"]
 unique_name_in_owner = true
-layout_mode = 0
-offset_left = 1186.0
-offset_top = 569.0
-offset_right = 1238.0
-offset_bottom = 621.0
-theme_override_font_sizes/font_size = 13
-text = "技能 2"
-
-[node name="Defend" parent="ReferenceFrame/ShotControls" unique_id=1800180986 instance=ExtResource("7_action")]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 1189.0
-offset_top = 632.0
-offset_right = 1235.0
-offset_bottom = 678.0
-theme_override_font_sizes/font_size = 13
-text = "防御"
-
-[node name="TableControls" type="Control" parent="ReferenceFrame" unique_id=1398627017]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+anchor_right = 1
+anchor_bottom = 1
 mouse_filter = 2
 
-[node name="Leave" type="Button" parent="ReferenceFrame/TableControls" unique_id=774310041]
-layout_mode = 0
-offset_left = 1101.0
-offset_top = 22.0
-offset_right = 1247.0
-offset_bottom = 58.0
-tooltip_text = "返回地图，本次战斗进度不会保存"
-text = "离开战斗"
+[node name="Ally4" parent="ReferenceFrame/FieldUnits" instance=ExtResource("4_unit")]
+offset_left = 83.0
+offset_top = 256
+offset_right = 192.0
+offset_bottom = 487
 
-[node name="SkipPlayback" type="Button" parent="ReferenceFrame/TableControls" unique_id=1644913232]
+[node name="Ally3" parent="ReferenceFrame/FieldUnits" instance=ExtResource("4_unit")]
+offset_left = 210.5
+offset_top = 256
+offset_right = 319.5
+offset_bottom = 487
+
+[node name="Ally2" parent="ReferenceFrame/FieldUnits" instance=ExtResource("4_unit")]
+offset_left = 338.0
+offset_top = 256
+offset_right = 447.0
+offset_bottom = 487
+
+[node name="Ally1" parent="ReferenceFrame/FieldUnits" instance=ExtResource("4_unit")]
+offset_left = 465.5
+offset_top = 256
+offset_right = 574.5
+offset_bottom = 487
+
+[node name="Enemy1" parent="ReferenceFrame/FieldUnits" instance=ExtResource("4_unit")]
+offset_left = 705.5
+offset_top = 256
+offset_right = 814.5
+offset_bottom = 487
+
+[node name="Enemy2" parent="ReferenceFrame/FieldUnits" instance=ExtResource("4_unit")]
+offset_left = 870.5
+offset_top = 256
+offset_right = 979.5
+offset_bottom = 487
+
+[node name="Enemy3" parent="ReferenceFrame/FieldUnits" instance=ExtResource("4_unit")]
+offset_left = 1035.5
+offset_top = 256
+offset_right = 1144.5
+offset_bottom = 487
+
+[node name="ActorName" type="Label" parent="ReferenceFrame"]
 unique_name_in_owner = true
 visible = false
-layout_mode = 0
-offset_left = 1101.0
-offset_top = 66.0
-offset_right = 1247.0
-offset_bottom = 102.0
+offset_left = 32
+offset_top = 581
+offset_right = 240
+offset_bottom = 623
+mouse_filter = 2
+theme_override_styles/normal = SubResource("ActorNamePlate")
+theme_override_colors/font_color = Color(0.98, 0.86, 0.63, 1)
+theme_override_font_sizes/font_size = 20
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="TargetName" type="Label" parent="ReferenceFrame"]
+unique_name_in_owner = true
+visible = false
+offset_left = 1040
+offset_top = 581
+offset_right = 1248
+offset_bottom = 623
+mouse_filter = 2
+theme_override_styles/normal = SubResource("TargetNamePlate")
+theme_override_colors/font_color = Color(0.76, 0.88, 0.95, 1)
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 2
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="ShotControls" type="Control" parent="ReferenceFrame"]
+unique_name_in_owner = true
+visible = false
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+
+[node name="InsertionCost" type="Label" parent="ReferenceFrame/ShotControls"]
+unique_name_in_owner = true
+visible = false
+text = "插入回合 · 请选择一次出手"
+offset_left = 474
+offset_top = 575
+offset_right = 806
+offset_bottom = 608
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.86, 0.63, 1)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Skill1" parent="ReferenceFrame/ShotControls" instance=ExtResource("7_action")]
+unique_name_in_owner = true
+offset_left = 538
+offset_top = 614.5
+offset_right = 598
+offset_bottom = 674.5
+text = "S1"
+
+[node name="Skill2" parent="ReferenceFrame/ShotControls" instance=ExtResource("7_action")]
+unique_name_in_owner = true
+offset_left = 610
+offset_top = 614.5
+offset_right = 670
+offset_bottom = 674.5
+text = "S2"
+
+[node name="Defend" parent="ReferenceFrame/ShotControls" instance=ExtResource("7_action")]
+unique_name_in_owner = true
+offset_left = 682
+offset_top = 614.5
+offset_right = 742
+offset_bottom = 674.5
+text = "D"
+
+[node name="Ultimate" parent="ReferenceFrame/ShotControls" instance=ExtResource("7_action")]
+unique_name_in_owner = true
+visible = false
+offset_left = 754
+offset_top = 614.5
+offset_right = 814
+offset_bottom = 674.5
+text = "U"
+
+[node name="TableControls" type="Control" parent="ReferenceFrame"]
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+theme = ExtResource("theme")
+
+[node name="Leave" type="Button" parent="ReferenceFrame/TableControls"]
+unique_name_in_owner = true
+offset_left = 43
+offset_top = 8.5
+offset_right = 69
+offset_bottom = 34.5
+tooltip_text = "离开战斗"
+focus_mode = 0
+
+[node name="Icon" type="TextureRect" parent="ReferenceFrame/TableControls/Leave"]
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+texture = ExtResource("leave")
+expand_mode = 1
+
+[node name="ObserverWindow" type="Button" parent="ReferenceFrame/TableControls"]
+unique_name_in_owner = true
+offset_left = 76
+offset_top = 8.5
+offset_right = 102
+offset_bottom = 34.5
+tooltip_text = "战斗观察窗"
+focus_mode = 0
+
+[node name="Icon" type="TextureRect" parent="ReferenceFrame/TableControls/ObserverWindow"]
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+texture = ExtResource("observe")
+expand_mode = 1
+
+[node name="SkipPlayback" type="Button" parent="ReferenceFrame/TableControls"]
+unique_name_in_owner = true
+offset_left = 1100
+offset_top = 56
+offset_right = 1196
+offset_bottom = 83
+visible = false
+theme_override_font_sizes/font_size = 14
 text = "跳过演出"
 
-[node name="ObserverWindow" type="Button" parent="ReferenceFrame/TableControls" unique_id=1339321345]
+[node name="AcceptDefeat" type="Button" parent="ReferenceFrame/TableControls"]
 unique_name_in_owner = true
-layout_mode = 0
-offset_left = 948.0
-offset_top = 22.0
-offset_right = 1093.0
-offset_bottom = 58.0
-text = "战斗观察窗"
+offset_left = 83
+offset_top = 118
+offset_right = 179
+offset_bottom = 145
+visible = false
+theme_override_font_sizes/font_size = 14
+text = "接受败北"
 
-[node name="BattleHistory" type="VBoxContainer" parent="ReferenceFrame" unique_id=194316955]
+[node name="BattleHistory" type="HBoxContainer" parent="ReferenceFrame"]
 unique_name_in_owner = true
-layout_mode = 0
-offset_left = 34.0
-offset_top = 165.0
-offset_right = 279.0
-offset_bottom = 369.0
-theme_override_constants/separation = 4
+offset_left = 994
+offset_top = 8.5
+offset_right = 1237
+offset_bottom = 34.5
+theme = ExtResource("theme")
+theme_override_constants/separation = 5
 script = ExtResource("8_history")
 
-[node name="Scroll" type="ScrollContainer" parent="ReferenceFrame/BattleHistory" unique_id=941696306]
-layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="Rows" type="VBoxContainer" parent="ReferenceFrame/BattleHistory/Scroll" unique_id=1877389037]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 3
-
-[node name="Detail" type="Label" parent="ReferenceFrame/BattleHistory" unique_id=732794013]
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.27, 0.25, 0.29, 1)
-theme_override_font_sizes/font_size = 12
-autowrap_mode = 2
+[node name="HistoryDetail" type="Label" parent="ReferenceFrame"]
+visible = false
+offset_left = 833
+offset_top = 89
+offset_right = 1238
+offset_bottom = 115
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.24, 0.23, 0.20, 1)
+horizontal_alignment = 2
+mouse_filter = 2
 
 [node name="BattlePlayback" type="Node" parent="." unique_id=1886908900]
 unique_name_in_owner = true
@@ -295,17 +308,10 @@ script = ExtResource("3")
 [connection signal="pressed" from="ReferenceFrame/FieldUnits/Enemy1" to="." method="_aim_at_side" binds= ["enemies", 0]]
 [connection signal="pressed" from="ReferenceFrame/FieldUnits/Enemy2" to="." method="_aim_at_side" binds= ["enemies", 1]]
 [connection signal="pressed" from="ReferenceFrame/FieldUnits/Enemy3" to="." method="_aim_at_side" binds= ["enemies", 2]]
-[connection signal="pressed" from="ReferenceFrame/CrewCards/Card4" to="." method="_card_pressed" binds= [3]]
-[connection signal="ultimate_pressed" from="ReferenceFrame/CrewCards/Card4" to="." method="_ultimate_pressed" binds= [3]]
-[connection signal="pressed" from="ReferenceFrame/CrewCards/Card3" to="." method="_card_pressed" binds= [2]]
-[connection signal="ultimate_pressed" from="ReferenceFrame/CrewCards/Card3" to="." method="_ultimate_pressed" binds= [2]]
-[connection signal="pressed" from="ReferenceFrame/CrewCards/Card2" to="." method="_card_pressed" binds= [1]]
-[connection signal="ultimate_pressed" from="ReferenceFrame/CrewCards/Card2" to="." method="_ultimate_pressed" binds= [1]]
-[connection signal="pressed" from="ReferenceFrame/CrewCards/Card1" to="." method="_card_pressed" binds= [0]]
-[connection signal="ultimate_pressed" from="ReferenceFrame/CrewCards/Card1" to="." method="_ultimate_pressed" binds= [0]]
 [connection signal="pressed" from="ReferenceFrame/ShotControls/Skill1" to="." method="_choose_action" binds= ["skill_1"]]
 [connection signal="pressed" from="ReferenceFrame/ShotControls/Skill2" to="." method="_choose_action" binds= ["skill_2"]]
 [connection signal="pressed" from="ReferenceFrame/ShotControls/Defend" to="." method="_defend_or_end_turn"]
+[connection signal="pressed" from="ReferenceFrame/ShotControls/Ultimate" to="." method="_choose_action" binds= ["ultimate"]]
 [connection signal="pressed" from="ReferenceFrame/TableControls/Leave" to="." method="_leave"]
 [connection signal="pressed" from="ReferenceFrame/TableControls/SkipPlayback" to="." method="_skip_playback"]
 [connection signal="pressed" from="ReferenceFrame/TableControls/ObserverWindow" to="." method="_open_observer_window"]
@@ -313,6 +319,4 @@ script = ExtResource("3")
 [connection signal="fact_revealed" from="BattlePlayback" to="." method="_on_fact_revealed"]
 [connection signal="frame_changed" from="BattlePlayback" to="." method="_refresh"]
 
-[editable path="ReferenceFrame/CrewCards/Card4"]
-[editable path="ReferenceFrame/CrewCards/Card3"]
-[editable path="ReferenceFrame/CrewCards/Card2"]
+[connection signal="pressed" from="ReferenceFrame/TableControls/AcceptDefeat" to="." method="_accept_defeat"]

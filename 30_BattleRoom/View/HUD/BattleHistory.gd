@@ -1,67 +1,47 @@
 class_name BattleHistory
-extends VBoxContainer
-## @GenDomain: [30_BattleRoom][Combat][View][Rev: 2] Show committed rounds and skill executions in order
-## @GenChain: [Committed facts and unit names] -> (append rows and expose selected fact details) -> [Player battle history]
-## @GenUnit: Return: Chronological round, skill and personal Finish rows
-## @Invariant: Authority: History presentation | LegalPath: Read a committed publication | Never: Depend on how much of the playback was revealed
+extends HBoxContainer
+## Recent committed casts, independent of hit count and playback speed.
 
-@onready var _scroll: ScrollContainer = $Scroll
-@onready var _rows: VBoxContainer = $Scroll/Rows
-@onready var _detail: Label = $Detail
+const CAPACITY := 8
+const SLOT_LABELS := {"skill_1": "S1", "skill_2": "S2", "defend": "D", "ultimate": "U"}
+var _entries: Array[Dictionary] = []
 
+func _ready() -> void:
+	for index in CAPACITY:
+		var cell := Button.new()
+		cell.custom_minimum_size = Vector2(26, 26)
+		cell.add_theme_font_size_override("font_size", 11)
+		cell.focus_mode = Control.FOCUS_NONE
+		cell.pressed.connect(_show_detail.bind(index))
+		add_child(cell)
+	_present()
 
-func append_publication(facts: Array, units: Dictionary) -> void:
-	var old_count := _rows.get_child_count()
+func append_publication(facts: Array, units: Dictionary, catalog: BattleCatalog) -> void:
 	for fact: Dictionary in facts:
-		match fact.get("kind"):
-			"round_started": _add_round(fact)
-			"action_started": _add_skill(fact, units)
-			"turn_finished":
-				if fact.get("turn_kind") != "inserted":
-					_add_finish(fact, units)
-	if old_count != _rows.get_child_count():
-		_scroll_to_latest.call_deferred()
+		if fact.get("kind") != "action_started":
+			continue
+		var actor: Dictionary = units[fact.source]
+		var target: Dictionary = units.get(fact.get("selected_target", ""), {})
+		var skill := catalog.skill(fact.skill)
+		var label: String = SLOT_LABELS.get(skill.slot(), fact.name.left(2)) if skill != null else fact.name.left(2)
+		var detail := "%s · %s → %s" % [actor.name, fact.name, target.get("name", "全体")]
+		if fact.get("action_kind") == "insertion":
+			detail = "插入 · " + detail
+		_entries.append({"label": label, "detail": detail})
+		if _entries.size() > CAPACITY:
+			_entries.pop_front()
+		%HistoryDetail.hide()
+	_present()
 
+func _present() -> void:
+	for index in CAPACITY:
+		var cell := get_child(index) as Button
+		var entry: Dictionary = _entries[index] if index < _entries.size() else {}
+		cell.text = entry.get("label", "")
+		cell.tooltip_text = entry.get("detail", "")
+		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE if entry.is_empty() else Control.MOUSE_FILTER_STOP
 
-func _add_round(fact: Dictionary) -> void:
-	var label := Label.new()
-	var side := "我方" if fact.get("side") == "ally" else "敌方"
-	label.text = "──  第 %s 轮 · %s  ──" % [fact["round"], side]
-	label.add_theme_color_override("font_color", Color(0.36, 0.33, 0.39))
-	label.add_theme_font_size_override("font_size", 13)
-	_rows.add_child(label)
-
-
-func _add_skill(fact: Dictionary, units: Dictionary) -> void:
-	var actor := _unit_name(units, str(fact.get("source", "")))
-	var skill := str(fact.get("name", fact.get("skill", "")))
-	var marker := "⚡" if fact.get("turn_kind") == "inserted" and str(fact.get("parent_action_id", "")).is_empty() else "•"
-	var target := str(fact.get("selected_target", ""))
-	var target_name := "全体" if target.is_empty() else _unit_name(units, target)
-	var detail := "%s · %s → %s\n回合 %s" % [actor, skill, target_name, str(fact.get("turn_id", "")).get_file()]
-	_add_row("%s  %s · %s" % [marker, actor, skill], detail)
-
-
-func _add_finish(fact: Dictionary, units: Dictionary) -> void:
-	var actor := _unit_name(units, str(fact.get("actor", "")))
-	var detail := "%s的个人回合结束\n回合 %s" % [actor, str(fact.get("turn_id", "")).get_file()]
-	_add_row("✓  %s结束回合" % actor, detail)
-
-
-func _add_row(title: String, detail: String) -> void:
-	var row := Button.new()
-	row.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	row.text = title
-	row.tooltip_text = detail
-	row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	row.add_theme_font_size_override("font_size", 13)
-	row.pressed.connect(func() -> void: _detail.text = detail)
-	_rows.add_child(row)
-
-
-func _scroll_to_latest() -> void:
-	_scroll.ensure_control_visible(_rows.get_child(_rows.get_child_count() - 1))
-
-
-func _unit_name(units: Dictionary, actor: String) -> String:
-	return str(units.get(actor, {}).get("name", actor))
+func _show_detail(index: int) -> void:
+	var detail: String = _entries[index].detail
+	%HistoryDetail.visible = not %HistoryDetail.visible or %HistoryDetail.text != detail
+	%HistoryDetail.text = detail

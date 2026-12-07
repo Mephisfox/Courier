@@ -16,6 +16,18 @@ static func claim_trigger(run: BattleCandidate, admitted: Flow_ResponseAdmission
 	run.record(stage, "power_trigger_marked", admitted.info.merged({"once_per": limit, "identity": admitted.scope_id}))
 
 
+static func pay_skill_cost(run: BattleCandidate, actor: String, power_key: String, instance_id: String, stage: String) -> bool:
+	var instance := BattlePowerInstance.active_at(run, "unit", actor, power_key, instance_id)
+	if instance.get("source") != actor or run.action == null or run.action.actor != actor:
+		return false
+	var before := BattlePowerInstance.detach(run, "unit", actor, power_key, instance_id)
+	var skill := run.catalog.skill(run.action.skill)
+	var cost := {"reason": "skill_cost", "action_id": run.action.id, "skill": run.action.skill,
+		"skill_name": skill.display_name if skill != null else run.action.skill}
+	run.add_fact(BattlePowerInstance.change_fact(before, {}, cost), stage, cost)
+	return true
+
+
 static func spend_layer(run: BattleCandidate, contribution: Dictionary,
 		stage: String, correlation: Dictionary) -> Dictionary:
 	var holder: String = contribution["holder"]
@@ -25,13 +37,16 @@ static func spend_layer(run: BattleCandidate, contribution: Dictionary,
 	var instance := BattlePowerInstance.active_at(run, ownership, holder, power_key, contribution["power_instance_id"])
 	if cost == 0 or instance.is_empty() or instance.layers < cost:
 		return {}
-	var powers: Dictionary = run.action.powers if ownership == "action" else run.table.units[holder].powers
-	var before := instance.duplicate(true)
-	instance["layers"] -= cost
-	if instance["layers"] == 0:
-		powers.erase(power_key)
-	var layers := {"layers_before": before["layers"], "layers_after": instance["layers"]}
-	var after: Dictionary = powers.get(power_key, {})
+	var remaining: int = instance.layers - cost
+	var before: Dictionary
+	var after := {}
+	if remaining == 0:
+		before = BattlePowerInstance.detach(run, ownership, holder, power_key, instance.instance_id)
+	else:
+		before = instance.duplicate(true)
+		instance.layers = remaining
+		after = instance
+	var layers := {"layers_before": before.layers, "layers_after": remaining}
 	run.add_fact(BattlePowerInstance.change_fact(before, after, correlation.merged(layers)), stage)
 	run.record(stage, "power_use_consumed", {"power": power_key, "holder": holder, "before": before,
 		"after": after, "operation": contribution.get("operation", ""), "layers_spent": cost})

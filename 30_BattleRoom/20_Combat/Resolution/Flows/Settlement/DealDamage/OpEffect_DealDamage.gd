@@ -9,9 +9,8 @@ const VISITS_UNITS := true
 const DISTRIBUTION := "series"
 
 
-static func valid(spec: BattleOperationSpec, _valid_value: Callable) -> bool:
-	var configured := spec as OpDealDamage
-	return configured != null and configured.power_percent >= 0 and configured.pose_damage >= 0 and configured.splash_power_percent >= 0 and configured.splash_pose_damage >= 0
+static var spec_type: Script = OpDealDamage
+const OPERAND_RANGES := {"power_percent": [0], "pose_damage": [0], "splash_power_percent": [0], "splash_pose_damage": [0]}
 
 
 static func issue(run: BattleCandidate, effect: ES_BoundEffect, recipient: String, flank: bool, sequence: int) -> EX_Frame:

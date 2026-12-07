@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BattlePowerDefinition" format=3]
+
+[ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="Power"]
+
+[resource]
+script = ExtResource("Power")
+id = "inserted_turn"
+display_name = "插入回合标记"
+duration_clock = "turn_finish"
+duration = 2

@@ -20,7 +20,7 @@ static func change(run: BattleCandidate, recipient: String, amount: int, stage: 
 
 static func _write(unit: Dictionary, wanted: int) -> EC_ChargeChange:
 	var before: int = unit.charge
-	unit.charge = clampi(wanted, 0, BattleResourceScale.MAX_CHARGE)
+	unit.charge = clampi(wanted, 0, unit.max_charge)
 	return EC_ChargeChange.new(before, unit.charge)
 
 

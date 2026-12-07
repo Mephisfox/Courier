@@ -9,14 +9,18 @@ const VISITS_UNITS := false
 const DISTRIBUTION := "single"
 
 
-static func valid(spec: BattleOperationSpec, _valid_value: Callable) -> bool:
-	var configured := spec as OpRequestAction
-	return configured != null and configured.skill != null and not configured.skill.is_ultimate()
+static var spec_type: Script = OpRequestAction
+
+
+static func operand_error(spec: OpRequestAction) -> String:
+	if spec.skill == null:
+		return "skill 需要引用技能"
+	return "skill 不能引用大招 %s" % spec.skill.id if spec.skill.is_ultimate() else ""
 
 
 static func issue(run: BattleCandidate, effect: ES_BoundEffect, recipient: String, _flank: bool, _sequence: int) -> EX_Frame:
 	return EX_Frame.leaf(&"request_action", func():
 		var skill := effect.spec.linked_resource() as BattleSkill
-		var request := FU_Request.new(effect.source, skill.id, recipient, run.operation_source, run.current_action_id())
+		var request := DA_Request.new(effect.source, skill.id, recipient, run.operation_source, run.current_action_id())
 		run.execution.submit_action(run, effect.stage, request)
 		return {"outcome": "request", "request": request.fields()})

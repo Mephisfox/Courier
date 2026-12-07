@@ -6,12 +6,15 @@ extends BattleOperationSpec
 ## @GenUnit: Return: Named inputs for request_action
 ## @Invariant: Authority: Static request_action parameters | LegalPath: Resolve through the owning battle rule | Never: Write battle state here
 
-@export_group("Operation")
-@export var skill: BattleSkill
+@export_storage var skill: BattleSkill
 
 
 func _init() -> void:
 	super("request_action")
+
+
+func effect_fields(view: InspectorForm, _options: Dictionary) -> void:
+	view.field("skill", TYPE_OBJECT, PROPERTY_HINT_RESOURCE_TYPE, "BattleSkill")
 
 
 func linked_resource() -> Resource:

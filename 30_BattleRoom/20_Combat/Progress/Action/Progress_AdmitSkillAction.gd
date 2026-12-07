@@ -5,28 +5,18 @@ extends RefCounted
 ## @GenUnit: Return: Admission decision or current reservation error
 ## @Invariant: Authority: Outer skill admission | LegalPath: Record regular and enemy choices in their actual scope | Never: Pay the cost or advance a window
 
-var _validator: SkillActionValidator
+var eligibility: SkillActionValidator
 
 
 func _init(validator: SkillActionValidator) -> void:
-	_validator = validator
-
-
-func check_reservation(table: Dictionary, request: Dictionary) -> Dictionary:
-	return _validator.check_start(table, Ctx_ActionInstance.new("", "", request))
+	eligibility = validator
 
 
 func check_active(context: BattleCandidate) -> Dictionary:
-	var checked := _validator.check_start(context.table, context.action)
+	var checked := eligibility.check_start(context.table, context.action)
 	if checked.error.is_empty():
 		context.action.payment = checked.payment
 	return checked
-
-
-func automatic_targets(context: BattleCandidate, actor: String, skill: BattleSkill) -> Array:
-	if not BattleFormation.seated(context.table, actor) or not BattleUnitState.alive(context.table, actor):
-		return []
-	return _validator.skill_options(context.table, actor, skill).targets
 
 
 func regular(context: BattleCandidate, window: BattleWindow, intent: BattleIntent, enemy_pattern: EnemyActionPattern) -> String:

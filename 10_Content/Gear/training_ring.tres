@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GearDefinition" format=3]
+
+[ext_resource type="Script" path="res://10_Content/Gear/GearDefinition.gd" id="Gear"]
+[ext_resource type="Script" path="res://10_Content/Stats/StatBlock.gd" id="Stats"]
+
+[sub_resource type="Resource" id="Bonus"]
+script = ExtResource("Stats")
+attack = 10
+
+[resource]
+script = ExtResource("Gear")
+id = "training_ring"
+display_name = "训练戒指"
+slot = 4
+stats = SubResource("Bonus")

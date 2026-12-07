@@ -170,23 +170,6 @@ theme_override_colors/font_color = Color(0.8470588, 0.772549, 0.8078431, 1)
 theme_override_font_sizes/font_size = 12
 text = "回合已结束"
 
-[node name="Ultimate" type="Button" parent="." unique_id=448205956]
-unique_name_in_owner = true
-visible = false
-layout_mode = 0
-offset_left = 5.0
-offset_top = 65.0
-offset_right = 80.0
-offset_bottom = 99.0
-tooltip_text = "释放大招"
-theme_override_styles/normal = SubResource("HitboxStyle")
-theme_override_styles/pressed = SubResource("HitboxStyle")
-theme_override_styles/hover = SubResource("HitboxStyle")
-theme_override_styles/hover_pressed = SubResource("HitboxStyle")
-theme_override_styles/disabled = SubResource("HitboxStyle")
-theme_override_styles/focus = SubResource("HitboxStyle")
-flat = true
-
 [node name="UltimateCounter" type="Label" parent="." unique_id=369896630]
 unique_name_in_owner = true
 visible = false
@@ -199,5 +182,3 @@ theme_override_colors/font_outline_color = Color(0.12, 0.1, 0.12, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 13
 horizontal_alignment = 1
-
-[connection signal="pressed" from="Ultimate" to="." method="_request_ultimate"]

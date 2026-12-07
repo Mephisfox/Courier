@@ -18,7 +18,7 @@ func _init(initial_table: Dictionary, catalog: BattleCatalog) -> void:
 	_committed = initial_table.duplicate(true)
 	_catalog = catalog
 	for unit: Dictionary in _committed.units.values():
-		UltimateCounter.configure(unit, catalog.unit(unit.definition).equipped_skill("ultimate"))
+		BattleUnitState.configure_insertion(unit, catalog.unit(unit.definition))
 	_skill_validator = SkillActionValidator.new(catalog)
 	var enemy_options := BattleEnemyActionOptions.new(catalog, _skill_validator)
 	_enemy = EnemyActionPattern.new(enemy_options)
@@ -59,7 +59,9 @@ func submit(intent: BattleIntent) -> BattleUpdate:
 	if intent == null:
 		return _reject(context, "缺少战斗指令")
 	var window := current_opportunity()
-	var kind := "reservation" if intent.is_insertion() and window.kind == "playback" else "publication"
+	var queued := (intent.is_insertion() and window.kind == "playback") or (intent.kind == "insertion" \
+		and window.kind == "action" and window.turn_kind == BattleTurnState.INSERTED)
+	var kind := "reservation" if queued else "publication"
 	if not _matches_window(intent, window):
 		return _reject(context, "该行动已过期", kind)
 	return _publish(context, _progression.submit(context, window, intent), kind)
@@ -81,7 +83,7 @@ func _matches_window(intent: BattleIntent, window: BattleWindow) -> bool:
 	if intent.step != window.step or intent.playback_id != window.playback_id:
 		return false
 	if intent.kind in ["action", "end_turn"]:
-		return intent.turn_id == window.turn_ids.get(intent.actor, "")
+		return window.turn_ids.has(intent.actor) and intent.turn_id == window.turn_ids[intent.actor]
 	return intent.turn_id == window.turn_id
 
 

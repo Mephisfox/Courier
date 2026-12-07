@@ -8,7 +8,12 @@
 [ext_resource type="Resource" uid="uid://j7e3v0sgur1v" path="res://10_Content/Characters/Ally/莉薇娅/character.tres" id="striker"]
 [ext_resource type="Script" uid="uid://pd35b2i66iwh" path="res://10_Content/NewGame/NewGameDefaults.gd" id="type"]
 
+[ext_resource type="Script" path="res://10_Content/Gear/GearDefinition.gd" id="gear_type"]
+[ext_resource type="Resource" path="res://10_Content/Gear/training_ring.tres" id="ring"]
+[ext_resource type="Resource" path="res://10_Content/Gear/breath_bracers.tres" id="bracers"]
+
 [resource]
 script = ExtResource("type")
+gear = Array[ExtResource("gear_type")]([ExtResource("ring"), ExtResource("ring"), ExtResource("bracers")])
 owned = Array[ExtResource("character_type")]([ExtResource("medic"), ExtResource("breaker"), ExtResource("striker"), ExtResource("guard"), ExtResource("reserve")])
 party = Array[ExtResource("character_type")]([ExtResource("medic"), ExtResource("breaker"), ExtResource("striker"), ExtResource("guard"), ExtResource("reserve")])

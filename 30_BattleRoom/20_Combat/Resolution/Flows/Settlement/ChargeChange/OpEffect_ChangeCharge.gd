@@ -9,9 +9,7 @@ const VISITS_UNITS := true
 const DISTRIBUTION := "series"
 
 
-static func valid(spec: BattleOperationSpec, _valid_value: Callable) -> bool:
-	var configured := spec as OpChangeCharge
-	return configured != null
+static var spec_type: Script = OpChangeCharge
 
 
 static func issue(run: BattleCandidate, effect: ES_BoundEffect, recipient: String, _flank: bool, _sequence: int) -> EX_Frame:

@@ -1,7 +1,7 @@
 class_name BattleView
 extends Control
-## @GenDomain: [30_BattleRoom][Combat][View][Rev: 18] Present combat and accept skill and reserve choices by displayed unit ID
-## @GenChain: [Playback frame, published options and Godot input] -> (pack visible enemies, bind input by displayed occupant and the selected skill slot) -> [BattleIntent and sourced presentation records]
+## @GenDomain: [30_BattleRoom][Combat][View][Rev: 20] Select the regular or inserted action of a displayed unit by click or hold
+## @GenChain: [Playback frame, published action mode and Godot input] -> (select a displayed actor, skill and legal target) -> [BattleIntent and sourced presentation records]
 ## @GenUnit: Return: Displayed frame, selected intent and playback signals | SafeOverflow: Keep the frame available on a rejected action
 ## @Invariant: Authority: Scene input and displayed preview | LegalPath: Resolve visible unit IDs against the published opportunity | Never: Use a displayed slot to index a different checkpoint
 
@@ -13,7 +13,7 @@ signal playback_retry_requested
 signal playback_record(record: Dictionary)
 
 const FRAME_SIZE := Vector2(1280, 720)
-const ACTION_SLOTS := ["skill_1", "skill_2", "defend"]
+const ACTION_SLOTS := ["skill_1", "skill_2", "defend", "ultimate"]
 
 var _player_options := {}
 var _committed_state := {}
@@ -25,11 +25,8 @@ var _message := ""
 var _show_retry_button := false
 var _skip_requested := false
 
-var _cards: Array[BattleCrewCard] = []
 var _ally_views: Array[BattleUnitView] = []
 var _enemy_views: Array[BattleUnitView] = []
-var _enemy_bodies: Array[Rect2] = []
-var _enemy_meter_offsets: Array[Rect2] = []
 var _actions: Array[Button] = []
 @onready var _frame_root: Control = %ReferenceFrame
 @onready var _status: BattleStatus = %Status
@@ -39,16 +36,12 @@ var _actions: Array[Button] = []
 func _ready() -> void:
 	var field: Control = %FieldUnits
 	for number in range(1, 5):
-		_cards.append(get_node("ReferenceFrame/CrewCards/Card%d" % number) as BattleCrewCard)
-		_ally_views.append(field.get_node("Ally%d" % number) as BattleUnitView)
+		var view := field.get_node("Ally%d" % number) as BattleUnitView
+		_ally_views.append(view)
+		view.insertion_held.connect(_select_charge_turn.bind(number - 1))
 	for number in range(1, 4):
-		var view := field.get_node("Enemy%d" % number) as BattleUnitView
-		_enemy_views.append(view)
-		_enemy_bodies.append(view.get_rect())
-		var meters := view.meters
-		_enemy_meter_offsets.append(Rect2(meters.offset_left, meters.offset_top,
-			meters.offset_right - meters.offset_left, meters.offset_bottom - meters.offset_top))
-	_actions.assign([%Skill1, %Skill2, %Defend])
+		_enemy_views.append(field.get_node("Enemy%d" % number) as BattleUnitView)
+	_actions.assign([%Skill1, %Skill2, %Defend, %Ultimate])
 	_fit_reference_frame()
 	_refresh()
 
@@ -59,12 +52,12 @@ func show_checkpoint(checkpoint: Dictionary, catalog: BattleCatalog) -> void:
 
 
 func play_committed(update: BattleUpdate) -> void:
+	_apply_options(update)
+	_targeting.clear_pending()
 	_message = ""
 	_skip_requested = false
 	_show_retry_button = false
-	_targeting.clear_pending()
-	_apply_options(update)
-	%BattleHistory.append_publication(update.facts, update.state["units"])
+	%BattleHistory.append_publication(update.facts, update.state["units"], _playback.catalog)
 	if update.window.kind != "playback":
 		_playback.show_checkpoint(update.state)
 		return
@@ -73,8 +66,12 @@ func play_committed(update: BattleUpdate) -> void:
 
 
 func show_reservation(update: BattleUpdate, message: String) -> void:
-	_targeting.clear_pending()
 	_apply_options(update)
+	if not _targeting.slot.is_empty():
+		var current := _options(_selected_actor, _targeting.slot)
+		if _targeting.actor != _selected_actor or current.get("skill_id") != _targeting.skill_id \
+				or current.targets.is_empty() or (not _targeting.target.is_empty() and _targeting.target not in current.targets):
+			_targeting.clear_pending()
 	show_error(message)
 
 
@@ -87,8 +84,17 @@ func _apply_options(update: BattleUpdate) -> void:
 	_opportunity = update.window
 	_player_options = update.player_options
 	_committed_state = update.state
-	if _opportunity.kind == "action" and _opportunity.side == "ally" and _selected_actor not in _opportunity.actors:
+	if _opportunity.kind == "action" and _opportunity.turn_kind == BattleTurnState.INSERTED:
+		_selected_actor = _opportunity.actors[0]
+	elif _selected_actor not in update.state["allies"] or not BattleUnitState.alive(update.state, _selected_actor):
 		_selected_actor = ""
+
+
+func _hold_turn(actor: String) -> String:
+	if not _player_options.get(actor, {}).get("can_insert", false) or _opportunity.turn_kind == BattleTurnState.INSERTED:
+		return ""
+	var turn := BattleTurnState.for_actor(_committed_state, actor)
+	return turn.id if turn.get("status") == BattleTurnState.OPEN else ""
 
 
 func set_window_locked(locked: bool) -> void:
@@ -114,8 +120,8 @@ func _insertion_open() -> bool:
 	return not _locked and _opportunity.kind == "action"
 
 
-func _cast_input_open(slot: String) -> bool:
-	return _insertion_open() if slot == "ultimate" else _input_open()
+func _cast_input_open() -> bool:
+	return _input_open() and _selected_actor in _opportunity.actors
 
 
 func _last_chance_open() -> bool:
@@ -123,9 +129,23 @@ func _last_chance_open() -> bool:
 
 
 func _input(event: InputEvent) -> void:
-	if not _cast_input_open(_targeting.slot) or not event.is_pressed() or event.is_echo():
+	if not event.is_pressed() or event.is_echo():
+		return
+	if (event is InputEventKey and event.keycode == KEY_ESCAPE) or (
+			event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT):
+		var cancelled := not _targeting.slot.is_empty()
+		for view in _ally_views:
+			if view.cancel_hold():
+				cancelled = true
+		if cancelled:
+			_cancel_targeting()
+			get_viewport().set_input_as_handled()
+		return
+	if not _cast_input_open():
 		return
 	if event is InputEventKey:
+		if event.keycode in [KEY_1, KEY_2, KEY_3] and _opportunity.turn_kind == BattleTurnState.INSERTED:
+			return
 		match event.keycode:
 			KEY_1: _choose_action("skill_1")
 			KEY_2: _choose_action("skill_2")
@@ -140,25 +160,10 @@ func _input(event: InputEvent) -> void:
 				if _targeting.slot.is_empty():
 					return
 				_confirm_target()
-			KEY_ESCAPE:
-				if _targeting.slot.is_empty():
-					return
-				_cancel_targeting()
 			_: return
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and not _targeting.slot.is_empty():
-		_cancel_targeting()
 	else:
 		return
 	get_viewport().set_input_as_handled()
-
-
-func _card_pressed(slot: int) -> void:
-	if _targeting.side == "allies" or not _input_open():
-		_aim_at_side("allies", slot)
-		return
-	var actor := _presented_id("allies", slot)
-	if not _try_replacement(actor):
-		_select_actor(actor)
 
 
 func _try_replacement(actor: String) -> bool:
@@ -170,40 +175,36 @@ func _try_replacement(actor: String) -> bool:
 	return true
 
 
-func _ultimate_pressed(slot: int) -> void:
-	var actor := _presented_id("allies", slot)
-	var option := _options(actor, "ultimate")
-	if option["targets"].is_empty():
-		return
-	if _insertion_open():
-		_prepare_or_confirm(actor, "ultimate")
-
-
-func _select_actor(actor: String) -> void:
-	if actor not in _opportunity.actors:
-		return
-	if actor != _selected_actor:
-		_selected_actor = actor
-		_cancel_targeting()
-
-
 func _aim_at_side(side: String, slot: int) -> void:
-	var target := _presented_id(side, slot)
-	if side == "allies" and _try_replacement(target):
+	if side == "allies" and _ally_views[slot].consume_hold_release():
 		return
-	if target.is_empty() or not _cast_input_open(_targeting.slot):
+	var occupant := _presented_id(side, slot)
+	if occupant.is_empty():
 		return
-	if _targeting.slot.is_empty() and side == "allies":
-		_select_actor(target)
+	if side == _targeting.side and _cast_input_open() and occupant in _targeting.candidates:
+		if occupant == _targeting.target:
+			_confirm_target()
+		else:
+			_targeting.select(occupant)
+			_refresh()
 		return
-	if side != _targeting.side or target not in _targeting.candidates:
+	if side != "allies" or _try_replacement(occupant):
 		return
-	if target == _targeting.target:
-		_confirm_target()
+	if _insertion_open() and _player_options.get(occupant, {}).get("can_insert", false) and _hold_turn(occupant).is_empty():
+		intent_requested.emit(BattleIntent.insertion(_opportunity, occupant), "")
 		return
-	_targeting.select(target)
-	_message = ""
-	_refresh()
+	if _input_open() and occupant in _opportunity.actors and _opportunity.turn_kind != BattleTurnState.INSERTED:
+		_targeting.clear_pending()
+		_selected_actor = occupant
+		_message = ""
+		_refresh()
+
+
+func _select_charge_turn(slot: int) -> void:
+	var actor := _presented_id("allies", slot)
+	if not _insertion_open() or _hold_turn(actor).is_empty():
+		return
+	intent_requested.emit(BattleIntent.insertion(_opportunity, actor), "")
 
 
 func _presented_id(side: String, slot: int) -> String:
@@ -212,21 +213,23 @@ func _presented_id(side: String, slot: int) -> String:
 
 
 func _choose_action(action_slot: String) -> void:
-	if not _input_open():
+	if not _cast_input_open():
 		return
 	_prepare_or_confirm(_selected_actor, action_slot)
 
 
 func _defend_or_end_turn() -> void:
-	if _last_chance_open():
-		intent_requested.emit(BattleIntent.accept_defeat(_opportunity), "")
+	if not _cast_input_open():
 		return
-	if not _input_open():
-		return
-	if _player_options.get(_selected_actor, {}).get("end_turn", false):
+	if _player_options[_selected_actor].get("end_turn", false):
 		intent_requested.emit(BattleIntent.end_turn(_opportunity, _selected_actor), "")
 	else:
 		_choose_action("defend")
+
+
+func _accept_defeat() -> void:
+	if _last_chance_open():
+		intent_requested.emit(BattleIntent.accept_defeat(_opportunity), "")
 
 
 func _prepare_or_confirm(actor: String, action_slot: String) -> void:
@@ -271,11 +274,12 @@ func _display_order(side: String) -> Array:
 
 
 func _options(actor: String, action_slot: String) -> Dictionary:
-	return _player_options.get(actor, {}).get(action_slot, {"targets": [], "tooltip": ""})
+	var slots: Dictionary = _player_options.get(actor, {})
+	return slots.get(action_slot, {"targets": [], "tooltip": ""})
 
 
 func _confirm_target() -> void:
-	if not _cast_input_open(_targeting.slot) or _targeting.source.is_empty():
+	if not _cast_input_open() or _targeting.source.is_empty():
 		return
 	var options := _options(_targeting.actor, _targeting.slot)
 	if options["targets"].is_empty():
@@ -301,109 +305,94 @@ func _cancel_targeting() -> void:
 func _refresh() -> void:
 	var frame: Dictionary = _playback.frame
 	%FieldUnits.visible = not frame.is_empty()
-	%CrewCards.visible = not frame.is_empty()
+	%ShotControls.visible = not frame.is_empty() and _cast_input_open()
+	%AcceptDefeat.visible = _last_chance_open()
 	if frame.is_empty():
-		_status.present(frame, "", _message)
+		%ActorName.hide()
+		%TargetName.hide()
+		_status.present(frame, _message)
 		return
-	var input_open := _input_open()
-	var target_input_open := _cast_input_open(_targeting.slot)
-	if target_input_open and not _targeting.side.is_empty():
-		var targets: Array = _options(_targeting.actor, _targeting.slot)["targets"]
-		_targeting.candidates.assign(_display_order(_targeting.side).filter(func(id): return id in targets))
-	var insertion_open := _insertion_open()
-	var last_chance := _last_chance_open()
-	var actors: Array = _opportunity.actors if input_open else []
-	var replacements: Array = _opportunity.replacement_choices if insertion_open or last_chance else []
-	var aiming := _selected_actor in actors
-	var active_actor := _targeting.actor if target_input_open and not _targeting.slot.is_empty() else (_selected_actor if aiming else "")
-	var target := _targeting.target if target_input_open else ""
-	var choosing_ally := _targeting.side == "allies"
+	var targeting := not _targeting.slot.is_empty() and _cast_input_open()
+	if targeting and not _targeting.side.is_empty():
+		var legal: Array = _options(_targeting.actor, _targeting.slot)["targets"]
+		_targeting.candidates.assign(_display_order(_targeting.side).filter(func(id): return id in legal))
+	var actor := _selected_actor
+	var target := ""
+	if targeting:
+		actor = _targeting.actor
+		target = _targeting.target
+	elif _playback.playing:
+		actor = _playback.action_actor
+		target = _playback.action_target
+	%ActorName.text = frame.units.get(actor, {}).get("name", "")
+	%TargetName.text = frame.units.get(target, {}).get("name", "")
+	%ActorName.visible = not %ActorName.text.is_empty()
+	%TargetName.visible = not %TargetName.text.is_empty()
+	_present_allies(frame, actor, target, targeting)
+	_present_enemies(frame, actor, target, targeting)
+	_present_actions(targeting)
+	%SkipPlayback.visible = _playback.playing or _show_retry_button
+	%SkipPlayback.text = "重试回合推进" if _show_retry_button else "跳过演出"
+	var hint := _message
+	if hint.is_empty() and _last_chance_open():
+		hint = "首发全灭。点击阵亡角色补位，或接受败北。"
+	elif hint.is_empty() and targeting:
+		hint = "请选择合法目标。" if target.is_empty() else "点击当前目标确认，或点击其他目标改选。"
+	elif hint.is_empty() and not _hold_turn(_selected_actor).is_empty():
+		hint = "长按角色可插入出手。"
+	_status.present(frame, hint, _playback.caption if _playback.playing else "")
+
+
+func _present_allies(frame: Dictionary, displayed_actor: String, target: String, targeting: bool) -> void:
+	var replacements: Array = _opportunity.replacement_choices if _insertion_open() or _last_chance_open() else []
 	for slot in frame["allies"].size():
 		var actor: String = frame["allies"][slot]
 		var unit: Dictionary = frame["units"][actor]
-		var alive: bool = unit["hp"] > 0
-		var targetable := target_input_open and choosing_ally and actor in _targeting.candidates
-		var can_select_actor := actor in actors and not choosing_ally
-		var can_replace := not alive and actor in replacements
-		var can_click := targetable or can_replace or (can_select_actor and _targeting.slot.is_empty())
-		_ally_views[slot].present(unit, actor == _playback.flash, actor == target, actor == active_actor, can_click)
-		var card := _cards[slot]
-		var finished_turn: bool = input_open and _opportunity.kind == "action" \
-			and BattleTurnState.for_actor(_committed_state, actor).get("status") == BattleTurnState.CLOSED
-		card.present(unit, actor == active_actor, can_replace, finished_turn)
-		var prompt: String
-		if targetable:
-			prompt = "确认对 %s 施放" % unit["name"] if actor == target else "选择 %s 为目标" % unit["name"]
-		else:
-			prompt = "选择 %s 出手" % unit["name"] if alive else "让待机角色补位"
-		var ultimate := _options(actor, "ultimate")
-		var can_cast: bool = not ultimate["targets"].is_empty() and _insertion_open()
-		card.set_interaction(targetable or can_select_actor or can_replace, prompt,
-			can_cast, ultimate.get("tooltip", "释放大招"))
-	var next_enemy_round := BattleRoundState.id_for(_committed_state, int(_committed_state["round"]) + 1) if input_open else ""
-	_present_enemies(frame, target, target_input_open, next_enemy_round)
-	for index in ACTION_SLOTS.size():
-		var action_slot: String = ACTION_SLOTS[index]
-		var options := _options(_selected_actor, action_slot) if aiming else {"targets": []}
-		_actions[index].disabled = options["targets"].is_empty()
-		_actions[index].tooltip_text = options.get("tooltip", "")
-		_actions[index].theme_type_variation = &"Targeting" if action_slot == _targeting.slot else &""
-	var can_end_turn: bool = aiming and _player_options.get(_selected_actor, {}).get("end_turn", false)
-	%Defend.text = "结束回合" if can_end_turn else "防御"
-	%Defend.add_theme_font_size_override("font_size", 11 if can_end_turn else 13)
-	if can_end_turn:
-		%Defend.disabled = false
-		%Defend.tooltip_text = "结束当前角色的回合"
-	if last_chance:
-		%Defend.disabled = false
-		%Defend.text = "接受败北"
-	%SkipPlayback.visible = _playback.playing or _show_retry_button
-	%SkipPlayback.text = "重试回合推进" if _show_retry_button else "跳过演出"
-	_status.present(frame, active_actor, _hint(frame, input_open, last_chance), _playback.caption)
+		var replaceable := actor in replacements and int(unit["hp"]) == 0
+		var can_click := replaceable or int(unit["hp"]) > 0
+		var targetable := targeting and _targeting.side == "allies" and actor in _targeting.candidates
+		if targeting and _targeting.side == "allies":
+			can_click = targetable or replaceable or _player_options.get(actor, {}).get("can_insert", false)
+		var active := actor == displayed_actor
+		var hold_turn := _hold_turn(actor) if can_click and not targetable else ""
+		_ally_views[slot].present(unit, actor == _playback.flash, actor == target, active, can_click, hold_turn)
+		if replaceable:
+			_ally_views[slot].tooltip_text += "\n点击让待机角色补位"
+		elif not hold_turn.is_empty():
+			_ally_views[slot].tooltip_text += "\n长按角色可插入出手"
 
 
-func _present_enemies(frame: Dictionary, target: String, target_input_open: bool, next_enemy_round: String) -> void:
+func _present_enemies(frame: Dictionary, displayed_actor: String, target: String, targeting: bool) -> void:
 	var seats: Array = frame["enemy_seats"]
-	var encounter_order: Array = frame["enemies"]
-	var left := _enemy_bodies[0].position.x
 	for slot in _enemy_views.size():
 		var view := _enemy_views[slot]
 		view.visible = slot < seats.size()
-		if not view.visible:
-			continue
-		var enemy: String = seats[slot]
-		var style_index := encounter_order.find(enemy)
-		var body := _enemy_bodies[style_index]
-		view.position = Vector2(left, body.position.y)
-		view.size = body.size
-		var offsets := _enemy_meter_offsets[style_index]
-		view.meters.offset_left = offsets.position.x
-		view.meters.offset_top = offsets.position.y
-		view.meters.offset_right = offsets.end.x
-		view.meters.offset_bottom = offsets.end.y
-		if slot + 1 < seats.size():
-			var gap := _enemy_bodies[slot + 1].position.x - _enemy_bodies[slot].end.x
-			left += body.size.x + gap
-		var unit: Dictionary = frame["units"][enemy]
-		var can_click := target_input_open and _targeting.side == "enemies" and enemy in _targeting.candidates
-		var next_budget := -1
-		if not next_enemy_round.is_empty():
-			var budget: Dictionary = _committed_state["units"][enemy].get("enemy_round_budget", {})
-			if budget.get("round_id") == next_enemy_round:
-				next_budget = budget["limit"]
-		view.present(unit, enemy == _playback.flash, enemy == target, false, can_click, next_budget)
+		if view.visible:
+			var enemy: String = seats[slot]
+			var can_target := targeting and _targeting.side == "enemies" and enemy in _targeting.candidates
+			view.present(frame["units"][enemy], enemy == _playback.flash, enemy == target,
+				enemy == displayed_actor, can_target)
+			if _input_open():
+				var budget: Dictionary = _committed_state["units"][enemy].get("enemy_round_budget", {})
+				if budget.get("round_id") == BattleRoundState.id_for(_committed_state, int(_committed_state["round"]) + 1):
+					view.tooltip_text += "\n下轮耗精上限 %d" % budget["limit"]
 
 
-func _hint(frame: Dictionary, input_open: bool, last_chance: bool) -> String:
-	if not _message.is_empty():
-		return _message
-	if _cast_input_open(_targeting.slot) and not _targeting.slot.is_empty():
-		return "请选择合法目标。" if _targeting.target.is_empty() else "点击当前目标或再次按该技能确认。"
-	if last_chance:
-		return "首发全灭。可点阵亡站位补位，或接受败北。"
-	if input_open and frame["phase"] == "player":
-		return "点击角色卡选出手者，再选技能。" if _selected_actor.is_empty() else "请选择技能。"
-	return ""
+func _present_actions(targeting: bool) -> void:
+	%InsertionCost.visible = _cast_input_open() and _opportunity.turn_kind == BattleTurnState.INSERTED
+	for index in ACTION_SLOTS.size():
+		var slot: String = ACTION_SLOTS[index]
+		var option := _options(_selected_actor, slot)
+		var button := _actions[index]
+		button.visible = option.has("skill_id")
+		button.disabled = not _cast_input_open() or option["targets"].is_empty()
+		button.tooltip_text = option["tooltip"]
+		button.theme_type_variation = &"Targeting" if targeting and slot == _targeting.slot else &""
+	var can_end_turn: bool = _cast_input_open() and _player_options[_selected_actor].get("end_turn", false)
+	%Defend.text = "E" if can_end_turn else "D"
+	if can_end_turn:
+		%Defend.disabled = false
+		%Defend.tooltip_text = "End Turn（结束当前角色的回合）"
 
 
 func _skip_playback() -> void:
@@ -422,7 +411,6 @@ func _on_playback_completed(playback_id: String) -> void:
 		return
 	var detail := "已显示最终状态（跳过余下演出）" if _skip_requested else "已显示最终状态"
 	_record_playback("playback_finished", "演出结束", detail)
-	_targeting.clear_pending()
 	playback_finished.emit(playback_id)
 
 

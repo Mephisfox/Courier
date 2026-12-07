@@ -5,7 +5,6 @@
 [ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="Power"]
 
 [sub_resource type="Resource" id="Recover"]
-resource_name = "回气"
 script = ExtResource("OpChangeEnergy")
 amount = 4
 timing = "health_lost"
@@ -22,10 +21,10 @@ spend_layers = 1
 
 [resource]
 script = ExtResource("Power")
+operations = Array[ExtResource("Op")]([SubResource("Recover")])
 id = "return_charm"
 display_name = "回气符"
 power_type = PackedStringArray()
 initial_layers = 3
 max_layers = 3
 stack_layers = true
-operations = Array[ExtResource("Op")]([SubResource("Recover")])

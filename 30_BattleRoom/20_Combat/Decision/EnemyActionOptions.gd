@@ -27,7 +27,7 @@ func legal_choices(table: Dictionary, actor: String) -> Array[Dictionary]:
 		regular_slots = definition.enemy_policy.skill_order
 	for slot in regular_slots:
 		var skill := definition.equipped_skill(slot)
-		if skill == null or skill.is_ultimate() or not BattleTurnState.can_choose(table, actor, skill):
+		if not BattleTurnState.can_choose(table, actor, skill):
 			continue
 		var reason := "default_skill" if slot == "skill_1" else "regular_skill_available"
 		var option := _eligibility.skill_options(table, actor, skill, true)

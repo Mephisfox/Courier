@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://20_World/30_Party/CharacterEquipment.gd" id="Equipment"]
+
+[sub_resource type="Theme" id="EquipmentTheme"]
+default_font_size = 28
+
+[node name="CharacterEquipment" type="PanelContainer"]
+script = ExtResource("Equipment")
+theme = SubResource("EquipmentTheme")
+custom_minimum_size = Vector2(470, 0)
+size_flags_vertical = 4
+
+[node name="Padding" type="MarginContainer" parent="."]
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="Rows" type="VBoxContainer" parent="Padding"]
+theme_override_constants/separation = 22
+
+[node name="Title" type="Label" parent="Padding/Rows"]
+text = "角色装备"
+theme_override_font_sizes/font_size = 36
+
+[node name="Wearer" type="OptionButton" parent="Padding/Rows"]
+unique_name_in_owner = true
+
+[node name="StatValues" type="GridContainer" parent="Padding/Rows"]
+unique_name_in_owner = true
+columns = 4
+theme_override_constants/h_separation = 16
+
+[node name="Separator" type="HSeparator" parent="Padding/Rows"]
+
+[node name="Slots" type="GridContainer" parent="Padding/Rows"]
+unique_name_in_owner = true
+columns = 2
+theme_override_constants/v_separation = 16
+theme_override_constants/h_separation = 18
+
+[node name="Grants" type="Label" parent="Padding/Rows"]
+unique_name_in_owner = true
+autowrap_mode = 3
+
+[connection signal="item_selected" from="Padding/Rows/Wearer" to="." method="_select_wearer"]

@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://uig7nf0efe04" path="res://10_Content/Battle/Definitions/BattleEnemyPolicy.gd" id="Policy"]
 [ext_resource type="Script" uid="uid://qlyw1kr6n40c" path="res://10_Content/Battle/Definitions/Power/BattlePowerDefinition.gd" id="Power"]
 [ext_resource type="Script" uid="uid://po7k4wwc7xf8" path="res://10_Content/Battle/Definitions/BattleSkill.gd" id="Skill"]
+[ext_resource type="Script" path="res://10_Content/Stats/StatBlock.gd" id="StatBlock"]
 
 [sub_resource type="Resource" id="AttackPattern"]
 script = ExtResource("Policy")
@@ -52,9 +53,13 @@ display_name = "预算追加回合"
 power_type = PackedStringArray()
 operations = Array[ExtResource("Operation")]([SubResource("Grant")])
 
+[sub_resource type="Resource" id="BaseStats"]
+script = ExtResource("StatBlock")
+max_hp = 10000
+
 [resource]
 script = ExtResource("Loadout")
-hp = 10000
+stats = SubResource("BaseStats")
 max_energy = 120
 energy_unit = 40
 skills = Array[ExtResource("Skill")]([SubResource("Free"), SubResource("Forty")])

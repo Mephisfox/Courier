@@ -1,5 +1,5 @@
 extends Node
-## @GenDomain: [20_World][Profile][Session][Rev: 5] Profile owns persistent state and applies room results
+## @GenDomain: [20_World][Profile][Session][Rev: 6] Own character and gear records, validate loadouts and apply room results
 ## @GenChain: [New-game resource references and SaveStore] -> (initialize and validate saved character paths) -> [Profile snapshots and level progress]
 ## @GenUnit: Return: Current saved profile | SafeOverflow: Retain the previous profile on save failure
 ## @Invariant: Authority: Committed outer-game state | LegalPath: Publish after SaveStore accepts the candidate | Never: Save or restore an in-progress battle
@@ -50,7 +50,12 @@ func snapshot() -> Dictionary:
 
 func battle_snapshot() -> Dictionary:
 	var profile := snapshot()
-	return {"party": profile["party"], "modifiers": profile.get("battle_modifiers", {})}
+	var equipped := {}
+	for path: String in profile.party:
+		var worn := GearInventory.worn(profile.get("gear", {}), path)
+		if not worn.is_empty():
+			equipped[path] = worn.map(func(piece: GearDefinition): return piece.resource_path)
+	return {"party": profile.party, "modifiers": profile.get("battle_modifiers", {}), "equipment": equipped}
 
 
 func location_cleared(location_id: String) -> bool:
@@ -96,6 +101,7 @@ func _new_profile() -> Dictionary:
 		"owned": defaults.owned.map(to_path) if defaults != null else [],
 		"party": defaults.party.map(to_path) if defaults != null else [],
 		"currency": defaults.currency if defaults != null else 0,
+		"gear": GearInventory.starting(defaults.gear) if defaults != null else {},
 		"draw_rng": rng.state,
 	}
 
@@ -107,6 +113,8 @@ func _valid_profile(candidate: Dictionary) -> bool:
 	if not owned is Array or not party is Array or party.size() != 5 or not currency is int or currency < 0:
 		return false
 	if not candidate.get("draw_rng") is int or not candidate.get("battle_modifiers", {}) is Dictionary:
+		return false
+	if not GearInventory.valid(candidate.get("gear", {}), owned):
 		return false
 	var known := {}
 	for path: Variant in owned:
